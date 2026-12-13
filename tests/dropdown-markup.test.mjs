@@ -58,7 +58,7 @@ test('every current and migrated destination mounts exactly one property region'
     assert.ok(s.includes('id="controls-'+region+'"'));
     assert.equal(count(s,/<(?:select|details|summary)\b/g),0);
     const local=TECHNICAL_MENUS.includes(region)?0:1;
-    assert.equal(count(s,/aria-label="Varia (?:MAT|ENV|LIGHT|CAM|FX)"/g),local);
+    assert.equal(count(s,/aria-label="Genera (?:MAT|ENV|LIGHT|CAM|FX)"/g),local);
     assert.equal(count(s,/aria-label="Regola delta /g),local);
     assert.equal(count(s,/aria-label="Blocca asse /g),local);
     assert.equal(count(s,/aria-label="Ripristina asse /g),local);
@@ -284,8 +284,43 @@ test('variation, intensity, lock and reset sit next to the five axes, outside th
   for(const {tab,label} of AXES){
     const s=atViewport(1366,800,()=>restored(tab));
     const dock=s.split('class="axis-dock"')[1].split('class="inspector-nav"')[0];
-    for(const action of ['Varia ','Regola delta ','Valore delta ','Blocca asse ','Ripristina asse '])
+    for(const action of ['Genera ','Regola delta ','Valore delta ','Blocca asse ','Ripristina asse '])
       assert.ok(dock.includes(action+label),action+label);
     assert.ok(!s.split('class="axis-dock"')[0].includes('class="axis-actions"'));
+  }
+});
+
+test('both layouts keep a single cursor, header blur, five full names and original axis identities',()=>{
+  const names=['Materiali','Ambiente','Luci','Camera','Effetti'];
+  for(const s of [atViewport(390,844),atViewport(1440,900,()=>restored('camera'))]){
+    assert.equal(count(s,/class="studio-cursor"/g),1);
+    assert.equal(count(s,/class="progressive-blur (?:ui-scrim|header-haze)"/g),2);
+    assert.ok(s.indexOf('class="progressive-blur header-haze"')<s.indexOf('class="studio-header"'));
+    const nav=s.split('id="productvis-navigation"')[1].split('</nav>')[0];
+    for(const [index,{id}] of AXES.entries()){
+      assert.equal(count(nav,new RegExp('data-mark="'+id+'"','g')),1);
+      assert.ok(nav.includes('<span>'+names[index]+'</span>'));
+    }
+  }
+  const quick=atViewport(320,568);
+  const target=quick.split('class="axis-name choose-material"')[1].split('</button>')[0];
+  assert.ok(target.includes('class="material-caret"'));
+  assert.ok(target.indexOf('class="material-caret"')<target.indexOf('<span>Materiali</span>'));
+});
+
+test('lock and reset precede a single Genera region with independently editable intensity',()=>{
+  for(const {tab,label} of AXES){
+    const s=atViewport(1366,800,()=>restored(tab));
+    const actions=s.split('class="axis-actions"')[1].split('class="inspector-nav"')[0];
+    const parts=actions.split('class="generate-box"');
+    assert.equal(parts.length,2);
+    assert.ok(parts[0].includes('Blocca asse '+label));
+    assert.ok(parts[0].includes('Ripristina asse '+label));
+    assert.equal(count(parts[1],/<button /g),1);
+    assert.ok(parts[1].includes('data-mark="global"'));
+    assert.ok(parts[1].includes('<span>Genera</span>'));
+    const after=parts[1].split('</button>')[1];
+    assert.ok(after.includes('aria-label="Regola delta '+label+'"'));
+    assert.ok(after.includes('aria-label="Valore delta '+label+'"'));
   }
 });

@@ -1,35 +1,72 @@
-/* Blur and colour are independent. In quick view the four progressively
-   softer passes sample only the live scene. No dark overlay is painted. */
-.side-console{--blend-reach:clamp(160px,17vw,300px);--blur-direction:90deg}
-.bottom-console{--blend-reach:126px;--blur-direction:180deg;--gut:16px}
+/* Two independent fades. All blur passes continue beneath the controls
+   so there is no seam where the ramp meets the inspector. */
+.side-console{--blend-reach:clamp(170px,19vw,385px);--blur-direction:90deg}
+.bottom-console{--blend-reach:min(138px,22dvh);--blur-direction:180deg;--gut:16px}
 .bottom-console:not(.is-presenting){--primary-size:48px}
-.ui-scrim{position:absolute;z-index:1;pointer-events:none;overflow:hidden}
+.progressive-blur{position:absolute;z-index:1;pointer-events:none;overflow:hidden;--softness:1;--noise-size:192px}
 .side-console:not(.is-presenting) .ui-scrim{inset:0 0 0 auto;width:calc(var(--workspace-width) + var(--blend-reach))}
 .bottom-console:not(.is-presenting) .ui-scrim{inset:auto 0 0;height:calc(var(--console-size) + var(--blend-reach))}
 .is-presenting .ui-scrim{
-  --blur-direction:180deg;--blend-reach:calc(var(--local-size) + 108px);
+  --blur-direction:180deg;--blend-reach:calc(var(--local-size) + 108px);--softness:.72;
   inset:auto 0 0;height:calc(var(--blend-reach) + var(--safe-bottom))
 }
-.ui-scrim i{
-  display:block;position:absolute;inset:0;background:none;
-  -webkit-backdrop-filter:blur(var(--radius));backdrop-filter:blur(var(--radius));
+.header-haze{
+  --blur-direction:0deg;--blend-reach:calc(var(--top) + clamp(84px,16dvh,128px));--softness:.46;
+  inset:0 0 auto;height:var(--blend-reach);z-index:2
+}
+.progressive-blur i{
+  display:block;position:absolute;inset:0;
+  --filter:blur(calc(var(--radius) * var(--softness))) saturate(var(--chroma,1));
+  -webkit-backdrop-filter:var(--filter);backdrop-filter:var(--filter);
   -webkit-mask-image:var(--mask);mask-image:var(--mask)
 }
-.side-console:not(.is-presenting) .ui-scrim i{width:calc(var(--blend-reach) + 6px)}
-.bottom-console:not(.is-presenting) .ui-scrim i{height:calc(var(--blend-reach) + 6px)}
-/* Dither only the fade. Under controls the surface is opaque neutral grey. */
-.studio:not(.is-presenting) .ui-scrim::after{
-  content:"";position:absolute;inset:0;background:var(--surface);
-  -webkit-mask:var(--panel-mask);mask:var(--panel-mask)
+.studio:not(.is-presenting) .ui-scrim i:last-child{--chroma:.68}
+.progressive-blur::before,.progressive-blur::after{content:"";position:absolute;inset:0;z-index:1}
+/* The shade is independent of the four progressive passes. Keep the
+   simple dock untinted and the header lighter than the inspector. */
+.studio:not(.is-presenting) .ui-scrim::before{
+  --shade:linear-gradient(var(--blur-direction),transparent 0,rgb(0 0 0/.11) calc(.28 * var(--blend-reach)),
+    rgb(0 0 0/.51) calc(.66 * var(--blend-reach)),rgb(0 0 0/.775) var(--blend-reach),black 100%);
+  background:rgb(5 5 5/.53)
 }
-.side-console .ui-scrim{
-  --panel-mask:url('./feather-side.png') left top/var(--blend-reach) 176px repeat-y,
-    linear-gradient(#000 0 0) right top/calc(100% - var(--blend-reach) + 1px) 100% no-repeat
+.header-haze::before{
+  --shade:linear-gradient(0deg,transparent,rgb(0 0 0/.21) 28%,rgb(0 0 0/.88) 77%,black);
+  background:rgb(5 5 5/.31)
 }
-.bottom-console .ui-scrim{
-  --panel-mask:url('./feather-bottom.png') left top/176px var(--blend-reach) repeat-x,
-    linear-gradient(#000 0 0) left bottom/100% calc(100% - var(--blend-reach) + 1px) no-repeat
+.progressive-blur::before{
+  -webkit-mask-image:var(--shade,none);mask-image:var(--shade,none)
 }
+/* Break up quantisation before composition. Intersect ramp A with the
+   union of the grain and ramp B. With B=A on the blur layers the dither
+   fades to zero at both ends. The tint keeps a little at its dark end. */
+@supports (mask-composite:intersect){
+  .progressive-blur i,.header-haze::before,.studio:not(.is-presenting) .ui-scrim::before{
+    mask-image:var(--mask),url('./blur-grain.png'),var(--weight,var(--mask));
+    mask-composite:intersect,add,add;
+    mask-repeat:no-repeat,repeat,no-repeat;
+    mask-size:auto,var(--noise-size) var(--noise-size),auto;
+    mask-position:0 0,var(--offset),0 0
+  }
+  .progressive-blur::before{
+    --mask:var(--shade);
+    --weight:linear-gradient(var(--blur-direction),rgb(0 0 0/.55),rgb(0 0 0/.90) var(--blend-reach));
+    --offset:111px 131px
+  }
+  .progressive-blur i:nth-child(1){--offset:17px 71px}
+  .progressive-blur i:nth-child(2){--offset:43px 19px}
+  .progressive-blur i:nth-child(3){--offset:81px 3px}
+  .progressive-blur i:nth-child(4){--offset:2px 41px}
+}
+/* Dither the final colour at native resolution. Never resample a stretched
+   alpha mask, and never send this texture into the 3D renderer. */
+.progressive-blur::after{
+  z-index:2;--feather:linear-gradient(var(--blur-direction),transparent,black calc(.66 * var(--blend-reach)));
+  background:url('./grain.png') 0 0/var(--noise-size) repeat;-webkit-mask-image:var(--feather);mask-image:var(--feather)
+}
+@media(min-resolution:1.5dppx){.progressive-blur{--noise-size:96px}}
+@media(min-resolution:2.5dppx){.progressive-blur{--noise-size:64px}}
+.studio:not(.is-presenting) .control-column{text-shadow:0 1px 3px #0008;--muted:#d0d0d0;--soft:#bebebe}
+.studio:not(.is-presenting) .control-column :where(button,select){text-shadow:inherit}
 .studio:not(.is-presenting) .control-column{padding-inline:var(--gut);gap:10px}
 .side-console:not(.is-presenting) .control-column{inset:calc(var(--top) + 60px) 0 max(5px,env(safe-area-inset-bottom)) auto;width:var(--workspace-width)}
 .bottom-console:not(.is-presenting) .control-column{
@@ -54,16 +91,11 @@
 .technical-rail .icon-button{
   height:44px;width:100%;min-width:0;gap:8px;padding:0 11px;
   color:var(--ink);font-size:var(--body);font-weight:510;line-height:1;
-  background:#212121;
-  clip-path:var(--cut);border-radius:0
 }
 .utility-name{position:relative;white-space:nowrap;line-height:1.2}
 .open-tool{margin-left:auto;color:var(--soft);opacity:.78;transition:transform .19s var(--ease),color .19s}
 .technical-rail [data-tech="project"] .utility-name{padding-right:4px}
 .dirty-dot{width:4px;height:4px;position:absolute;top:-2px;right:-1px;border-radius:4px;background:var(--accent)}
-.technical-rail .icon-button.active,.technical-rail .icon-button:hover{
-  background:var(--warm);color:var(--accent)
-}
 .technical-rail button:is(:hover,.active) .open-tool{color:inherit;opacity:1;transform:translate(1px,-1px)}
 .technical-rail button.active .open-tool{transform:rotate(90deg)}
 .property-content{min-height:0;display:flex;flex-direction:column;flex:1}
@@ -115,111 +147,126 @@
 .motion-details{padding-left:12px}
 .motion-details .group-name{color:var(--muted)}
 
-/* Navigation and active-axis controls are a single fixed dock. */
-.axis-dock{flex:none;padding-top:7px}
-.axis-actions{display:flex;align-items:center;gap:5px;height:44px;margin-bottom:4px;position:relative}
-.axis-actions .icon-button{width:38px;height:38px}
-.axis-actions .icon-button[aria-pressed=true],.axis-actions .icon-button:not(:disabled):hover{
-  color:var(--accent);background:none;filter:drop-shadow(0 0 7px var(--aura))
+/* One dock grid in both modes. Keep scrolling independent of the action. */
+.axis-dock{--action-h:52px;--tab-h:78px;--glyph:33px;flex:none;padding-top:5px}
+.axis-actions{
+  display:grid;grid-template-columns:var(--action-h) var(--action-h) minmax(0,1fr);
+  gap:var(--dock-space);height:var(--action-h);margin-bottom:var(--dock-space);position:relative
 }
+.axis-actions>.icon-button,.inspector-tab,.technical-rail .icon-button{
+  background:var(--tile);clip-path:var(--cut);border-radius:0;color:#e1e1e1
+}
+.axis-actions>.icon-button{height:100%;width:100%}
+.axis-actions>.icon-button:is([aria-pressed=true],:focus-visible),
+.technical-rail .icon-button:is(.active,:focus-visible),
+.inspector-tab:is([aria-expanded=true],:focus-visible){
+  color:var(--accent);background:var(--tile-active);text-decoration:none
+}
+.technical-rail .icon-button:focus-visible .open-tool{color:inherit;opacity:1}
+.generate-box{
+  display:flex;align-items:center;position:relative;isolation:isolate;min-width:0;height:100%;
+  color:#171614;text-shadow:none
+}
+.generate-box::before{
+  content:"";inset:0;position:absolute;z-index:-1;clip-path:var(--cut);
+  background:linear-gradient(118deg,#fff3,transparent 58%),var(--accent);transition:filter .22s
+}
+.generate-box:has(.vary-local[aria-disabled=true])::before{filter:saturate(.15) brightness(.77)}
+.generate-box:has(.vary-local:is(:focus-visible,.adjusting,.applied))::before{filter:brightness(1.12)}
 .vary-local{
-  height:38px;display:flex;align-items:center;justify-content:center;gap:6px;font-size:12px;font-weight:560;
-  width:112px;flex:none;position:relative;isolation:isolate;color:var(--accent);
+  height:100%;display:flex;align-items:center;justify-content:center;gap:8px;
+  font-size:14px;letter-spacing:-.025em;font-weight:650;line-height:1.15;
+  width:38%;min-width:108px;flex:none;position:relative;
   touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none
 }
-.vary-local::before{
-  content:"";position:absolute;inset:0;z-index:-1;clip-path:var(--cut);
-  background:var(--warm);transition:background .16s
+.generate-box .vary-local:is(:focus-visible,:hover):not(:disabled),
+.generate-box .vary-local:focus-visible>svg{color:inherit;filter:none;text-decoration:none}
+.vary-local .axis-mark{width:24px;height:24px;transition:transform .22s var(--ease)}
+.vary-local:is(:focus-visible,.applied) .axis-mark{transform:rotate(10deg) scale(1.16)}
+.vary-local:focus-visible>span:first-of-type{text-decoration:underline;text-underline-offset:4px}
+.vary-local[aria-disabled=true]{color:#454442}
+.vary-reason{transform:none;left:0;z-index:8;letter-spacing:0}
+.delta-editor{
+  --accent:#181713;--track:rgb(24 23 19/.26);--aura:rgb(24 23 19/.13);
+  display:flex;align-items:center;min-width:0;gap:8px;flex:1;margin:0 9px 0 6px;height:100%;
+  color:var(--accent);text-shadow:none
 }
-.vary-local .axis-mark{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2.6;stroke-linejoin:round}
-.vary-local:is(:hover,.adjusting,.applied)::before{background:var(--aura)}
-.vary-local[aria-disabled=true]{color:var(--soft)}
-.vary-local[aria-disabled=true]::before{background:var(--fill)}
-.vary-reason{transform:none;left:0;z-index:8}
-.delta-editor{display:flex;align-items:center;min-width:0;gap:8px;flex:1;margin:0 2px 0 10px}
-.delta-symbol{font-size:13px;color:var(--muted)}
+.delta-symbol{font-size:13px;font-weight:550;opacity:.76}
 .context-delta{
-  flex:none;display:block;width:36px;height:34px;border-radius:var(--sm);
-  text-align:center;font-size:var(--body);color:var(--ink);font-weight:530
+  flex:none;display:block;width:36px;height:32px;border-radius:var(--sm);
+  text-align:center;font-size:13px;color:inherit;font-weight:650
 }
-.context-delta:is(:hover,:focus){background:var(--fill);color:var(--accent)}
-.inspector-nav{gap:0}
+.context-delta:is(:hover,:focus){background:var(--aura);caret-color:currentColor}
+.delta-editor .line-slider{height:100%}
+.delta-editor .line-slider::-webkit-slider-thumb{box-shadow:0 0 0 1px var(--accent)}
+.delta-editor .line-slider::-moz-range-thumb{box-shadow:0 0 0 1px var(--accent)}
 .inspector-tab{
-  display:flex;flex-direction:column;align-items:center;gap:7px;position:relative;
-  justify-content:center;padding:6px 0;min-height:60px;font:400 10px/1.2 var(--display);
-  letter-spacing:.1em;text-indent:.1em;color:var(--soft)
+  display:flex;flex-direction:column;align-items:center;justify-content:center;
+  height:var(--tab-h);gap:6px;position:relative
 }
-.tab-glyph{
-  position:relative;display:block;width:30px;height:30px;
-  transition:filter .25s,transform .25s var(--ease)
-}
-.inspector-tab[aria-expanded=true],.inspector-tab:focus-visible{color:var(--accent)}
+.tab-glyph{display:block;width:var(--glyph);height:var(--glyph);transition:transform .22s var(--ease)}
 .inspector-tab:focus-visible .tab-glyph{transform:translateY(-2px)}
-.inspector-tab:focus-visible{text-decoration:none}
-.inspector-tab:focus-visible>span:last-child{font-weight:550;letter-spacing:.17em}
-.technical-rail .icon-button:focus-visible{color:var(--accent);background:var(--warm);text-decoration:none}
-.technical-rail .icon-button:focus-visible .open-tool{color:inherit;opacity:1}
-.inspector-tab[aria-expanded=true] .tab-glyph{filter:drop-shadow(0 0 8px var(--aura))}
+.inspector-tab:focus-visible>span:last-child{font-weight:650}
+.tab-lock{position:absolute;right:5px;top:5px;color:var(--accent)}
 @media(hover:hover){
-  .inspector-tab:hover:not(:disabled) .tab-glyph{transform:translateY(-2px);filter:drop-shadow(0 0 9px var(--glow))}
+  .axis-actions>.icon-button:not(:disabled,[aria-pressed=true]):hover,
+  .inspector-tab:not(:disabled,[aria-expanded=true]):hover,.technical-rail .icon-button:not(.active,:disabled):hover{
+    color:var(--accent);background:var(--tile-hover)
+  }
+  .inspector-tab:hover:not(:disabled) .tab-glyph{transform:translateY(-2px)}
+  .vary-local:hover:not([aria-disabled=true]) .axis-mark{transform:rotate(10deg) scale(1.15)}
+  .generate-box:has(.vary-local:not([aria-disabled=true]):hover)::before{filter:brightness(1.06)}
 }
-.tab-lock{position:absolute;left:100%;top:-1px;color:var(--accent)}
-@container workspace (max-width:377px) {
+.bottom-console .workspace-context{height:42px}
+.bottom-console .context-title{font-size:13px}
+.bottom-console .axis-dock{--action-h:46px;--tab-h:68px;--glyph:29px;padding-top:3px}
+@container workspace (max-width:415px){
+  .delta-editor{margin:0 6px 0 0;gap:6px}
+  .vary-local{min-width:99px;font-size:13px;gap:6px}
+  .vary-local .axis-mark{width:21px;height:21px}
+}
+@container workspace (max-width:377px){
   .technical-rail{gap:6px}.technical-rail .icon-button{gap:5px;height:42px;padding-inline:8px;font-size:12px}
   .technical-rail .icon-button>svg:first-child{width:17px}
   .reveal{gap:7px;font-size:13px}.group-preview{font-size:11.5px}
-  .axis-actions{gap:1px}.delta-editor{margin-left:10px;gap:5px}
-  .axis-actions .icon-button{width:36px}
-  .vary-local{width:106px}
-
+  .delta-editor{gap:4px}
+  .context-delta{width:32px;font-size:12px}
+  .tab-lock{top:4px;right:4px;width:10px;height:10px}
 }
 @container workspace (max-width:334px){
   .technical-rail .icon-button{padding-inline:4px;gap:3px;font-size:11.5px}
   .technical-rail .icon-button>svg:first-child{width:15px}
   .technical-rail .open-tool{width:11px;height:11px}
-  .vary-local{width:98px;font-size:11px}
-  .context-title{font-size:13px}
-  .delta-editor{gap:3px}
-  .inspector-tab{font-size:9px}
+  .studio .axis-dock{--action-h:42px;--tab-h:64px;--glyph:27px}
+  .vary-local{min-width:87px;gap:5px;font-size:12.5px}
+  .delta-editor{gap:3px;margin-right:4px}
+  .delta-symbol{font-size:11px}
+  .context-delta{width:29px}
   .reveal{font-size:12px}
-  .group-preview{font-size:11px}
-  .all-sections{font-size:11px}
+  .group-preview,.all-sections{font-size:11px}
+  .studio .workspace-context{gap:4px}
+  .studio .context-title{font-size:11.5px;letter-spacing:.08em}
+  .studio .all-sections{gap:4px;padding-inline:1px}
 }
-.bottom-console .workspace-context{height:42px}
-.bottom-console .context-title{font-size:13px}
-.bottom-console .inspector-tab{min-height:54px;padding-block:5px;gap:5px}
-.bottom-console .tab-glyph{width:27px;height:27px}
-.bottom-console .axis-actions{margin-bottom:2px;height:40px}
-.bottom-console .axis-dock{padding-top:5px}
 @media(max-width:360px){.bottom-console{--gut:12px}}
 @media(max-height:600px){
   .side-console:not(.is-presenting) .control-column{--gut:16px;top:55px;gap:4px}
   .studio:not(.is-presenting) .control-column{gap:4px}
   .workspace-context,.bottom-console .workspace-context{height:36px}
   .context-title,.bottom-console .context-title{font-size:12px}
-  .axis-dock{padding-top:4px}
-  .axis-actions{margin-bottom:2px;height:36px}
-  .axis-actions .icon-button,.vary-local,.context-delta{height:34px}
+  .studio .axis-dock{--action-h:40px;--tab-h:56px;--glyph:25px;padding-top:3px}
+  .inspector-tab{gap:4px}
   .control-block-heading,.reveal{min-height:40px}
   .technical-rail .icon-button{height:38px}
-  .inspector-tab,.bottom-console .inspector-tab{min-height:44px;padding-block:4px;gap:3px}
-  .tab-glyph,.bottom-console .tab-glyph{width:23px;height:23px}
 }
 @media(max-height:440px){
-  .inspector-tab,.bottom-console .inspector-tab{flex-direction:row;gap:3px;min-height:34px;padding:0;font-size:9px;letter-spacing:.045em}
-  .tab-glyph,.bottom-console .tab-glyph{width:19px;height:19px}
-  @container workspace (max-width:351px){
-    .bottom-console .inspector-tab{font-size:8px;letter-spacing:.02em;gap:2px}
-    .bottom-console .tab-glyph{width:16px;height:16px}
-  }
-  .tab-lock{top:-8px;left:60%}
+  .studio .axis-dock{--action-h:36px;--tab-h:46px;--glyph:21px;--dock-space:4px}
+  .inspector-tab{font-size:10px;gap:2px}
   .bottom-console:not(.is-presenting) .global-generation{left:auto;right:var(--gut);bottom:calc(100% + 4px);transform:none}
   .bottom-console:not(.is-presenting) .global-generation .delta-help{left:auto;right:0;transform:none}
   .bottom-console:not(.is-presenting) .workspace-context{height:35px}
   .bottom-console:not(.is-presenting){--primary-size:40px}
 }
-
-/* Short landscape phones keep one full dial visible above the axis dock. */
 @media(max-height:440px) and (min-width:450px){
   .bottom-console:not(.is-presenting) .control-column{
     display:grid;grid-template-columns:clamp(100px,21vw,122px) minmax(0,1fr);
@@ -230,15 +277,6 @@
   .bottom-console .technical-rail .icon-button{gap:4px;padding-inline:6px;font-size:11.5px;height:42px}
   .bottom-console .technical-rail .icon-button>svg:first-child{width:16px}
   .bottom-console .technical-rail .open-tool{width:11px}
-  .bottom-console .axis-actions{height:34px;margin-bottom:0;gap:1px}
-  .bottom-console .vary-local{width:98px}
-  .bottom-console .delta-editor{margin-left:5px;gap:3px}
   .bottom-console .axis-dock{padding-top:2px;container:workspace / inline-size}
   .bottom-console .property-content{container:workspace / inline-size}
-
-}
-@container workspace (max-width:334px){
-  .studio .workspace-context{gap:4px}
-  .studio .context-title{font-size:11.5px;letter-spacing:.08em}
-  .studio .all-sections{gap:4px;padding-inline:1px}
 }

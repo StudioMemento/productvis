@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {bindSurfaceInput} from '../src/surfaceInput.js';
-import {cursorStyles} from '../src/cursor.js';
+import {pointerMode} from '../src/cursor.js';
 
 function setup(){
   const target=new EventTarget(),picks=[],opts={enabled:true,simple:true,focus:false,dragging:false};
@@ -46,9 +46,17 @@ test('hover identifies the surface in simple mode and ignores touch and orbit',(
   opts.dragging=true;fire('pointermove');opts.dragging=false;fire('pointermove');
   assert.deepEqual(picks,['hover']);detach();
 });
-test('custom cursors keep a common central hotspot through scene accent changes',()=>{
-  const warm=cursorStyles('#ffd39c'),cool=cursorStyles('#a4ffe2');
-  assert.equal(warm['--pointer-rest'],cool['--pointer-rest']);
-  assert.notEqual(warm['--pointer-surface'],cool['--pointer-surface']);
-  for(const value of Object.values(warm))assert.ok(value.endsWith('16 16'));
+test('one cursor changes shape without changing the central target',()=>{
+  const node=(...matches)=>({closest:sel=>sel.split(',').some(s=>matches.includes(s))});
+  assert.equal(pointerMode(node('.viewport')),'scene');
+  assert.equal(pointerMode(node('.viewport'),true),'orbit');
+  assert.equal(pointerMode(node('.viewport','canvas.is-focusing'),true),'focus');
+  assert.equal(pointerMode(node('.control-column')),'panel');
+  assert.equal(pointerMode(node('.control-column','button')),'action');
+  assert.equal(pointerMode(node('.control-column','button','.vary-local')),'generate');
+  assert.equal(pointerMode(node('.delta-icon','button'),true),'vertical');
+  assert.equal(pointerMode(node('.knob','button')),'vertical');
+  assert.equal(pointerMode(node('input[type=range]')),'horizontal');
+  assert.equal(pointerMode(node('input:not([type=color])')),'typing');
+  assert.equal(pointerMode(node('.knob','button',':disabled')),'panel');
 });

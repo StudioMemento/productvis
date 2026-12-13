@@ -44,16 +44,18 @@ npm run preview
 
 Apri l’indirizzo HTTP indicato da Vite. Il doppio clic su `index.html` non esegue correttamente moduli e modello.
 
-## Verifica della V008
+## Verifica della V009
 
-1. Apri il progetto in modalità semplice. Il logo è centrato e Sparkle rimane sopra LIGHT. La scena sfuma dietro la navbar senza un velo colorato.
-2. Tocca una parte opaca sulla scena e verifica la selezione aprendo la scritta MAT. Scegli una seconda parte e usa l’icona sopra MAT per variare quella superficie. La modalità resta semplice.
+1. Apri il progetto in modalità semplice. Il logo è centrato e Sparkle rimane sopra Luci. La scena sfuma dietro la navbar senza un velo colorato.
+2. Tocca una parte opaca sulla scena e verifica la selezione aprendo la freccia sopra Materiali. Scegli una seconda parte e usa l’icona a strati per variare quella superficie. La modalità resta semplice.
 3. Prova Annulla e Ripristina da tastiera. Blocca un asse e tocca Sparkle per verificare che la variante rispetti il blocco.
 4. Apri i controlli avanzati con il chevron in alto a destra. Seleziona un’altra scheda e richiudi il pannello dallo stesso punto. Riaprilo e verifica la scheda selezionata.
-5. In CAM regola il delta sopra le icone e verifica che il valore cambi senza generare una nuova variante. Trascina una manopola, poi tocca il valore per modificarlo.
-6. Apri Modello → Facce · trasparenza e scegli Taglio. Chiudi con la X per tornare a CAM. Prova anche Progetto ed Esporta.
-7. Cambia stage in ENV e verifica che il colore dei controlli segua la tonalità dell’anello.
-8. Ricarica la pagina. La vista iniziale torna semplice anche se prima della ricarica erano visibili i controlli avanzati.
+5. In Camera regola il delta integrato in Genera e verifica che il valore cambi senza generare una nuova variante. Trascina una manopola, poi tocca il valore per modificarlo.
+6. Apri Modello → Facce · trasparenza e scegli Taglio. Chiudi con la X per tornare a Camera. Prova anche Progetto ed Esporta.
+7. Cambia stage in Ambiente e verifica che il colore dei controlli segua la tonalità dell’anello.
+8. Passa con il mouse dalla scena alle manopole e allo slider. Il puntatore resta visibile e cambia forma. Con il touch scompare.
+9. Verifica che la scena resti visibile attraverso il pannello e che il logo risulti nitido sopra la sfocatura.
+10. Ricarica la pagina. La vista iniziale torna semplice anche se prima della ricarica erano visibili i controlli avanzati.
 
 La scena interattiva richiede WebGL 2. Quando il browser non lo rende disponibile, l’app segnala il passaggio a un’immagine statica.
 

@@ -29,7 +29,7 @@ import { WorkspaceResizeHandle, useWorkspaceResize } from './WorkspaceResize.jsx
 import {WORKSPACE_TOKENS} from './workspaceLayout.js';
 import { WorkspaceIcon } from './WorkspaceIcon.jsx';
 import { QuickMaterials } from './QuickMaterials.jsx';
-import { cursorStyles } from './cursor.js';
+import { StudioCursor } from './StudioCursor.jsx';
 import { EditHistory, historyShortcut } from './history.js';
 import {Crest} from './MementoMarks.jsx';
 import {sceneAccent} from './sceneAccent.js';
@@ -40,7 +40,7 @@ import { AnimationControls } from './AnimationControls.jsx';
 const fileBase64 = blob => new Promise((resolve, reject) => { const reader = new FileReader(); reader.onload = () => resolve(reader.result); reader.onerror = reject; reader.readAsDataURL(blob); });
 const download = (blob, name) => { const url = URL.createObjectURL(blob), a = document.createElement('a'); a.href = url; a.download = name; document.body.append(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(url), 5000); };
 
-// Position only the floating name. The cursor itself is OS-drawn.
+// Position only the floating name.
 const tipStyle=(x,y)=>({'--tip-x':x+'px','--tip-y':y+'px'});
 function positionTip(el,x,y){
   el.style.setProperty('--tip-x',x+'px');el.style.setProperty('--tip-y',y+'px');
@@ -281,7 +281,7 @@ export function App() {
     if (!canUse) return;
     const next=generateAxes(stateRef.current,materials,{axis,reducedMotion:window.matchMedia('(prefers-reduced-motion: reduce)').matches});
     if(next===stateRef.current)return;
-    change(next,null,true,axis?`Varia ${AXES.find(a=>a.id===axis).label}`:'Varia tutti');
+    change(next,null,true,axis?`Genera ${AXES.find(a=>a.id===axis).label}`:'Genera tutti');
     setFocusPick(false); engine.current?.setFocusMode(false);
     closeShader();
     const names={mat:'Materiale variato',env:'Scena variata',light:'Luci variate',cam:'Camera variata',fx:'Effetti variati'};
@@ -332,7 +332,7 @@ export function App() {
     selectCategory('product');
     if(presentation){
       const canVary=canVarySurface(meta,stateRef.current.materials[id]);
-      notify(`MAT · ${meta.label}${canVary?'':' · Modifica in Avanzate'}`,false,false,2100);
+      notify(`Materiali · ${meta.label}${canVary?'':' · Modifica in Avanzate'}`,false,false,2100);
     }
   };
   contextRef.current.select=selectSurface;
@@ -362,7 +362,7 @@ export function App() {
   };
   const axisNavigation={materialName:selectedMaterial?.label,materialOpen:quickChoice,
     onMaterials:presentation?toggleMaterial:undefined,active:activeCategory,opened:panelOpen&&!presentation,onChange:selectCategory,axes:state.axes,onDelta:(id,delta)=>setAxis(id,{delta}),onGenerate:randomize,onLock:id=>setAxis(id,{locked:!stateRef.current.axes[id].locked}),onReset:restoreAxis,materialEligible,materialResettable:!!selectedMaterial?.original,controlsDisabled:!canUse,disabled:recording!==null};
-  const currentAxis=AXES.find(a=>a.tab===activeCategory),contextTitle=technical?{model:'Modello',project:'Progetto',export:'Esporta'}[technical]:{product:'Materiali',scene:'Ambiente',lighting:'Luci',camera:'Camera',motion:'Effetti'}[activeCategory];
+  const currentAxis=AXES.find(a=>a.tab===activeCategory),contextTitle=technical?{model:'Modello',project:'Progetto',export:'Esporta'}[technical]:currentAxis.name;
   const jumpTo=title=>{const area=document.getElementById('property-content'),section=[...(area?.querySelectorAll('.control-block')||[])].find(el=>el.getAttribute('aria-label')===title);section?.scrollIntoView({block:'start',behavior:'instant'});};
   useEffect(()=>{if(pendingSection&&!presentation){jumpTo(pendingSection);setPendingSection(null);}},[pendingSection,technical,presentation]);
   const showGroup=(page,group)=>{
@@ -377,9 +377,11 @@ export function App() {
 
   const accent=sceneAccent(state.scene.ringColor);
   return <ControlGestureContext.Provider value={gestures}><main ref={studioRoot} className={`studio ${layout.bottom?'bottom-console':'side-console'} ${!presentation&&!layout.bottom&&layout.width-layout.insets.right<480?'compact-player':''} ${layout.resizing?'is-resizing':''} ${presentation ? 'is-presenting' : ''} ${status === 'fallback' ? 'is-fallback' : ''} ${state.render.alpha && gpu ? 'is-alpha' : ''} ${recording!==null?'is-recording':''}`}
-    style={{'--accent':accent,...cursorStyles(accent),'--panel-gutter':`${WORKSPACE_TOKENS.gutter}px`,'--axis-target':`${WORKSPACE_TOKENS.axisTarget}px`,'--secondary-target':`${WORKSPACE_TOKENS.secondaryTarget}px`,'--workspace-min':`${WORKSPACE_TOKENS.sideMin}px`,'--workspace-width':layout.bottom?'100%':`${layout.insets.right}px`,'--console-size':`${layout.insets.bottom}px`,'--player-width':presentation||layout.bottom?'100%':`calc(100% - ${layout.insets.right}px)`,'--player-height':presentation||!layout.bottom?'100%':`calc(100% - ${layout.insets.bottom}px)`}}
+    style={{'--accent':accent,'--panel-gutter':`${WORKSPACE_TOKENS.gutter}px`,'--axis-target':`${WORKSPACE_TOKENS.axisTarget}px`,'--secondary-target':`${WORKSPACE_TOKENS.secondaryTarget}px`,'--workspace-min':`${WORKSPACE_TOKENS.sideMin}px`,'--workspace-width':layout.bottom?'100%':`${layout.insets.right}px`,'--console-size':`${layout.insets.bottom}px`,'--player-width':presentation||layout.bottom?'100%':`calc(100% - ${layout.insets.right}px)`,'--player-height':presentation||!layout.bottom?'100%':`calc(100% - ${layout.insets.bottom}px)`}}
     onDragOver={e => { if (e.dataTransfer.types.includes('Files')) { e.preventDefault(); if(!recordingRef.current)setDraggingFile(true); } }} onDragLeave={e => { if (!e.currentTarget.contains(e.relatedTarget)) setDraggingFile(false); }} onDrop={e => { e.preventDefault(); setDraggingFile(false); if(recordingRef.current)return;const file = e.dataTransfer.files[0]; if (/\.(pvis|json)$/i.test(file?.name || '')) openProject(file); else importModel(file); }}>
-    <div className="viewport">{status === 'fallback' && <picture className="fallback-render"><source media="(max-width: 899px)" srcSet="/assets/studio-fallback-mobile.webp" /><img src="/assets/studio-fallback.webp" decoding="async" alt="Riferimento statico del prodotto; non rappresenta la scena 3D corrente" /></picture>}<canvas ref={canvas} aria-label="Prodotto 3D. Trascina per orbitare, pizzica per avvicinare, tocca una superficie per selezionarla." /></div><ProgressiveBlur className="ui-scrim"/>
+    <div className="viewport">{status === 'fallback' && <picture className="fallback-render"><source media="(max-width: 899px)" srcSet="/assets/studio-fallback-mobile.webp" /><img src="/assets/studio-fallback.webp" decoding="async" alt="Riferimento statico del prodotto; non rappresenta la scena 3D corrente" /></picture>}<canvas ref={canvas} aria-label="Prodotto 3D. Trascina per orbitare, pizzica per avvicinare, tocca una superficie per selezionarla." /></div>
+    <ProgressiveBlur className="ui-scrim"/>
+    <ProgressiveBlur className="header-haze"/>
     <header ref={header} className="studio-header">
     <img className="memento-wordmark" src="/assets/memento.svg" alt="Memento"/>
     <div className="topbar">
@@ -489,5 +491,6 @@ export function App() {
     {showCredits && <Modal label="Crediti modello" onClose={()=>setShowCredits(false)}><Tool label="Chiudi crediti" onClick={()=>setShowCredits(false)}><IconX size={20}/></Tool><h2>Honda NSX · Demo</h2><p>2015 Rocket Bunny Racing Honda NSX</p><a href="https://sketchfab.com/ddiaz-design" target="_blank" rel="noreferrer">Ddiaz Design</a><a href="https://creativecommons.org/licenses/by-nc-sa/4.0/" target="_blank" rel="noreferrer">CC BY-NC-SA 4.0</a><small>{modelName} · {materials.length} superfici</small></Modal>}
     {pendingAction&&<Modal label="Conserva le modifiche" onClose={()=>{if(!savingCopy)setPendingAction(null);}}><h2>Conserva il tuo setup</h2><p>{pendingAction.label} sostituirà il lavoro corrente. Puoi prima scaricare una copia .pvis.</p><div className="dialog-actions"><button data-initial-focus disabled={savingCopy} onClick={()=>setPendingAction(null)}>Annulla</button><button disabled={savingCopy} onClick={()=>{const action=pendingAction;setPendingAction(null);action.run();}}>Continua senza copia</button><button className="primary" disabled={savingCopy} onClick={async()=>{const action=pendingAction;if(await saveProject()){setPendingAction(null);action.run();}}}>{savingCopy?'Preparo la copia…':'Salva copia e continua'}</button></div></Modal>}
     <input ref={fileInput} type="file" accept=".glb,model/gltf-binary" hidden onChange={e=>importModel(e.target.files[0])}/><input ref={projectInput} type="file" accept=".pvis,.json,application/json" hidden onChange={e=>openProject(e.target.files[0])}/>
+    <StudioCursor root={studioRoot}/>
   </main></ControlGestureContext.Provider>;
 }

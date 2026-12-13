@@ -1,8 +1,8 @@
 // Public generation axes are separate from the legacy tab ids (FX used 'motion').
 export const AXES = Object.freeze([
-  {id:'mat',tab:'product',label:'MAT',name:'Materiale',scope:'Superficie selezionata',fields:['materials']},
+  {id:'mat',tab:'product',label:'MAT',name:'Materiali',scope:'Superficie selezionata',fields:['materials']},
   {id:'env',tab:'scene',label:'ENV',name:'Ambiente',scope:'Stage e atmosfera',fields:['scene']},
-  {id:'light',tab:'lighting',label:'LIGHT',name:'Luce',scope:'Key · fill · rim',fields:['lighting']},
+  {id:'light',tab:'lighting',label:'LIGHT',name:'Luci',scope:'Key · fill · rim',fields:['lighting']},
   {id:'cam',tab:'camera',label:'CAM',name:'Camera',scope:'Ripresa e movimento',fields:['camera','motion']},
   {id:'fx',tab:'motion',label:'FX',name:'Effetti',scope:'Shader e post',fields:['effects','post']},
 ]);

@@ -1,13 +1,36 @@
-@media (hover:hover) and (pointer:fine) and (forced-colors:none) {
-  .studio,.studio .viewport canvas{cursor:var(--pointer-rest),default}
-  .studio :is(button:enabled,a[href],select,input[type=color],.color-diamond){cursor:var(--pointer-action),pointer}
-  .studio:has(.mesh-hover) .viewport canvas{cursor:var(--pointer-surface),crosshair}
-  .studio .viewport canvas:is(.is-focusing){cursor:var(--pointer-focus),crosshair}
-  .studio .viewport canvas:active{cursor:var(--pointer-orbit),grabbing}
-  .studio .resize-width,.studio input.line-slider{cursor:var(--pointer-horizontal),ew-resize}
-  .studio .resize-height,.studio button.knob:enabled,.studio button:is(.delta-icon,.vary-local):enabled{cursor:var(--pointer-vertical),ns-resize}
-  .studio button:is(.delta-icon,.vary-local):enabled:not(:active,.adjusting,.is-dragging){cursor:var(--pointer-action),pointer}
-  .studio.side-console.is-resizing *{cursor:var(--pointer-horizontal),ew-resize!important}
-  .studio.bottom-console.is-resizing *,
-  .studio:has(.knob-field.is-dragging,.delta-icon.is-dragging,.vary-local.adjusting) *{cursor:var(--pointer-vertical),ns-resize!important}
+/* Only hide the system pointer after we have drawn the first real position. */
+.studio-cursor{
+  position:fixed;top:0;left:0;z-index:9999;pointer-events:none;visibility:hidden;
+  width:40px;height:40px;color:#fff;will-change:transform;contain:layout size style
 }
+@media (forced-colors:none){
+  .studio[data-pointer=mouse],.studio[data-pointer=mouse] *{cursor:none!important}
+  .studio[data-pointer=mouse] .studio-cursor{visibility:visible}
+}
+.studio-cursor svg{
+  width:100%;height:100%;fill:none;stroke:currentColor;stroke-width:1.55;stroke-linecap:round;
+  stroke-linejoin:round;filter:drop-shadow(0 0 1px #000) drop-shadow(0 1px 1.5px #000b)
+}
+.studio-cursor svg>*{
+  transform-origin:20px 20px;vector-effect:non-scaling-stroke;
+  transition:transform .15s var(--ease),opacity .12s,color .12s
+}
+.cursor-dot{fill:currentColor;stroke:#0b0b0bd9;stroke-width:1}
+.cursor-ring{stroke-width:1.25}
+.cursor-arrows,.cursor-type,.cursor-ticks{opacity:0;transform:scale(.62)}
+.studio-cursor[data-mode=panel] .cursor-ring{transform:scale(.63);opacity:.86}
+.studio-cursor:is([data-mode=action],[data-mode=generate],[data-mode=orbit]),
+.studio:has(>.mesh-hover) .studio-cursor[data-mode=scene]{color:var(--accent)}
+.studio-cursor[data-mode=action] .cursor-ring{transform:scale(.82);stroke-width:1.8}
+.studio-cursor:is([data-mode=action],[data-mode=generate]) .cursor-dot{transform:scale(1.37)}
+.studio:has(>.mesh-hover) .studio-cursor[data-mode=scene] .cursor-ticks,
+.studio-cursor:is([data-mode=focus],[data-mode=generate],[data-mode=orbit]) .cursor-ticks{opacity:1;transform:scale(.95)}
+.studio-cursor[data-mode=generate] .cursor-ticks{transform:rotate(45deg) scale(1.06)}
+.studio-cursor[data-mode=orbit] .cursor-ring{transform:scale(.52)}
+.studio-cursor[data-mode=orbit] .cursor-ticks{transform:scale(.73)}
+.studio-cursor[data-mode=focus] .cursor-ring{transform:scale(.74)}
+.studio-cursor:is([data-mode=horizontal],[data-mode=vertical]) .cursor-ring{transform:scale(.48)}
+.studio-cursor:is([data-mode=horizontal],[data-mode=vertical]) .cursor-arrows{opacity:1;transform:none}
+.studio-cursor[data-mode=vertical] .cursor-arrows{transform:rotate(90deg)}
+.studio-cursor[data-mode=typing] :is(.cursor-ring,.cursor-dot){opacity:0;transform:scale(.25)}
+.studio-cursor[data-mode=typing] .cursor-type{opacity:1;transform:none}

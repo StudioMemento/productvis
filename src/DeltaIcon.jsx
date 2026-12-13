@@ -13,7 +13,7 @@ export function DeltaIcon({kind,label,targetName,value,compact=false,onChange,on
   const gesture=useRef(null),suppressClick=useRef(false),flashTimer=useRef(null);
   const [dragging,setDragging]=useState(false),[flashing,setFlashing]=useState(false),[feedback,setFeedback]=useState('');
   const primary=kind==='global';
-  const hint=primary?'Tocca per variare la scena':targetName?`Varia · ${targetName}`:'Tocca per variare';
+  const hint=primary?'Genera una nuova scena':targetName?`Genera · ${targetName}`:'Tocca per generare';
   useEffect(()=>()=>clearTimeout(flashTimer.current),[]);
   const generate=()=>{
     clearTimeout(flashTimer.current);
@@ -74,13 +74,13 @@ export function DeltaIcon({kind,label,targetName,value,compact=false,onChange,on
     }
   };
   if(compact)return <button type="button" className={'vary-local'+(dragging?' adjusting':'')+(flashing?' applied':'')}
-    data-axis={kind} aria-label={`Varia ${label}`} aria-disabled={blocked} disabled={disabled}
-    title={blocked?blockedReason:`Varia solo ${label} · trascina per il delta`}
+    data-axis={kind} aria-label={`Genera ${label}`} aria-disabled={blocked} disabled={disabled}
+    title={blocked?blockedReason:`Genera solo ${label} · trascina per il delta`}
     style={{'--level':value+'%'}}
     onPointerDown={begin} onPointerMove={move} onPointerUp={e=>stop(e)}
     onPointerCancel={e=>stop(e,true)} onLostPointerCapture={e=>{if(gesture.current)stop(e,true);}}
     onClick={activate} onKeyDown={adjust}>
-    <AxisMark kind="global"/><span>Varia {label}</span>
+    <AxisMark kind="global"/><span>Genera</span>
     {feedback&&<span className="vary-reason" role="status">{feedback}</span>}
   </button>;
   return <button type="button" className={`delta-icon ${dragging?'is-dragging':''} ${flashing?'is-flashing':''} ${locked?'is-locked':''} ${blocked?'generation-blocked':''}`}

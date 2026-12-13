@@ -1,8 +1,8 @@
-# ProductVis · V008
+# ProductVis · V009
 
 ProductVis si apre in modalità semplice. Puoi provare la scena demo o caricare un modello con **Carica GLB**. Su telefono il comando è l’icona di caricamento in alto a sinistra. Puoi anche trascinare un file GLB o un progetto `.pvis` sulla scena.
 
-Tocca **Sparkle** sopra LIGHT per variare insieme tutti gli elementi sbloccati. Tocca una delle cinque icone per cambiare solo quell’elemento. Trascina l’icona verso l’alto per aumentare l’intensità della variazione e verso il basso per ridurla.
+Tocca **Sparkle** sopra **Luci** per variare insieme tutti gli elementi sbloccati. Tocca una delle cinque icone per cambiare solo quell’elemento. Trascina l’icona verso l’alto per aumentare l’intensità della variazione e verso il basso per ridurla.
 
 Il chevron in alto a destra apre e chiude i controlli avanzati. Tornando alla vista semplice conservi la scheda, la scena e le regolazioni. Il progetto include le funzioni delle revisioni precedenti, documentate nelle rispettive note storiche.
 
@@ -33,11 +33,11 @@ Le immagini di riserva WebP si caricano solo quando WebGL non è disponibile. Vi
 
 ## Assi, delta e controlli tattili
 
-Nella vista semplice, **MAT, ENV, LIGHT, CAM, FX** controllano materiale, ambiente, luci, camera ed effetti. Il riempimento di ogni icona indica il delta da 0 a 100%. La percentuale esatta compare durante il trascinamento. La scritta MAT apre la scelta del materiale. Le altre etichette selezionano la scheda da usare nel pannello avanzato. Sotto ogni etichetta trovi il lucchetto e il ripristino.
+Nella vista semplice trovi **Materiali**, **Ambiente**, **Luci**, **Camera** ed **Effetti**. Il riempimento di ogni icona indica il delta da 0 a 100%. La percentuale esatta compare durante il trascinamento. Il nome Materiali e la freccia sopra l’icona aprono la scelta del materiale. Le altre etichette selezionano la scheda da usare nel pannello avanzato. Sotto ogni riquadro trovi il lucchetto e il ripristino.
 
 ## Scegliere una superficie
 
-Tocca una parte del modello per selezionarne il materiale, oppure apri l’elenco dalla scritta **MAT**. Un segno di spunta identifica la superficie attiva. Le frecce spostano il focus, Invio conferma ed Esc chiude l’elenco. Il pulsante con la sfera sopra MAT genera una variante per il materiale scelto. L’orbita e il gesto di zoom con due dita lasciano invariata la selezione.
+Tocca una parte del modello o apri l’elenco dalla freccia sopra **Materiali**. La spunta identifica la superficie attiva. Le frecce della tastiera spostano il focus, Invio conferma ed Esc chiude l’elenco. Tocca l’icona con i tre strati per generare una variante del materiale scelto. L’orbita e il gesto di zoom con due dita lasciano invariata la selezione.
 
 Le superfici indicate con **Solo avanzate** si selezionano in entrambi i modi. Per modificarle apri Avanzate. La variazione automatica protegge i vetri, le superfici luminose, quelle trasparenti e i materiali senza illuminazione.
 
@@ -45,12 +45,12 @@ Con il mouse il puntatore cambia forma quando riconosce una parte del prodotto, 
 
 ## Pannello avanzato
 
-I cinque assi restano in basso mentre scorri i parametri. Seleziona **CAM** per trovare **Varia CAM**, il delta, il lucchetto e il ripristino subito sopra la fila delle icone. I comandi seguono l’asse selezionato. Cambia l’intensità con il cursore orizzontale, scrivi il valore accanto al cursore oppure trascina **Varia CAM** in verticale. Sparkle continua ad agire su tutti gli assi sbloccati.
+I cinque assi restano in basso mentre scorri i parametri. Seleziona un asse e premi **Genera** per creare una variante. Il lucchetto e il ripristino a sinistra agiscono sull’asse selezionato. Regola il delta con lo slider integrato, scrivi il valore accanto allo slider oppure trascina **Genera** in verticale. Modificare il delta lascia invariata la scena fino alla prossima generazione. Sparkle continua ad agire su tutti gli assi sbloccati.
 
 Ogni intestazione riepiloga i valori correnti. Tocca il titolo per aprire o chiudere il gruppo oppure usa **Apri tutto** e **Chiudi tutto** per la scheda intera. Il pannello ricorda i gruppi e la posizione di scorrimento durante la sessione.
 
-- In **MAT** puoi scegliere la parte del modello senza uscire dalla scheda. Il collegamento Superfici apre anche l’elenco completo in Modello.
-- In **CAM** trovi la profondità di campo in Fuoco, condivisa con FX. La sezione Movimento include Ritmo, Percorso e il collegamento al Playblast.
+- In **Materiali** puoi scegliere la parte del modello senza uscire dalla scheda. Il collegamento Superfici apre anche l’elenco completo in Modello.
+- In **Camera** trovi la profondità di campo in Fuoco, condivisa con Effetti. La sezione Movimento include Ritmo, Percorso e il collegamento al Playblast.
 - **Modello**, **Progetto** ed **Esporta** aprono tre menu dedicati. Usa la X, premi Esc fuori dai campi di testo o seleziona di nuovo il menu attivo per tornare all’asse precedente. Puoi anche scegliere direttamente uno dei cinque assi.
 - In modalità avanzata, il comando **Schermo intero** è in alto a sinistra.
 - Per ridimensionare il pannello usa la maniglia, a sinistra su desktop e in alto su telefono, oppure scegli Progetto → Workspace.
@@ -138,15 +138,15 @@ Le dimensioni e la logica di cattura/ripristino sono testate; codec effettivo, q
 - Shader, luce, DOF, riflessi, orientamento/inquadratura del modello e fluidità su GPU reali restano da verificare. Il renderer non è un path tracer; apertura e morbidezza sono regolazioni di una simulazione in tempo reale.
 - La configurazione agisce sui materiali GLB. Un canale UV è una mappatura, non identifica automaticamente parti o isole selezionabili. Maschere indipendenti per isola UV e decal richiedono un'estensione dedicata.
 - Importazione GLB con risorse incorporate fino a 120 MB; progetto fino a 180 MB. Clip, skin e morph GLB sono supportati; KTX2/Basis e asset che dipendono da file esterni non sono il target di questa versione.
-- Salvataggio e apertura del formato sono coperti dai test di roundtrip; avvio del download verificato nella UI. Il file scaricato e la riapertura completa con un GLB importato richiedono ancora una verifica sul dispositivo.
+- Salvataggio e apertura del formato sono coperti dai test di roundtrip; avvio del download verificato nella UI. Il test eseguito in Chromium copre anche il salvataggio e la riapertura di una copia con GLB incorporato.
 - Undo riguarda lo stato del setup, non la sostituzione del modello. Non sono presenti autosalvataggio cloud, collaborazione o backend.
 - Le nuove scene sono composizioni procedurali stilizzate; non sono ambienti fotorealistici o asset esterni.
 
 ## Linguaggio visivo Memento
 
-MAT, ENV, LIGHT, CAM e FX usano gli stessi cinque simboli nelle due modalità. Nella vista semplice il riempimento di ogni icona indica il delta, regolabile con un trascinamento verticale. In Avanzate il colore individua la scheda aperta. Il cursore e il numero sopra le icone regolano il delta con precisione.
+I due menu usano gli stessi cinque simboli e le stesse etichette per esteso. Il riempimento di ogni icona nella vista semplice indica il delta. In Avanzate il colore individua la scheda aperta. Sotto il logo e nel pannello avanzato la sfocatura progressiva si combina con un gradiente scuro traslucido. Una grana fissa attenua le bande di colore e resta fuori da immagini e video esportati.
 
-L’accento dell’interfaccia deriva dal colore dell’anello dello stage. La luminosità minima mantiene leggibili le selezioni anche con colori scuri. L’accento viene applicato ai soli controlli. Michroma identifica titoli e navigazione, Inter i valori e i comandi operativi.
+L’accento dell’interfaccia deriva dal colore dell’anello dello stage. La luminosità minima mantiene leggibili le selezioni anche con colori scuri. L’accento viene applicato ai soli controlli. Michroma identifica i titoli. Le etichette, i valori e i comandi usano Inter.
 
 ## Struttura
 
@@ -154,8 +154,8 @@ L’accento dell’interfaccia deriva dal colore dell’anello dello stage. La l
 
 - `src/styles.css` definisce i colori, la tipografia, gli stati di interazione e la barra superiore. `src/history.js` gestisce Annulla e Ripristina.
 - `src/surfaceInput.js` distingue selezione, orbita e zoom. `src/QuickMaterials.jsx` gestisce l’elenco in vista semplice.
-- `src/cursor.js` e `src/cursor.css` definiscono i puntatori vettoriali.
-- `node scripts/feather.mjs` rigenera le maschere del pannello incluse nel progetto.
+- `src/StudioCursor.jsx`, `src/cursor.js` e `src/cursor.css` gestiscono un unico cursore vettoriale. Il suo centro coincide con il punto di clic anche durante la trasformazione. Il touch lo nasconde e la modalità a contrasto forzato usa il puntatore di sistema.
+- `node scripts/grain.mjs` rigenera la grana a dimensione nativa delle sfumature.
 - `src/quick-controls.css` e `src/DeltaIcon.jsx` gestiscono i comandi rapidi e il riempimento delle icone.
 - `src/cameraFraming.js` calcola l’area visibile nella modalità semplice.
 

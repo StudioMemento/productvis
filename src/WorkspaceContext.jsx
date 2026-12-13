@@ -20,32 +20,34 @@ export function AxisActions({axis,tools}){
   const reason=controlsDisabled?'Attendi il modello':locked?'Sblocca '+label+' per generare una variante':delta===0?'Alza il delta per generare una variante':id==='mat'&&!materialEligible?'Scegli una superficie opaca modificabile':'';
   const adjust=v=>onDelta(id,Math.max(0,Math.min(100,Math.round(v))));
   return <div className="axis-actions" role="group" aria-label={'Controlli '+label}>
-    <DeltaIcon kind={id} label={label} value={delta} compact onChange={adjust}
-      onGenerate={()=>onGenerate(id)} blocked={!!reason} blockedReason={reason} disabled={disabled}/>
-    <div className="delta-editor">
-      <span className="delta-symbol" title="Intensità della variazione">Δ</span>
-      <Slider label={'Regola delta '+label} max={100} step={1} value={delta} onChange={adjust} disabled={disabled||controlsDisabled}/>
-      <input type="text" inputMode="numeric" role="spinbutton" aria-label={'Valore delta '+label}
-        aria-valuemin={0} aria-valuemax={100} aria-valuenow={delta}
-        className="context-delta" value={draft??String(delta)} disabled={disabled||controlsDisabled}
-        onFocus={e=>e.target.select()} onChange={e=>{if(/^\d{0,3}$/.test(e.target.value))setDraft(e.target.value);}}
-        onBlur={()=>{if(draft!==null&&draft!=='')adjust(Number(draft));setDraft(null);}}
-        onKeyDown={e=>{
-          if(e.key==='Escape'){e.stopPropagation();setDraft(null);e.target.select();return;}
-          if(e.key==='Enter'){e.target.blur();return;}
-          const steps={ArrowDown:-1,ArrowUp:1,PageDown:-10,PageUp:10};
-          if(e.key in steps||e.key==='Home'||e.key==='End'){
-            e.preventDefault();setDraft(null);
-            adjust(e.key==='Home'?0:e.key==='End'?100:Number(draft||delta)+steps[e.key]);
-          }
-        }}/>
-    </div>
     <Tool label={`${locked?'Sblocca':'Blocca'} asse ${label}`} aria-pressed={locked} disabled={disabled||controlsDisabled} onClick={()=>onLock(id)}>
-      <WorkspaceIcon name={locked?'lock':'unlock'} size={19}/>
+      <WorkspaceIcon name={locked?'lock':'unlock'} size={21}/>
     </Tool>
     <Tool label={`Ripristina asse ${label}`} disabled={disabled||controlsDisabled||(id==='mat'&&!materialResettable)} onClick={()=>onReset(id)}>
-      <WorkspaceIcon name="reset" size={19}/>
+      <WorkspaceIcon name="reset" size={21}/>
     </Tool>
+    <div className="generate-box">
+      <DeltaIcon kind={id} label={label} value={delta} compact onChange={adjust}
+        onGenerate={()=>onGenerate(id)} blocked={!!reason} blockedReason={reason} disabled={disabled}/>
+      <div className="delta-editor">
+        <span className="delta-symbol" title="Intensità della generazione">Δ</span>
+        <Slider label={'Regola delta '+label} max={100} step={1} value={delta} onChange={adjust} disabled={disabled||controlsDisabled}/>
+        <input type="text" inputMode="numeric" role="spinbutton" aria-label={'Valore delta '+label}
+          aria-valuemin={0} aria-valuemax={100} aria-valuenow={delta}
+          className="context-delta" value={draft??String(delta)} disabled={disabled||controlsDisabled}
+          onFocus={e=>e.target.select()} onChange={e=>{if(/^\d{0,3}$/.test(e.target.value))setDraft(e.target.value);}}
+          onBlur={()=>{if(draft!==null&&draft!=='')adjust(Number(draft));setDraft(null);}}
+          onKeyDown={e=>{
+            if(e.key==='Escape'){e.stopPropagation();setDraft(null);e.target.select();return;}
+            if(e.key==='Enter'){e.target.blur();return;}
+            const steps={ArrowDown:-1,ArrowUp:1,PageDown:-10,PageUp:10};
+            if(e.key in steps||e.key==='Home'||e.key==='End'){
+              e.preventDefault();setDraft(null);
+              adjust(e.key==='Home'?0:e.key==='End'?100:Number(draft||delta)+steps[e.key]);
+            }
+          }}/>
+      </div>
+    </div>
   </div>;
 }
 

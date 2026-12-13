@@ -19,10 +19,9 @@ export function InspectorNav({active,opened,onChange,axes,disabled}){
         data-category={a.tab} id={`category-tab-${a.tab}`} aria-expanded={selected}
         aria-controls={selected?`controls-${a.tab}`:undefined} aria-label={a.name}
         title={a.name+' · '+(i+1)+(locked?' · Bloccato':'')} onClick={()=>onChange(a.tab)}>
-        <span className="tab-glyph"><AxisMark kind={a.id}/>
-          {locked&&<IconLock className="tab-lock" size={12} weight="fill" aria-label="Bloccato"/>}
-        </span>
-        <span>{a.label}</span>
+        <span className="tab-glyph"><AxisMark kind={a.id}/></span>
+        {locked&&<IconLock className="tab-lock" size={12} weight="fill" aria-label="Bloccato"/>}
+        <span>{a.name}</span>
       </button>;
     })}
   </nav>;
