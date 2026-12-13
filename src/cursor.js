@@ -8,8 +8,9 @@ export function pointerMode(target,pressed=false) {
   if(within(':disabled,.knob-field.is-disabled'))return 'panel';
   if(within('input[type=range],.resize-width'))return 'horizontal';
   if(within('.knob,.resize-height'))return 'vertical';
-  if(within('.delta-icon,.vary-local'))return pressed?'vertical':'generate';
-  if(within('input:not([type=color]),textarea,[contenteditable=true]'))return 'typing';
+  if(within('.vary-local'))return pressed?(within('[data-drag=vertical]')?'vertical':'horizontal'):'generate';
+  if(within('.delta-icon'))return pressed?'vertical':'generate';
+  if(within('input:not([type=color]),.delta-editor,textarea,[contenteditable=true]'))return 'typing';
   if(within('button,a[href],select,input[type=color],.color-diamond'))return 'action';
   return within('.control-column,.credits-backdrop,.studio-header')?'panel':'scene';
 }

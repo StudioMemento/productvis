@@ -40,7 +40,7 @@ test('simple mode has one toolbar, a material chooser and no history controls',(
   assert.ok(s.indexOf('class="property-toggle"')<s.indexOf('id="productvis-controls"'));
   assert.ok(s.indexOf('class="global-generation"')<s.indexOf('id="productvis-navigation"'));
   assert.ok(s.includes('class="quick-import"'));
-  assert.ok(s.includes('class="console-header" hidden="" inert=""'));
+  assert.ok(s.includes('class="console-footer" hidden="" inert=""'));
   assert.ok(!s.includes('id="controls-product"'));
   assert.ok(s.includes('aria-label="Scegli materiale"'));
   assert.equal(count(s,/role="separator"/g),1);
@@ -59,7 +59,7 @@ test('every current and migrated destination mounts exactly one property region'
     assert.equal(count(s,/<(?:select|details|summary)\b/g),0);
     const local=TECHNICAL_MENUS.includes(region)?0:1;
     assert.equal(count(s,/aria-label="Genera (?:MAT|ENV|LIGHT|CAM|FX)"/g),local);
-    assert.equal(count(s,/aria-label="Regola delta /g),local);
+    assert.equal(count(s,/aria-label="Valore delta /g),local);
     assert.equal(count(s,/aria-label="Blocca asse /g),local);
     assert.equal(count(s,/aria-label="Ripristina asse /g),local);
     assert.equal(count(s,/data-category=/g),5);
@@ -247,12 +247,15 @@ test('all five axes and the global button fill bottom up with exact endpoints',(
   for(const kind of ['mat','env','light','cam','fx','global'])for(const value of [0,1,35,50,99,100]){
     const s=html(mod.exports.DeltaIcon,{kind,label:kind,value});
     assert.ok(s.includes('class="axis-mark"'));assert.ok(s.includes('data-mark="'+kind+'"'));
-    assert.ok(!s.includes('squircle'));assert.ok(s.includes('clip-rule="evenodd"'));
+    assert.ok(!s.includes('squircle'));
+    if(kind==='global')assert.ok(s.includes('spark-satellite')&&s.includes('linearGradient'));
+    else assert.ok(s.includes('clip-rule="evenodd"'));
     assert.equal(s.includes('class="spark-outline"'),kind==='global');
     assert.ok(s.includes('aria-valuenow="'+value+'"'));
-    assert.ok(s.includes('y="'+(36*(100-value)/100)+'" height="'+(36*value/100)+'"'));
+    const height=kind==='global'?32:36;
+    assert.ok(s.includes('y="'+(36-height+height*(100-value)/100)+'" height="'+(height*value/100)+'"'));
     assert.ok(s.includes('<clipPath'));
-    assert.equal(s.includes('class="delta-edge"'),value>0&&value<100);
+    assert.ok(!s.includes('class="delta-edge"'));
     assert.ok(!s.includes('delta-progress'));
   }
 });
@@ -266,7 +269,7 @@ test('three separate tool menus have their own close button, with fullscreen in 
   assert.ok(s.split('</header>')[0].includes('Schermo intero'));assert.ok(!top.includes('Schermo intero'));
   assert.ok(s.includes('class="property-content is-utility"'));assert.ok(s.includes('Chiudi Modello e torna a'));
   assert.ok(!s.includes('class="axis-actions"'));
-  assert.ok(s.indexOf('class="console-header"')<s.indexOf('class="global-generation"'));
+  assert.ok(s.indexOf('class="console-footer"')>s.indexOf('class="inspector-nav"'));
   assert.ok(!s.includes('resize-grip'));assert.ok(!s.includes('section-index'));
   assert.ok(s.includes('Carica modello'));assert.ok(!s.includes('Modello · spazio'));
 });
@@ -284,7 +287,7 @@ test('variation, intensity, lock and reset sit next to the five axes, outside th
   for(const {tab,label} of AXES){
     const s=atViewport(1366,800,()=>restored(tab));
     const dock=s.split('class="axis-dock"')[1].split('class="inspector-nav"')[0];
-    for(const action of ['Genera ','Regola delta ','Valore delta ','Blocca asse ','Ripristina asse '])
+    for(const action of ['Genera ','Valore delta ','Blocca asse ','Ripristina asse '])
       assert.ok(dock.includes(action+label),action+label);
     assert.ok(!s.split('class="axis-dock"')[0].includes('class="axis-actions"'));
   }
@@ -308,19 +311,46 @@ test('both layouts keep a single cursor, header blur, five full names and origin
   assert.ok(target.indexOf('class="material-caret"')<target.indexOf('<span>Materiali</span>'));
 });
 
-test('lock and reset precede a single Genera region with independently editable intensity',()=>{
+test('Genera precedes lock and reset and contains the only value editor without a separate range',()=>{
   for(const {tab,label} of AXES){
     const s=atViewport(1366,800,()=>restored(tab));
     const actions=s.split('class="axis-actions"')[1].split('class="inspector-nav"')[0];
     const parts=actions.split('class="generate-box"');
     assert.equal(parts.length,2);
-    assert.ok(parts[0].includes('Blocca asse '+label));
-    assert.ok(parts[0].includes('Ripristina asse '+label));
-    assert.equal(count(parts[1],/<button /g),1);
-    assert.ok(parts[1].includes('data-mark="global"'));
-    assert.ok(parts[1].includes('<span>Genera</span>'));
-    const after=parts[1].split('</button>')[1];
-    assert.ok(after.includes('aria-label="Regola delta '+label+'"'));
-    assert.ok(after.includes('aria-label="Valore delta '+label+'"'));
+    const order=['Genera '+label,'Valore delta '+label,'Blocca asse '+label,'Ripristina asse '+label].map(x=>parts[1].indexOf(x));
+    assert.ok(order.every((x,i)=>x>=0&&(!i||x>order[i-1])));
+    assert.equal(count(actions,/<button /g),3);
+    assert.ok(actions.includes('data-mark="global"')&&actions.includes('<span>Genera</span>'));
+    assert.equal(count(actions,/class="generate-face filled"/g),1);
+    assert.equal(count(actions,/type="range"/g),0);
+    assert.ok(s.indexOf('class="technical-rail"')>s.indexOf('class="inspector-nav"'));
   }
+});
+
+test('direct manipulation of the Genera fill never fires the generator',()=>{
+  const results=[],generated=[];
+  const button=hooked.exports.DeltaIcon({compact:true,kind:'cam',label:'CAM',value:60,onChange:v=>results.push(v),onGenerate:()=>generated.push(1)});
+  const p=button.props;
+  const event={button:0,pointerId:42,clientX:240,clientY:100,preventDefault(){},currentTarget:{
+    focus(){},setPointerCapture(){},getBoundingClientRect:()=>({left:140,width:200})
+  }};
+  p.onPointerDown(event);
+  for(const clientX of [100,190,290,380])p.onPointerMove({...event,clientX});
+  p.onPointerUp(event);p.onClick({detail:1});
+  assert.deepEqual(results,[0,25,75,100]);
+  assert.equal(generated.length,0);
+  p.onPointerDown(event);p.onPointerMove({...event,clientX:290,shiftKey:true});
+  assert.equal(results.at(-1),65);
+  p.onKeyDown({key:'Escape',preventDefault(){},stopPropagation(){}});
+  assert.equal(results.at(-1),60);
+  p.onPointerUp(event);p.onClick({detail:1});assert.equal(generated.length,0);
+  p.onPointerDown(event);p.onPointerUp(event);p.onClick({detail:1});assert.equal(generated.length,1);
+});
+
+test('geometric cursor has four separate corners, a cube and a cross instead of a ring',()=>{
+  const s=atViewport(1440,900);
+  const cursor=s.split('class="studio-cursor"')[1].split('</svg>')[0];
+  assert.ok(!cursor.includes('<circle'));
+  assert.equal(count(cursor.split('class="cursor-square"')[1].split('</g>')[0],/<path /g),4);
+  assert.ok(cursor.includes('cursor-cube')&&cursor.includes('cursor-cross')&&cursor.includes('cursor-core'));
 });

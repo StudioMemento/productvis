@@ -55,6 +55,9 @@ test('one cursor changes shape without changing the central target',()=>{
   assert.equal(pointerMode(node('.control-column','button')),'action');
   assert.equal(pointerMode(node('.control-column','button','.vary-local')),'generate');
   assert.equal(pointerMode(node('.delta-icon','button'),true),'vertical');
+  assert.equal(pointerMode(node('.vary-local','button'),true),'horizontal');
+  assert.equal(pointerMode(node('.vary-local','[data-drag=vertical]'),true),'vertical');
+  assert.equal(pointerMode(node('.delta-editor')),'typing');
   assert.equal(pointerMode(node('.knob','button')),'vertical');
   assert.equal(pointerMode(node('input[type=range]')),'horizontal');
   assert.equal(pointerMode(node('input:not([type=color])')),'typing');

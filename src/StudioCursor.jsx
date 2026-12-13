@@ -39,6 +39,15 @@ export function StudioCursor({root}){
       if(frame){cancelAnimationFrame(frame);frame=0;}
       node.style.transform='translate3d('+(x-20)+'px,'+(y-20)+'px,0)';
       mode(e.target,!!e.buttons);
+      // Local reflection on the same stationary surface as the pointer.
+      if(!e.buttons){
+        const tile=e.target.closest('.axis-tab,.inspector-tab,.technical-rail button,.axis-actions>button,.vary-local');
+        if(tile){
+          const box=tile.getBoundingClientRect();
+          tile.style.setProperty('--light-x',(x-box.left)+'px');
+          tile.style.setProperty('--light-y',(y-box.top)+'px');
+        }
+      }
       if(!studio.dataset.pointer)studio.dataset.pointer='mouse';
       if(e.type==='pointerup')refresh();
     };
@@ -58,11 +67,15 @@ export function StudioCursor({root}){
   },[root]);
   return <div ref={cursor} className="studio-cursor" aria-hidden="true">
     <svg viewBox="0 0 40 40" focusable="false">
-      <circle className="cursor-ring" cx="20" cy="20" r="11"/>
-      <path className="cursor-ticks" d="M20 3v5m0 24v5M3 20h5m24 0h5"/>
+      <g className="cursor-square">
+        <path d="M15 9H9v6"/><path d="M25 9h6v6"/>
+        <path d="M31 25v6h-6"/><path d="M15 31H9v-6"/>
+      </g>
+      <path className="cursor-core" d="M20 17 23 20 20 23 17 20Z"/>
+      <path className="cursor-cube" d="M20 12.5 26.5 16.25v7.5L20 27.5l-6.5-3.75v-7.5Z M13.5 16.25 20 20l6.5-3.75 M20 20v7.5"/>
+      <path className="cursor-cross" d="M20 12v16M12 20h16"/>
       <path className="cursor-arrows" d="M9 15l-5 5 5 5m22-10 5 5-5 5"/>
       <path className="cursor-type" d="M17 11h6m-3 0v18m-3 0h6"/>
-      <circle className="cursor-dot" cx="20" cy="20" r="2.6"/>
     </svg>
   </div>;
 }

@@ -8,29 +8,40 @@
   .studio[data-pointer=mouse] .studio-cursor{visibility:visible}
 }
 .studio-cursor svg{
-  width:100%;height:100%;fill:none;stroke:currentColor;stroke-width:1.55;stroke-linecap:round;
-  stroke-linejoin:round;filter:drop-shadow(0 0 1px #000) drop-shadow(0 1px 1.5px #000b)
+  width:100%;height:100%;fill:none;stroke:currentColor;stroke-width:1.55;stroke-linecap:square;
+  stroke-linejoin:miter;filter:drop-shadow(0 0 1px #000) drop-shadow(0 1px 1.2px #000b)
 }
 .studio-cursor svg>*{
-  transform-origin:20px 20px;vector-effect:non-scaling-stroke;
-  transition:transform .15s var(--ease),opacity .12s,color .12s
+  transform-origin:20px 20px;opacity:0;transform:scale(.4);
+  transition:transform .19s var(--ease),opacity .13s,color .14s
 }
-.cursor-dot{fill:currentColor;stroke:#0b0b0bd9;stroke-width:1}
-.cursor-ring{stroke-width:1.25}
-.cursor-arrows,.cursor-type,.cursor-ticks{opacity:0;transform:scale(.62)}
-.studio-cursor[data-mode=panel] .cursor-ring{transform:scale(.63);opacity:.86}
-.studio-cursor:is([data-mode=action],[data-mode=generate],[data-mode=orbit]),
-.studio:has(>.mesh-hover) .studio-cursor[data-mode=scene]{color:var(--accent)}
-.studio-cursor[data-mode=action] .cursor-ring{transform:scale(.82);stroke-width:1.8}
-.studio-cursor:is([data-mode=action],[data-mode=generate]) .cursor-dot{transform:scale(1.37)}
-.studio:has(>.mesh-hover) .studio-cursor[data-mode=scene] .cursor-ticks,
-.studio-cursor:is([data-mode=focus],[data-mode=generate],[data-mode=orbit]) .cursor-ticks{opacity:1;transform:scale(.95)}
-.studio-cursor[data-mode=generate] .cursor-ticks{transform:rotate(45deg) scale(1.06)}
-.studio-cursor[data-mode=orbit] .cursor-ring{transform:scale(.52)}
-.studio-cursor[data-mode=orbit] .cursor-ticks{transform:scale(.73)}
-.studio-cursor[data-mode=focus] .cursor-ring{transform:scale(.74)}
-.studio-cursor:is([data-mode=horizontal],[data-mode=vertical]) .cursor-ring{transform:scale(.48)}
+.studio-cursor path{vector-effect:non-scaling-stroke}
+.studio-cursor .cursor-square{opacity:1;transform:rotate(var(--turn,0deg)) scale(var(--span,1))}
+.studio-cursor .cursor-core{fill:currentColor;stroke:#0b0b0bd9;stroke-width:1;opacity:1;transform:none}
+.studio-cursor[data-mode=panel]{--span:.60}
+.studio-cursor[data-mode=panel] .cursor-core{transform:scale(.8)}
+/* Keep the hotspot crisp without covering the lettering on the control. */
+.studio-cursor:is([data-mode=action],[data-mode=generate],[data-mode=typing]) svg{stroke-width:1.35}
+.studio-cursor[data-mode=action]{--turn:45deg;--span:.59;color:var(--accent)}
+.studio-cursor[data-mode=action] .cursor-core{transform:scale(1.08)}
+.studio-cursor[data-mode=generate]{--turn:45deg;--span:.65}
+.studio-cursor[data-mode=generate] .cursor-square{opacity:.82}
+.studio-cursor[data-mode=generate] .cursor-cross{opacity:1;transform:scale(.5)}
+.studio-cursor[data-mode=focus]{--span:1.16;color:var(--accent)}
+.studio-cursor[data-mode=focus] .cursor-cross{opacity:1;transform:none}
+.studio:has(>.mesh-hover) .studio-cursor[data-mode=scene],
+.studio-cursor[data-mode=orbit]{--span:1.18;color:var(--accent)}
+.studio-cursor[data-mode=orbit]{--turn:45deg;--span:1.05}
+.studio:has(>.mesh-hover) .studio-cursor[data-mode=scene] .cursor-cube,
+.studio-cursor[data-mode=orbit] .cursor-cube{opacity:1;transform:none}
+.studio-cursor[data-mode=orbit] .cursor-cube{transform:rotate(30deg) scale(1.06)}
+.studio:has(>.mesh-hover) .studio-cursor[data-mode=scene] .cursor-core,
+.studio-cursor:is([data-mode=orbit],[data-mode=focus],[data-mode=generate],[data-mode=typing]) .cursor-core{
+  opacity:0;transform:scale(.24)
+}
+.studio-cursor:is([data-mode=horizontal],[data-mode=vertical]){--turn:45deg;--span:.38}
 .studio-cursor:is([data-mode=horizontal],[data-mode=vertical]) .cursor-arrows{opacity:1;transform:none}
+.studio-cursor:is([data-mode=horizontal],[data-mode=vertical]) .cursor-core{transform:scale(.65)}
 .studio-cursor[data-mode=vertical] .cursor-arrows{transform:rotate(90deg)}
-.studio-cursor[data-mode=typing] :is(.cursor-ring,.cursor-dot){opacity:0;transform:scale(.25)}
-.studio-cursor[data-mode=typing] .cursor-type{opacity:1;transform:none}
+.studio-cursor[data-mode=typing] .cursor-square{opacity:0;transform:scale(.24)}
+.studio-cursor[data-mode=typing] .cursor-type{opacity:1;transform:scale(.76,.85)}

@@ -2,9 +2,6 @@
 .studio{
   --primary-size:56px;--local-size:50px;--primary-gap:16px;--tools-height:34px;
   --dock-space:8px;--tile-label:12px;
-  --tile:linear-gradient(132deg,#ffffff12,#ffffff06),rgb(18 18 18/.51);
-  --tile-active:linear-gradient(127deg,var(--aura),var(--warm)),rgb(19 19 19/.65);
-  --tile-hover:linear-gradient(130deg,#ffffff21,#ffffff0b),rgb(22 22 22/.63)
 }
 @container workspace (max-width:415px){
   :is(.quick-axes,.axis-dock){--tile-label:11.5px;--dock-space:6px}
@@ -34,11 +31,6 @@
   display:grid;grid-template-columns:repeat(5,minmax(0,1fr));align-items:start;gap:var(--dock-space)
 }
 .axis-tab{display:flex;align-items:center;min-width:0;flex-direction:column;position:relative;color:#d4d4d4;isolation:isolate}
-.axis-tab::before{
-  content:"";position:absolute;inset:0 0 var(--tools-height);clip-path:var(--cut);
-  background:var(--tile);z-index:-1
-}
-.axis-tab.selected-context::before,.axis-tab:has(.choose-material[aria-expanded=true])::before{background:var(--tile-active)}
 .axis-tab:is(:focus-within,:hover){z-index:3}
 .axis-name,.inspector-tab{
   font-size:var(--tile-label);font-weight:525;letter-spacing:-.014em;line-height:1.2;
@@ -64,22 +56,23 @@
 }
 .delta-base{fill:currentColor;fill-opacity:.38}
 .delta-level{fill:currentColor}
-.delta-edge{stroke:var(--ink);stroke-width:1;opacity:.95}
 .axis-tab.selected-context:not(.locked) :is(.axis-name,.delta-icon),
 .axis-name:focus-visible,.delta-icon:focus-visible+.axis-name{color:var(--accent)}
-.axis-tab:has(.delta-icon:focus-visible,.axis-name:focus-visible)::before{background:var(--tile-active)}
 .global-generation .delta-icon{color:var(--accent);width:100%;height:100%}
 .global-generation .axis-mark{width:84%;height:84%;margin:0;filter:none;animation:none}
-.global-generation .delta-base{fill:#151515;fill-opacity:.48}
-.spark-outline{stroke:currentColor;stroke-width:1.4;stroke-linejoin:round;fill:none}
-.spark-keyline{fill:none;stroke:#070707ba;stroke-width:3;stroke-linejoin:round}
+.spark-base{fill:currentColor;fill-opacity:.28}
+.spark-shadow{fill:rgb(8 8 8/.34);stroke:rgb(8 8 8/.66);stroke-width:1.9;stroke-linejoin:round}
+.spark-outline{stroke:currentColor;stroke-width:1.1;stroke-linejoin:round;fill:none}
+.spark-satellite{fill:currentColor;stroke-width:.7;stroke:currentColor;stroke-linejoin:round}
+.global-generation .spark-satellite{transition:transform .32s var(--ease);transform-origin:30px 6px}
+.global-generation .delta-icon:is(:hover,:focus-visible) .spark-satellite{transform:rotate(90deg) scale(1.13)}
 .global-generation .is-flashing .axis-mark{animation:spark-tap .26s var(--ease)}
 @keyframes spark-tap{0%{transform:scale(.88)}60%{transform:scale(1.09)}100%{transform:scale(1)}}
 .delta-icon.is-locked,.axis-tab.locked .axis-name{color:#93979d}
 .delta-icon.is-locked .axis-mark{opacity:.79}
 .delta-icon.is-flashing,.delta-icon.is-dragging{color:var(--accent)}
 .is-flashing .axis-mark{animation:mark-pulse .33s var(--ease)}
-@keyframes mark-pulse{0%{transform:scale(.9)}47%{transform:scale(1.13);filter:drop-shadow(0 0 12px var(--glow))}100%{transform:scale(1)}}
+@keyframes mark-pulse{0%{transform:scale(.9)}47%{transform:scale(1.1)}100%{transform:scale(1)}}
 .delta-feedback{
   position:absolute;bottom:calc(100% + 1px);left:50%;transform:translateX(-50%);color:var(--accent);text-shadow:0 1px 3px #000;
   opacity:0;font:400 11px/1 var(--display);font-variant-numeric:tabular-nums;pointer-events:none
@@ -99,8 +92,7 @@
 .axis-tab:first-child .delta-help{left:0;transform:none}
 .axis-tab:last-child .delta-help{left:auto;right:0;transform:none}
 @media (hover:hover) {
-  .axis-tab:not(.locked):hover :is(.delta-icon,.axis-name){color:var(--accent)}
-  .axis-tab:not(.selected-context):hover::before{background:var(--tile-hover)}
+  .axis-tab:not(.locked):has(.delta-icon:hover,.axis-name:hover) :is(.delta-icon,.axis-name){color:var(--accent)}
   .axis-tab .tab-actions .icon-button:hover{background:none;color:var(--accent);opacity:1}
   .delta-icon:hover:not(:disabled,.is-locked,.is-dragging) .axis-mark{transform:translateY(-2px) scale(1.06)}
   .global-generation .delta-icon:hover:not(:disabled,.is-dragging) .axis-mark{transform:rotate(5deg) scale(1.1);filter:none}

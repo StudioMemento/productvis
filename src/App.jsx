@@ -144,13 +144,13 @@ export function App() {
   },[activeCategory,technical,selectCategory]);
   const acceptModel = useCallback((meta, descriptor, restoreState = null,clean=false) => {
     if (!meta) return;
-    setHoverTarget(null);
+    setHoverTarget(null);setFocusPick(false);engine.current?.setFocusMode(false);
     setAnimationClips(meta.animations||[]);setAnimationCursor(restoreState?.animation?.cursor||0);
-    setChoosingMaterial(false);
+    setChoosingMaterial(false);setError('');
     setMaterials(meta.materials); modelRef.current = descriptor; setModelName(descriptor.type === 'demo' ? 'Honda NSX · Demo' : descriptor.name);
     const next = restoreState ? { ...restoreState, materials: { ...meta.initial, ...restoreState.materials }, selectedMaterial: meta.materials.some(m => m.id === restoreState.selectedMaterial) ? restoreState.selectedMaterial : meta.selected } : { ...stateRef.current, materials: meta.initial, selectedMaterial: meta.selected, camera: clone(DEFAULT_STATE.camera), motion: clone(DEFAULT_STATE.motion), animation:clone(DEFAULT_STATE.animation), transform: { ...DEFAULT_TRANSFORM } };
     next.animation={...next.animation,clip:Math.min(next.animation.clip,Math.max(0,(meta.animations?.length||0)-1)),playing:!!meta.animations?.length&&next.animation.playing};
-    manualBefore.current=null;history.current.clear();  stateRef.current = next; setState(next); setLoadingModel(false); setError(''); engine.current?.setState(next, { immediate: true });
+    manualBefore.current=null;history.current.clear();  stateRef.current = next; setState(next); setLoadingModel(false); engine.current?.setState(next, { immediate: true });
     setSavedFingerprint(clean?projectFingerprint(next):null);setCopyCreated(false);
   }, []);
   useEffect(() => {
@@ -230,13 +230,12 @@ export function App() {
     }; window.addEventListener('keydown', keyDown); return () => window.removeEventListener('keydown', keyDown);
   }, [change, selectCategory, undo, redo, closeShader, presentation,technical,dismissTool]);
 
-  const loadDemoNow = async () => { if(recordingRef.current)return;setLoadingModel(true); setProgress(0); setError(''); try { const instance = await enginePromise.current; if (!instance || instance.disposed) return; const meta = await instance.loadModel('/models/demo.glb', true); if (!meta) return; acceptModel(meta, { type: 'demo', name: 'Honda NSX' }); notify('Modello demo caricato'); } catch (e) { if (e.name !== 'AbortError') { setError(e.message); setLoadingModel(false); } } };
+  const loadDemoNow = async () => { if(recordingRef.current)return;setLoadingModel(true); setProgress(0); setError(''); setToast(null); try { const instance = await enginePromise.current; if (!instance || instance.disposed) return; const meta = await instance.loadModel('/models/demo.glb', true); if (!meta) return; acceptModel(meta, { type: 'demo', name: 'Honda NSX' }); notify('Modello demo caricato'); } catch (e) { if (e.name !== 'AbortError') { setError(e.message); setLoadingModel(false); } } };
   const importModelNow = async file => {
     if (!file||recordingRef.current) return; if (!/\.glb$/i.test(file.name)) { notify('Scegli un modello in formato GLB.', true); return; }
     if (file.size > 120 * 1024 * 1024) { notify('Per questa anteprima usa un GLB fino a 120 MB.', true); return; }
-    setLoadingModel(true); setProgress(0); setError('');
+    setLoadingModel(true); setProgress(0); setError(''); setToast(null);
     try { const buffer = await file.arrayBuffer(); const instance = await enginePromise.current; if (!instance || instance.disposed) return; const meta = await instance.loadModel(buffer, false); if (!meta) return; acceptModel(meta, { type: 'embedded', name: file.name.replace(/\.glb$/i, ''), buffer }); notify('Il tuo prodotto è pronto'); } catch (e) { if (e.name !== 'AbortError') { setError(e.message); setLoadingModel(false); } }
-    if (fileInput.current) fileInput.current.value = '';
   };
   const saveProject = async () => {
     if(savingCopy)return false;setSavingCopy(true);
@@ -259,9 +258,18 @@ export function App() {
     } catch (e) { if (e.name === 'AbortError') return; setLoadingModel(false); notify(e instanceof SyntaxError ? 'Questo file non è un progetto ProductVis.' : e.message, true); }
     if (projectInput.current) projectInput.current.value = '';
   };
-  const runProjectAction=async run=>{projectBusy.current=true;try{await run();}finally{projectBusy.current=false;}};
-  const loadDemo=()=>guard('Caricare la demo',()=>runProjectAction(loadDemoNow));
-  const importModel=file=>{if(file)guard('Sostituire il modello',()=>runProjectAction(()=>importModelNow(file)));if(fileInput.current)fileInput.current.value='';};
+  // Opening a project can overwrite the entire setup. Selecting another
+  // model is itself the confirmation, whether picked, dropped or a demo.
+  const runProjectAction=async run=>{
+    if(projectBusy.current||recordingRef.current)return;
+    projectBusy.current=true;
+    try{await run();}finally{projectBusy.current=false;}
+  };
+  const loadDemo=()=>runProjectAction(loadDemoNow);
+  const importModel=file=>{
+    if(fileInput.current)fileInput.current.value='';
+    if(file)return runProjectAction(()=>importModelNow(file));
+  };
   const openProject=file=>{if(file)guard('Aprire un progetto',()=>runProjectAction(()=>openProjectNow(file)));if(projectInput.current)projectInput.current.value='';};
   const exportImage = async () => { try { const blob = await engine.current.capture(); download(blob, `${state.name || 'ProductVis'}.png`); notify('PNG prodotto · download avviato'); } catch (e) { notify(e.message, true); } };
   const choosePreset = (category, id) => { const original = materials.find(m => m.id === stateRef.current.selectedMaterial)?.original; change(s => applyPreset(s, category, id, original),null,true,({product:'Finitura',scene:'Stage',lighting:'Rig luce',camera:'Inquadratura',motion:'Movimento'}[category]||'Preset')); };
@@ -408,23 +416,6 @@ export function App() {
     {error && <div className="error-state" role="alert"><IconAlertCircle size={24} /><p>{error}</p><button onClick={loadDemo}>Ricarica demo</button><button onClick={() => setError('')}>Chiudi</button></div>}
 
     <aside ref={quickControls} className="control-column" id="productvis-controls" aria-label="Controlli ProductVis" aria-hidden={recording!==null} inert={recording!==null?true:undefined}>
-      <div className="console-header" hidden={presentation} inert={presentation?true:undefined}>
-        <WorkspaceResizeHandle layout={layout} edge="seam-leading" disabled={presentation||recording!==null}/>
-        <nav className="technical-rail top-tools" aria-label="Strumenti ProductVis">
-          {['model','project','export'].map(id=>{
-            const name={model:'Modello',project:'Progetto',export:'Esporta'}[id];
-            const selected=technical===id&&!presentation;
-            return <Tool key={id} id={`menu-trigger-${id}`} label={name} data-tech={id}
-              title={(selected?'Chiudi ':'Apri ')+name} aria-controls={selected?`controls-${id}`:undefined}
-              aria-expanded={selected} className={selected?'active':''} disabled={recording!==null}
-              onClick={()=>selected?dismissTool():openTechnical(id)}>
-              <WorkspaceIcon name={id} size={19}/>
-              <span className="utility-name">{name}{id==='project'&&dirty&&<i className="dirty-dot" aria-label="Progetto modificato"/>}</span>
-              <IconArrowUpRight className="open-tool" size={14} weight="regular"/>
-            </Tool>;
-          })}
-        </nav>
-      </div>
       <div id="property-content" className={'property-content'+(technical?' is-utility':'')} aria-hidden={presentation} inert={presentation?true:undefined}>
       {!presentation && <PanelGroups key={page} page={page} memory={groupMemory.current} summary={panelSummary(page,state,mat,selectedMaterial,modelName,animationClips,exportSettings,layout)}>
       <WorkspaceContext title={contextTitle} axis={currentAxis} technical={technical} onBack={dismissTool}/>
@@ -479,6 +470,23 @@ export function App() {
       <div className={presentation?'quick-axes':'axis-dock'}>
         {!presentation&&panelOpen&&<AxisActions key={currentAxis.id} axis={currentAxis} tools={axisNavigation}/>}
         <CategoryNavigation {...axisNavigation} editing={!presentation}/>
+        <div className="console-footer" hidden={presentation} inert={presentation?true:undefined}>
+          <WorkspaceResizeHandle layout={layout} edge="seam-leading" disabled={presentation||recording!==null}/>
+          <nav className="technical-rail" aria-label="Strumenti ProductVis">
+            {['model','project','export'].map(id=>{
+              const name={model:'Modello',project:'Progetto',export:'Esporta'}[id];
+              const selected=technical===id&&!presentation;
+              return <Tool key={id} id={`menu-trigger-${id}`} label={name} data-tech={id}
+                title={(selected?'Chiudi ':'Apri ')+name} aria-controls={selected?`controls-${id}`:undefined}
+                aria-expanded={selected} className={selected?'active':''} disabled={recording!==null}
+                onClick={()=>selected?dismissTool():openTechnical(id)}>
+                <WorkspaceIcon name={id} size={19}/>
+                <span className="utility-name">{name}{id==='project'&&dirty&&<i className="dirty-dot" aria-label="Progetto modificato"/>}</span>
+                <IconArrowUpRight className="open-tool" size={14} weight="regular"/>
+              </Tool>;
+            })}
+          </nav>
+        </div>
       </div>
     </aside>
 

@@ -9,6 +9,20 @@ export function deltaFromDrag(start,distance,fine=false,travel=100/.75) {
   return Math.round(Math.max(0,Math.min(100,start+distance*scale)));
 }
 
+// The filled portion follows the horizontal position, even beyond the
+// clipped corners. Shift keeps the original value as the fine-drag origin.
+export function deltaAtPointer(gesture,x,fine=false){
+  const progress=fine?gesture.start+20*(x-gesture.x)/gesture.width:100*(x-gesture.left)/gesture.width;
+  return Math.round(Math.max(0,Math.min(100,progress)));
+}
+
+function GenerateFace({value,filled=false}){
+  return <span aria-hidden="true" className={filled?'generate-face filled':'generate-face'}>
+    <span className="generate-title"><AxisMark kind="global"/><span>Genera</span></span>
+    <span className="generate-value"><span>Δ</span>{value}</span>
+  </span>;
+}
+
 export function DeltaIcon({kind,label,targetName,value,compact=false,onChange,onGenerate,onContext,disabled=false,blocked=false,locked=false,blockedReason}){
   const gesture=useRef(null),suppressClick=useRef(false),flashTimer=useRef(null);
   const [dragging,setDragging]=useState(false),[flashing,setFlashing]=useState(false),[feedback,setFeedback]=useState('');
@@ -34,17 +48,25 @@ export function DeltaIcon({kind,label,targetName,value,compact=false,onChange,on
     event.currentTarget.setPointerCapture(event.pointerId);
     const space=(globalThis.innerHeight||Infinity)-event.clientY-10;
     gesture.current={id:event.pointerId,start:value,last:value,y:event.clientY,moved:false,travel:Math.max(32,Math.min(100/.75,space))};
+    if(compact){
+      const {width,left}=event.currentTarget.getBoundingClientRect();
+      Object.assign(gesture.current,{x:event.clientX,left,width:Math.max(1,width)});
+    }
     suppressClick.current=false;
     setFeedback('');onContext?.();
   };
   const move=event=>{
     const g=gesture.current;
     if(!g||g.id!==event.pointerId)return;
-    const dy=g.y-event.clientY;
-    if(Math.abs(dy)>5)g.moved=true;
-    if(!g.moved)return;
-    setDragging(true);
-    const next=deltaFromDrag(g.start,dy,event.shiftKey,g.travel);
+    const dy=g.y-event.clientY,dx=compact?event.clientX-g.x:0;
+    if(!g.moved){
+      if(Math.max(Math.abs(dx),Math.abs(dy))<=5)return;
+      g.moved=true;
+      g.direction=Math.abs(dx)>Math.abs(dy)?'horizontal':'vertical';
+      setDragging(g.direction);
+    }
+    const next=g.direction==='horizontal'?deltaAtPointer(g,event.clientX,event.shiftKey):
+      deltaFromDrag(g.start,dy,event.shiftKey,g.travel);
     if(next!==g.last){g.last=next;onChange(next);}
   };
   const stop=(event,cancelled=false)=>{
@@ -75,12 +97,14 @@ export function DeltaIcon({kind,label,targetName,value,compact=false,onChange,on
   };
   if(compact)return <button type="button" className={'vary-local'+(dragging?' adjusting':'')+(flashing?' applied':'')}
     data-axis={kind} aria-label={`Genera ${label}`} aria-disabled={blocked} disabled={disabled}
-    title={blocked?blockedReason:`Genera solo ${label} · trascina per il delta`}
+    data-drag={dragging||undefined}
+    aria-description={`Delta ${value} su 100. Trascina per regolarlo o usa le frecce. Invio genera.`}
+    title={blocked?blockedReason:'Premi per generare · trascina per il delta'}
     style={{'--level':value+'%'}}
     onPointerDown={begin} onPointerMove={move} onPointerUp={e=>stop(e)}
     onPointerCancel={e=>stop(e,true)} onLostPointerCapture={e=>{if(gesture.current)stop(e,true);}}
     onClick={activate} onKeyDown={adjust}>
-    <AxisMark kind="global"/><span>Genera</span>
+    <span className="generate-skin"><GenerateFace value={value}/><GenerateFace value={value} filled/></span>
     {feedback&&<span className="vary-reason" role="status">{feedback}</span>}
   </button>;
   return <button type="button" className={`delta-icon ${dragging?'is-dragging':''} ${flashing?'is-flashing':''} ${locked?'is-locked':''} ${blocked?'generation-blocked':''}`}

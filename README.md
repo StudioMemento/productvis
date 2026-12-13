@@ -1,4 +1,4 @@
-# ProductVis · V009
+# ProductVis · V010
 
 ProductVis si apre in modalità semplice. Puoi provare la scena demo o caricare un modello con **Carica GLB**. Su telefono il comando è l’icona di caricamento in alto a sinistra. Puoi anche trascinare un file GLB o un progetto `.pvis` sulla scena.
 
@@ -41,17 +41,17 @@ Tocca una parte del modello o apri l’elenco dalla freccia sopra **Materiali**.
 
 Le superfici indicate con **Solo avanzate** si selezionano in entrambi i modi. Per modificarle apri Avanzate. La variazione automatica protegge i vetri, le superfici luminose, quelle trasparenti e i materiali senza illuminazione.
 
-Con il mouse il puntatore cambia forma quando riconosce una parte del prodotto, quando ruoti la vista o quando regoli un valore. Il cursore e le etichette restano fuori dagli export.
+Quattro angoli formano il puntatore. Al passaggio sul modello appare un cubo. Nei comandi il puntatore si trasforma in un rombo, in una croce o in frecce che indicano la direzione di regolazione. Il cursore e le etichette restano fuori dagli export.
 
 ## Pannello avanzato
 
-I cinque assi restano in basso mentre scorri i parametri. Seleziona un asse e premi **Genera** per creare una variante. Il lucchetto e il ripristino a sinistra agiscono sull’asse selezionato. Regola il delta con lo slider integrato, scrivi il valore accanto allo slider oppure trascina **Genera** in verticale. Modificare il delta lascia invariata la scena fino alla prossima generazione. Sparkle continua ad agire su tutti gli assi sbloccati.
+I cinque assi restano in basso mentre scorri i parametri. Seleziona un asse e premi **Genera** per creare una variante. Il lucchetto e il ripristino a destra agiscono sull’asse selezionato. Il riempimento di **Genera** mostra il delta. Trascina orizzontalmente per posizionarlo o verticalmente per regolarlo dal valore attuale. Puoi anche usare le frecce o scrivere il valore nel campo Δ in basso a destra. Premi Esc durante il trascinamento per annullarlo. Modificare il delta lascia invariata la scena fino alla prossima generazione. Sparkle continua ad agire su tutti gli assi sbloccati.
 
 Ogni intestazione riepiloga i valori correnti. Tocca il titolo per aprire o chiudere il gruppo oppure usa **Apri tutto** e **Chiudi tutto** per la scheda intera. Il pannello ricorda i gruppi e la posizione di scorrimento durante la sessione.
 
 - In **Materiali** puoi scegliere la parte del modello senza uscire dalla scheda. Il collegamento Superfici apre anche l’elenco completo in Modello.
 - In **Camera** trovi la profondità di campo in Fuoco, condivisa con Effetti. La sezione Movimento include Ritmo, Percorso e il collegamento al Playblast.
-- **Modello**, **Progetto** ed **Esporta** aprono tre menu dedicati. Usa la X, premi Esc fuori dai campi di testo o seleziona di nuovo il menu attivo per tornare all’asse precedente. Puoi anche scegliere direttamente uno dei cinque assi.
+- Sotto i cinque assi, **Modello**, **Progetto** ed **Esporta** aprono tre menu dedicati. Solo la scheda visibile è evidenziata. Usa la X, premi Esc fuori dai campi di testo o seleziona di nuovo il menu attivo per tornare all’asse precedente. Puoi anche scegliere direttamente uno dei cinque assi.
 - In modalità avanzata, il comando **Schermo intero** è in alto a sinistra.
 - Per ridimensionare il pannello usa la maniglia, a sinistra su desktop e in alto su telefono, oppure scegli Progetto → Workspace.
 
@@ -83,7 +83,7 @@ Scrivi i numeri nell’unità visibile. Per il 25% inserisci 25. I campi delle m
 
 Il titolo della scheda e la barra dell’asse restano visibili durante lo scorrimento. Puoi regolare il delta globale e le dimensioni del pannello in Progetto → Workspace. L’orbita conserva pannello e scorrimento. Selezionare una superficie apre MAT solo se i controlli avanzati sono già aperti.
 
-Il progetto segnala le modifiche rispetto all’ultima apertura o copia. Demo, importazione GLB, apertura .pvis e ricaricamento del 3D chiedono come gestire il lavoro modificato. **Salva copia** crea il file e avvia il download; l’app non può attestare che sia stato conservato sul dispositivo. Il salvataggio non cancella la history.
+Il progetto segnala le modifiche rispetto all’ultima apertura o copia. Il caricamento di un GLB, anche tramite trascinamento, e il ritorno alla Demo sostituiscono il modello senza conferma. Se vuoi conservare il lavoro precedente, usa **Salva copia** prima del cambio. L’apertura di un progetto .pvis e la ricarica del 3D chiedono come gestire le modifiche in sospeso. **Salva copia** crea il file e avvia il download. Il salvataggio non cancella la history.
 
 ## Effetti sul prodotto
 
@@ -156,6 +156,7 @@ L’accento dell’interfaccia deriva dal colore dell’anello dello stage. La l
 - `src/surfaceInput.js` distingue selezione, orbita e zoom. `src/QuickMaterials.jsx` gestisce l’elenco in vista semplice.
 - `src/StudioCursor.jsx`, `src/cursor.js` e `src/cursor.css` gestiscono un unico cursore vettoriale. Il suo centro coincide con il punto di clic anche durante la trasformazione. Il touch lo nasconde e la modalità a contrasto forzato usa il puntatore di sistema.
 - `node scripts/grain.mjs` rigenera la grana a dimensione nativa delle sfumature.
+- `src/dock.css` definisce i contorni, le righe del pannello avanzato e il riempimento di Genera.
 - `src/quick-controls.css` e `src/DeltaIcon.jsx` gestiscono i comandi rapidi e il riempimento delle icone.
 - `src/cameraFraming.js` calcola l’area visibile nella modalità semplice.
 
