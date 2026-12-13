@@ -1,8 +1,10 @@
+import { InspectorNav } from './InspectorNav.jsx';
 import { AXES,defaultAxes } from './axisState.js';
 import { WorkspaceIcon } from './WorkspaceIcon.jsx';
 import { Tool } from './Controls.jsx';
 import { DeltaIcon } from './DeltaIcon.jsx';
-export function CategoryNavigation({active,opened,onChange,axes=defaultAxes(),onDelta,onGenerate,onLock,onReset,disabled,controlsDisabled,materialEligible=true,materialResettable=true,secondary=false}){
+export function CategoryNavigation({editing=false,active,opened,onChange,axes=defaultAxes(),onDelta,onGenerate,onLock,onReset,disabled,controlsDisabled,materialEligible=true,materialResettable=true,secondary=false}){
+  if(editing)return <InspectorNav active={active} opened={opened} onChange={onChange} axes={axes} disabled={disabled}/>;
   const prefix=secondary?'player-category':'category';
   return <nav id={secondary?'productvis-player-navigation':'productvis-navigation'} className="axis-tabs" aria-label={secondary?'Assi nel player':'Assi creativi'} onKeyDown={event=>{
     const current=AXES.findIndex(a=>a.tab===event.target.dataset.category);if(current<0)return;

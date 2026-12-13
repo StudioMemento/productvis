@@ -1,4 +1,4 @@
-# ProductVis · V005
+# ProductVis · Proposta per la scheda Avanzate
 
 ProductVis si apre in modalità semplice. Puoi provare la scena demo o caricare un modello con **Carica GLB**. Su telefono il comando è l’icona di caricamento accanto al logo. Puoi anche trascinare un file GLB o un progetto `.pvis` sulla scena.
 
@@ -33,9 +33,20 @@ Le immagini di riserva WebP si caricano solo quando WebGL non è disponibile. Vi
 
 ## Assi, delta e controlli tattili
 
-**MAT, ENV, LIGHT, CAM, FX** controllano materiale, ambiente, luci, camera ed effetti. Il riempimento di ogni icona indica il delta da 0 a 100%. La percentuale esatta compare durante il trascinamento. Un tocco sull’etichetta seleziona la scheda da usare nel pannello avanzato. Sotto ogni etichetta trovi il lucchetto e il ripristino.
+Nella vista semplice, **MAT, ENV, LIGHT, CAM, FX** controllano materiale, ambiente, luci, camera ed effetti. Il riempimento di ogni icona indica il delta da 0 a 100%. La percentuale esatta compare durante il trascinamento. Un tocco sull’etichetta seleziona la scheda da usare nel pannello avanzato. Sotto ogni etichetta trovi il lucchetto e il ripristino.
 
-Nel **pannello avanzato** trovi Modello, Progetto, Esporta e Schermo intero. Trascina ai lati di questi comandi per ridimensionare il pannello oppure usa Progetto → Workspace. Quando il pannello è aperto, sui desktop orizzontali da 1024 px è disponibile anche la seconda barra nel player.
+## Pannello avanzato
+
+Icona e nome dei cinque assi aprono la sezione corrispondente. La barra è unica anche su desktop. Per creare una variante della sola camera, seleziona CAM e premi **Varia CAM**. Per regolare l’intensità, trascina quel pulsante in verticale oppure premi Δ e modifica il valore. Accanto trovi il lucchetto e il ripristino dell’asse. Lo Sparkle al centro della scena agisce sugli assi sbloccati.
+
+Le intestazioni mostrano i valori principali. Toccale per aprire o chiudere ogni gruppo. **Apri tutte le sezioni** espande i parametri della scheda in uso. Il pannello ricorda i gruppi e la posizione di scorrimento durante la sessione.
+
+- In **MAT** puoi scegliere la parte del modello senza uscire dalla scheda. Il collegamento Superfici apre anche l’elenco completo in Modello.
+- In **CAM** trovi la profondità di campo in Fuoco, condivisa con FX. La sezione Movimento include Ritmo, Percorso e il collegamento al Playblast.
+- In alto trovi **Modello**, **Progetto**, **Esporta** e Schermo intero. Progetto si apre sui comandi Salva copia e Apri. Per tornare alla scheda creativa precedente, usa il comando Torna oppure tocca di nuovo lo strumento attivo.
+- Per ridimensionare il pannello usa la maniglia, a sinistra su desktop e in alto su telefono, oppure scegli Progetto → Workspace.
+
+## Cronologia e variazioni
 
 La **cronologia** è centrata in alto. Le tacche a sinistra indicano gli stati precedenti, quelle a destra gli stati recuperabili. Trascina verso destra per tornare indietro e verso sinistra per avanzare. Puoi anche toccare una tacca, usare le frecce o azionare la rotella. La scena cambia al rilascio o dopo 140 ms di pausa della rotella. Escape annulla il gesto. La cronologia conserva fino a 80 modifiche. Una nuova modifica dopo Annulla cancella le modifiche successive.
 

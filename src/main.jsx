@@ -10,3 +10,4 @@ import "./editorial-workspace.css";
 import "./quick-controls.css";
 
 createRoot(document.getElementById("root")).render(<App />);
+import './inspector.css';

@@ -11,7 +11,7 @@ export function deltaFromDrag(start,distance,fine=false,travel=100/.75) {
   return Math.round(Math.max(0,Math.min(100,start+distance*scale)));
 }
 
-export function DeltaIcon({kind,label,value,onChange,onGenerate,onContext,disabled=false,blocked=false,locked=false,blockedReason}){
+export function DeltaIcon({kind,label,value,compact=false,onChange,onGenerate,onContext,disabled=false,blocked=false,locked=false,blockedReason}){
   const Icon=icons[kind]||icons.global;
   const gesture=useRef(null),suppressClick=useRef(false),flashTimer=useRef(null);
   const [dragging,setDragging]=useState(false),[flashing,setFlashing]=useState(false),[feedback,setFeedback]=useState('');
@@ -77,7 +77,16 @@ export function DeltaIcon({kind,label,value,onChange,onGenerate,onContext,disabl
       onChange(event.key==='Home'?0:event.key==='End'?100:Math.max(0,Math.min(100,value+shifts[event.key]*(event.shiftKey?10:1))));
     }
   };
-  // Each instance, including the second dock in the desktop editor, owns its SVG clip.
+  if(compact)return <button type="button" className={'vary-local'+(dragging?' adjusting':'')+(flashing?' applied':'')}
+    data-axis={kind} aria-label={`Varia ${label}`} aria-disabled={blocked} disabled={disabled}
+    title={blocked?blockedReason:`Varia solo ${label} · trascina per il delta`}
+    style={{'--level':value+'%'}}
+    onPointerDown={begin} onPointerMove={move} onPointerUp={e=>stop(e)}
+    onPointerCancel={e=>stop(e,true)} onLostPointerCapture={e=>{if(gesture.current)stop(e,true);}}
+    onClick={activate} onKeyDown={adjust}>
+    <IconSparkles size={16} weight="regular"/><span>Varia {label}</span>
+    {feedback&&<span className="vary-reason" role="status">{feedback}</span>}
+  </button>;
   // Map 0–100 to the inner 50 SVG units so both endpoints are exact.
   return <button type="button" className={`delta-icon ${dragging?'is-dragging':''} ${flashing?'is-flashing':''} ${locked?'is-locked':''} ${blocked?'generation-blocked':''}`}
     role="slider" aria-label={`Genera ${label} · Delta`} aria-valuemin="0" aria-valuemax="100" aria-valuenow={value}

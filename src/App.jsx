@@ -14,8 +14,9 @@ import {exportFrame} from './exportFrame.js';
 import { CategoryNavigation } from './CategoryNavigation.jsx';
 import { CategoryPager } from './CategoryPager.jsx';
 import { MaterialPicker } from './MaterialPicker.jsx';
-import { AxisDock, GenerateDial, ViewTools } from './AxisControls.jsx';
-import { ControlBlock, ControlDeck } from './ControlBlocks.jsx';
+import { GenerateDial, ViewTools } from './AxisControls.jsx';
+import {panelSummary} from './panelSummary.jsx';
+import { PanelGroups, ControlBlock, ControlDeck } from './ControlBlocks.jsx';
 import { AXES, generationAmounts } from './axisState.js';
 import { generateAxes, canGenerateMaterial } from './axisGeneration.js';
 import { resetAxis } from './axisReset.js';
@@ -321,11 +322,18 @@ export function App() {
     if (transform) change(s => ({ ...s, transform, motion: { ...s.motion, playing: false, ...(action === 'reset' ? { preset: 'still' } : {}) } }));
   };
 
+  const groupMemory=useRef({});
   const axisNavigation={active:activeCategory,opened:panelOpen&&!presentation,onChange:selectCategory,axes:state.axes,onDelta:(id,delta)=>setAxis(id,{delta}),onGenerate:randomize,onLock:id=>setAxis(id,{locked:!stateRef.current.axes[id].locked}),onReset:restoreAxis,materialEligible,materialResettable:!!selectedMaterial?.original,controlsDisabled:!canUse,disabled:recording!==null};
-  const currentAxis=AXES.find(a=>a.tab===activeCategory),contextTitle=technical?{model:'Modello',project:'Progetto',export:'Esporta'}[technical]:{product:'Materiali',scene:'Scena',lighting:'Luci',camera:'Camera',motion:'Effetti'}[activeCategory];
+  const currentAxis=AXES.find(a=>a.tab===activeCategory),contextTitle=technical?{model:'Modello',project:'Progetto',export:'Esporta'}[technical]:{product:'Materiali',scene:'Ambiente',lighting:'Luci',camera:'Camera',motion:'Effetti'}[activeCategory];
   const jumpTo=title=>{const area=document.getElementById('property-content'),section=[...(area?.querySelectorAll('.control-block')||[])].find(el=>el.getAttribute('aria-label')===title);section?.scrollIntoView({block:'start',behavior:'instant'});};
   useEffect(()=>{if(pendingSection&&!presentation){jumpTo(pendingSection);setPendingSection(null);}},[pendingSection,technical,presentation]);
-  const showSurfaces=()=>{openTechnical('model');setPendingSection('Superfici');};
+  const showGroup=(page,group)=>{
+    const memory=groupMemory.current;
+    memory[page]={...memory[page],[group]:true};
+    openTechnical(page);setPendingSection(group);
+  };
+  const page=technical||activeCategory;
+  const showSurfaces=()=>showGroup('model','Superfici');
   const pngSize=gpu?{width:canvas.current?.width||stats?.width,height:canvas.current?.height||stats?.height}:null;
   const frame=exportFrame(layout.width,layout.height,layout.insets,exportSettings);
 
@@ -359,25 +367,32 @@ export function App() {
         <div className="console-seam">
           <WorkspaceResizeHandle layout={layout} edge="seam-leading" disabled={presentation||recording!==null}/>
           <nav className="technical-rail top-tools" aria-label="Strumenti ProductVis" aria-hidden={recording!==null} inert={recording!==null?true:undefined}>
-            {[["model","Modello e ispezione",<WorkspaceIcon name="model" size={23}/>],["project","Rendering e progetto",<IconSettings size={23}/>],["export","Playblast ed export",<IconCapture size={23}/>]].map(([id,label,icon])=><Tool key={id} id={`menu-trigger-${id}`} label={label} data-tech={id} aria-controls={technical===id&&!presentation?`controls-${id}`:undefined} aria-expanded={technical===id&&!presentation} className={`${technical===id&&!presentation?'active':''} ${id==='project'&&dirty?'is-dirty':''}`} disabled={recording!==null} onClick={()=>openTechnical(id)}>{icon}{id==='project'&&dirty&&<span className="dirty-dot" aria-label="Progetto modificato"/>}</Tool>)}
+            {[["model","Modello e ispezione",<WorkspaceIcon name="model" size={23}/>],["project","Rendering e progetto",<IconSettings size={23}/>],["export","Playblast ed export",<IconCapture size={23}/>]].map(([id,label,icon])=><Tool key={id} id={`menu-trigger-${id}`} label={{model:'Modello',project:'Progetto',export:'Esporta'}[id]} title={label} data-tech={id} aria-controls={technical===id&&!presentation?`controls-${id}`:undefined} aria-expanded={technical===id&&!presentation} className={`${technical===id&&!presentation?'active':''} ${id==='project'&&dirty?'is-dirty':''}`} disabled={recording!==null} onClick={()=>technical===id?selectCategory(activeCategory):openTechnical(id)}>{icon}<span className="utility-name">{{model:'Modello',project:'Progetto',export:'Esporta'}[id]}</span>{id==='project'&&dirty&&<span className="dirty-dot" aria-label="Progetto modificato"/>}</Tool>)}
             <ViewTools fullscreen={fullscreen} onFullscreen={toggleFullscreen} disabled={recording!==null}/>
           </nav>
           <WorkspaceResizeHandle layout={layout} edge="seam-trailing" disabled={presentation||recording!==null}/>
         </div>
       </div>
       <div id="property-content" className="property-content" aria-hidden={presentation} inert={presentation?true:undefined}>
-      {!presentation && <>
-      <WorkspaceContext key={`context-${technical||activeCategory}`} title={contextTitle} surface={!technical&&activeCategory==='product'?selectedMaterial?.label:null} axis={!technical?currentAxis:null} value={state.axes[currentAxis.id].delta} locked={state.axes[currentAxis.id].locked} onDelta={delta=>setAxis(currentAxis.id,{delta})} disabled={!canUse}/>
+      {!presentation && <PanelGroups key={page} page={page} memory={groupMemory.current} summary={panelSummary(page,state,mat,selectedMaterial,modelName,animationClips,exportSettings,layout)}>
+      <WorkspaceContext title={contextTitle} axis={currentAxis} technical={technical} tools={axisNavigation}/>
       {panelOpen&&<div className="creative-pages">
       <CategoryPager active={activeCategory} scrollPositions={workspaceScroll.current}>
         <Category id="product" title="Materiali" icon={IconCube}>
-          <div className="surface-context"><span>Materiale condiviso</span><button type="button" className="text-action" onClick={showSurfaces}>Superfici ↗</button></div>
+          <ControlBlock title="Parte del modello" className="choose-part" wide>
+            {close=><>
+              <div className="surface-context"><span>Materiale condiviso</span><button type="button" className="text-action" onClick={showSurfaces}>Superfici ↗</button></div>
+              <MaterialPicker materials={materials} selectedId={state.selectedMaterial} disabled={!canUse} onSelect={id=>{
+                change(s=>({...s,selectedMaterial:id}),null,false);close();
+              }}/>
+            </>}
+          </ControlBlock>
           <MeshEditor material={mat} metadata={selectedMaterial} onChange={patch=>patchMaterial(state.selectedMaterial,patch)} onPreset={id=>choosePreset('product',id)} onStart={startGesture} disabled={!canUse}/>
         </Category>
         <Category id="scene" title="Scena" icon={IconMountain}><SceneControls state={state} field={field} knob={knob} presets={presets} disabled={!canUse} onChooseStage={id=>choosePreset('scene',id)}/></Category>
         <Category id="lighting" title="Luci" icon={IconSun}><LightingControls state={state} field={field} knob={knob} presets={presets} disabled={!canUse}/></Category>
         <Category id="camera" title="Camera" icon={IconCamera}>
-          <CameraWorkspace state={state} field={field} knob={knob} presets={presets} disabled={!canUse} focusPick={focusPick} onFocus={()=>{setFocusPick(v=>!v);engine.current?.setFocusMode(!focusPick);}} onRewind={()=>{field('motion','cursor',0);engine.current?.rewindMotion();}} onRender={()=>openTechnical('export')}/>
+          <CameraWorkspace state={state} field={field} knob={knob} presets={presets} disabled={!canUse} focusPick={focusPick} onFocus={()=>{setFocusPick(v=>!v);engine.current?.setFocusMode(!focusPick);}} onRewind={()=>{field('motion','cursor',0);engine.current?.rewindMotion();}} onRender={()=>showGroup('export','Playblast')}/>
         </Category>
         <Category id="motion" title="Effetti" icon={IconSparkles}>
           {!gpu&&<p className="availability-note">FX richiede WebGL. I parametri del setup restano conservati.</p>}
@@ -399,17 +414,17 @@ export function App() {
           <ControlBlock title="Playblast" wide><Toggle label="Guide formato nel player" checked={showFrame} onChange={setShowFrame} disabled={!gpu||!canUse}/><PlayblastControls settings={exportSettings} setSettings={setExportSettings} disabled={!gpu||!canUse||state.render.alpha} supported={capabilities.recording} reason={!gpu?'Il video richiede WebGL':state.render.alpha?'Disattiva Alpha per registrare un video':!canUse?'Attendi il modello':null} onExport={exportClip}/>{state.render.alpha&&<button className="text-action" onClick={()=>field('render','alpha',false)}>Disattiva Alpha</button>}</ControlBlock>
         </ControlDeck>}
         {technical==='project'&&<ControlDeck>
+          <ControlBlock title="File di progetto" wide><div className="project-files"><input className="project-name" aria-label="Nome progetto" value={state.name} maxLength={80} onChange={e=>change(s=>({...s,name:e.target.value}),'name')}/><span className={`project-state ${dirty?'modified':''}`} role="status">{dirty?'Modifiche da conservare':copyCreated?'Nessuna modifica dalla copia':'Nessuna modifica'}</span><div className="project-actions"><button onClick={saveProject} disabled={!canUse||savingCopy}><IconDeviceFloppy size={19}/>{savingCopy?'Preparo…':'Salva copia'}</button><button onClick={()=>projectInput.current.click()} disabled={loadingModel}><IconFolderOpen size={19}/>Apri .pvis</button></div><span className="interaction-hint">Copia .pvis con modello e setup · controlla i download.</span></div></ControlBlock>
           <ControlBlock title="Rendering" wide><RenderControls state={state} change={change} capabilities={capabilities} stats={stats} onStart={startGesture}/></ControlBlock>
-          <ControlBlock title="Progetto ProductVis" wide><div className="project-files"><input className="project-name" aria-label="Nome progetto" value={state.name} maxLength={80} onChange={e=>change(s=>({...s,name:e.target.value}),'name')}/><span className={`project-state ${dirty?'modified':''}`} role="status">{dirty?'Modifiche da conservare':copyCreated?'Nessuna modifica dalla copia':'Nessuna modifica'}</span><div className="project-actions"><button onClick={saveProject} disabled={!canUse||savingCopy}><IconDeviceFloppy size={19}/>{savingCopy?'Preparo…':'Salva copia'}</button><button onClick={()=>projectInput.current.click()} disabled={loadingModel}><IconFolderOpen size={19}/>Apri .pvis</button></div><span className="interaction-hint">Copia .pvis con modello e setup · controlla i download.</span></div></ControlBlock>
           <ControlBlock title="Workspace" wide><WorkspaceSizeControls layout={layout} disabled={recording!==null}/><Knob label="Delta globale" min={0} max={100} step={1} format={v=>String(v)} value={state.randomDelta} onChange={value=>change(s=>({...s,randomDelta:value}),null,false)}/><Toggle label="Monitor rendering" icon={IconActivity} checked={state.render.stats} onChange={value=>field('render','stats',value)}/><button className="credits-link" onClick={()=>setShowCredits(true)}><IconInfoCircle size={14}/>Crediti demo</button></ControlBlock>
         </ControlDeck>}
       </TechnicalPanel>}
-      </>}
+      </PanelGroups>}
       </div>
       <div className="global-generation"><GenerateDial delta={state.randomDelta} onDelta={value=>change(s=>({...s,randomDelta:value}),null,false)} onGenerate={()=>randomize()} disabled={!canUse} locked={recording!==null} activeCount={activeCount}/></div>
-      <CategoryNavigation {...axisNavigation}/>
+      <CategoryNavigation {...axisNavigation} editing={!presentation}/>
     </aside>
-    {!layout.bottom&&layout.width>=1024&&!presentation&&<AxisDock {...axisNavigation}/>}
+
     {recording!==null&&<div className="recording-status" role="status"><span>Playblast {recording}%</span><button onClick={()=>recordAbort.current?.abort()}>Annulla</button></div>}
     {!presentation && gpu && hoverTarget && contextMaterial && <div className="mesh-hover" ref={hoverMarker} style={{transform:`translate3d(${hoverTarget.x}px,${hoverTarget.y}px,0)`}} aria-hidden="true"><IconFocus2 size={22}/><span>{contextMaterial.label}</span></div>}
     {state.render.stats && !presentation && gpu && <output className="performance-hud" aria-label="Monitor rendering"><b>{stats?.idle?'Idle':stats?.fps?`${stats.fps} fps`:'— fps'}</b><span>{stats?.frameMs?`${stats.frameMs.toFixed(1)} ms · `:''}{stats?.width} × {stats?.height}</span><span>MSAA {stats?.samples?`${stats.samples}×`:'Off'} · {stats?.triangles?`${Math.round(stats.triangles/1000)}k tris`:''}</span></output>}

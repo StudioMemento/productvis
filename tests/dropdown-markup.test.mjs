@@ -48,7 +48,7 @@ test('simple mode has a single toolbar on all screens and header history above t
   assert.equal(count(atViewport(844,390),/data-category=/g),5);
   assert.equal(count(atViewport(1440,900),/data-category=/g),5);
   const desktop=atViewport(1440,900,()=>restored('product'));
-  assert.equal(count(desktop,/data-category=/g),10);
+  assert.equal(count(desktop,/data-category=/g),5);
   const ids=[...desktop.matchAll(/\bid="([^"]+)"/g)].map(m=>m[1]);assert.equal(new Set(ids).size,ids.length);
 });
 test('every current and migrated destination mounts exactly one property region',()=>{
@@ -58,8 +58,14 @@ test('every current and migrated destination mounts exactly one property region'
     assert.equal(triggers.length,1,id);assert.ok(triggers[0].includes('aria-controls="controls-'+region+'"'));
     assert.ok(s.includes('id="controls-'+region+'"'));
     assert.equal(count(s,/<(?:select|details|summary)\b/g),0);
-    assert.equal(count(s,/aria-label="Genera (?:MAT|ENV|LIGHT|CAM|FX) · Delta"/g),5);
-    assert.equal(count(s,/aria-label="Blocca asse /g),5);assert.equal(count(s,/aria-label="Ripristina asse /g),5);
+    const local=TECHNICAL_MENUS.includes(region)?0:1;
+    assert.equal(count(s,/aria-label="Varia (?:MAT|ENV|LIGHT|CAM|FX)"/g),local);
+    assert.equal(count(s,/aria-label="Regola delta /g),local);
+    assert.equal(count(s,/aria-label="Blocca asse /g),local);
+    assert.equal(count(s,/aria-label="Ripristina asse /g),local);
+    assert.equal(count(s,/data-category=/g),5);
+    assert.equal(count(s,/class="inspector-nav"/g),1);
+    assert.equal(count(s,/class="all-sections"/g),1);
   }
 });
 test('mesh includes inspection, settings include rendering/project, capture owns PNG/playblast',()=>{

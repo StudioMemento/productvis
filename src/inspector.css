@@ -1,0 +1,224 @@
+/* Advanced mode keeps a separate home for actions that affect the whole scene. */
+.studio.editorial-console:not(.is-presenting) .global-generation {
+  position:absolute;inset:auto auto 8px calc((var(--workspace-width) - 100vw) / 2);
+  width:54px;height:54px;transform:translateX(-50%);margin:0;
+  filter:drop-shadow(0 3px 14px #0006)
+}
+.studio.editorial-console.bottom-console:not(.is-presenting) .global-generation {
+  inset:auto auto calc(100% + 15px) 50%;width:48px;height:48px
+}
+.studio.editorial-console:not(.is-presenting) .global-generation .delta-help {
+  top:auto;bottom:calc(100% + 8px);left:50%;right:auto;transform:translateX(-50%)
+}
+.studio.editorial-console:not(.is-presenting) .console-header {margin:0 0 7px}
+.editorial-console:not(.is-presenting) .console-seam {height:44px;position:relative}
+.editorial-console:not(.is-presenting) .console-seam .technical-rail.top-tools {
+  display:flex;gap:6px;flex:1;justify-content:space-between;align-items:center;
+  min-width:0;max-width:none;min-height:44px;padding:0;margin:0
+}
+.editorial-console .top-tools>button.icon-button[data-tech] {
+  flex:0 1 auto;display:inline-flex;flex-direction:row;gap:6px;
+  align-items:center;justify-content:center;height:42px;width:auto;min-width:0;
+  color:var(--muted);padding:0 2px;font-size:12px;font-weight:510;
+  letter-spacing:0;white-space:nowrap;transition:color .16s
+}
+.editorial-console .top-tools>button.icon-button[data-tech]>svg {width:18px;height:18px;flex:none}
+.editorial-console .top-tools .view-tools>.icon-button {width:36px;color:var(--muted);padding:0}
+.editorial-console .top-tools>button.icon-button[data-tech]:is(.active,:hover),
+.editorial-console .top-tools .view-tools>.icon-button:hover {color:var(--amber)}
+.editorial-console .top-tools .dirty-dot {top:8px;right:-3px}
+.editorial-console:not(.is-presenting) .console-seam .workspace-resize {
+  position:absolute;min-width:0;z-index:2;display:grid;place-items:center
+}
+.editorial-console:not(.is-presenting) .console-seam .resize-width {
+  width:20px;height:62px;left:calc(-1 * var(--panel-gutter));top:calc(50vh - 70px)
+}
+.editorial-console:not(.is-presenting) .console-seam .resize-height {
+  height:20px;width:min(180px,55%);left:50%;transform:translateX(-50%);top:-16px
+}
+.editorial-console:not(.is-presenting) .console-seam .workspace-resize.seam-trailing{display:none}
+.editorial-console:not(.is-presenting) .console-seam .workspace-resize::after {
+  content:"";display:block;width:3px;height:32px;position:static;border:0;border-radius:4px;
+  background:currentColor;opacity:.38;transform:none;color:var(--muted)
+}
+.editorial-console:not(.is-presenting) .console-seam .resize-height::after{width:42px;height:3px}
+.editorial-console:not(.is-presenting) .console-seam .workspace-resize:is(:hover,:focus-visible)::after{opacity:.9;color:var(--amber)}
+.editorial-console:not(.is-presenting) .workspace-context {padding:0 0 6px}
+.editorial-console .context-line {min-height:44px;display:flex;align-items:center;gap:4px}
+.editorial-console .context-line .context-title {
+  color:var(--ink);font-size:21px;letter-spacing:-.04em;font-weight:530;line-height:1.15;
+  margin-right:auto;white-space:nowrap
+}
+.editorial-console .context-line .icon-button {
+  flex:none;display:grid;place-items:center;width:36px;height:40px;padding:0;color:var(--muted)
+}
+.editorial-console .context-line .icon-button:is(:hover,[aria-pressed=true]) {color:var(--amber)}
+.editorial-console .context-line .back-axis {display:flex;align-items:center;font-size:12px;gap:5px;color:var(--muted);height:40px}
+.editorial-console .context-line .back-axis:hover {color:var(--amber)}
+.editorial-console .vary-local {
+  flex:none;display:flex;gap:6px;font-size:12px;align-items:center;position:relative;
+  font-weight:550;min-height:34px;padding:0 10px;color:var(--amber);border-radius:11px;
+  background:linear-gradient(90deg,color-mix(in srgb,var(--amber) 14%,transparent) var(--level),color-mix(in srgb,var(--amber) 4%,transparent) var(--level));
+  touch-action:none;user-select:none;transition:box-shadow .2s
+}
+.editorial-console .vary-local[aria-disabled=true] {color:var(--muted);background:#8c99b917}
+.editorial-console .vary-local:is(:hover,.adjusting,.applied) {box-shadow:inset 0 0 0 1px currentColor}
+.editorial-console .vary-local.adjusting {cursor:ns-resize}
+.editorial-console .vary-reason {
+  position:absolute;top:calc(100% + 8px);left:50%;transform:translateX(-50%);
+  color:#e6e8ed;background:#191e25;box-shadow:0 6px 20px #0003;border-radius:10px;
+  padding:12px;font-size:12px;line-height:1.55;width:195px;pointer-events:none
+}
+.editorial-console .context-delta {font-size:12px;min-height:40px;width:54px;padding:2px;white-space:nowrap}
+.editorial-console .axis-settings {padding:10px 16px;inset:100% 1px auto auto;max-width:330px;color:#d4d8de;line-height:1.45}
+.editorial-console .axis-settings small {font-size:11px}
+.editorial-console .property-content>.creative-pages,
+.editorial-console .property-content>.technical-panel {height:0;min-height:0;flex:1 1 0%}
+.editorial-console .property-content .dropdown-scroll {
+  height:100%;margin:0;padding:0 3px 12px 0;overscroll-behavior:contain;overflow-anchor:none;
+  scroll-padding:0;scrollbar-width:thin
+}
+.editorial-console .property-content .category,
+.editorial-console .property-content .control-deck,
+.editorial-console .property-content .property-bank {gap:0;margin:0;min-width:0}
+.editorial-console .property-content .control-block {margin:0;padding:0;display:block;min-width:0;border:0}
+.editorial-console .property-content .control-block>.control-block-heading {
+  margin:0;padding:0;display:flex;align-items:center;gap:6px;min-height:0;
+  border-top:1px solid color-mix(in srgb,var(--muted) 13%,transparent)
+}
+.editorial-console .property-content .control-block-heading h3 {flex:1;min-width:0;margin:0;padding:0}
+.editorial-console .reveal {
+  display:flex;align-items:center;gap:10px;padding:0;letter-spacing:0;
+  color:var(--ink);font-size:13px;font-weight:530;line-height:1.25;
+  min-height:44px;width:100%;text-align:left;text-transform:none
+}
+.reveal .group-name {flex:none}
+.reveal .group-preview {
+  margin-left:auto;max-width:62%;font-size:12px;line-height:1.4;
+  color:var(--muted);font-weight:430;white-space:nowrap;
+  text-overflow:ellipsis;overflow:hidden;font-variant-numeric:tabular-nums
+}
+.reveal .group-preview .paint {display:inline-flex;gap:4px;vertical-align:middle}
+.reveal .group-preview .paint {margin-right:7px}
+.reveal .paint i {display:inline-block;width:13px;height:13px;border-radius:4px;box-shadow:inset 0 0 0 1px #adb6bd38}
+.editorial-console .reveal>svg {flex:none;color:var(--muted);transition:transform .18s}
+.editorial-console .reveal[aria-expanded=true]>svg {transform:rotate(180deg);color:var(--amber)}
+.editorial-console .reveal:hover .group-name {color:var(--amber)}
+.editorial-console .property-content .control-block-body[hidden] {display:none!important}
+.editorial-console .property-content .control-block-body:not([hidden]) {padding:0 0 14px}
+.editorial-console .property-content .control-block .surface-context{margin-bottom:6px}
+.editorial-console .motion-details {margin-top:12px;padding-left:12px}
+.editorial-console .motion-details .reveal .group-name {color:var(--muted)}
+.editorial-console .all-sections {
+  color:var(--muted);flex:none;display:flex;align-items:center;justify-content:center;gap:6px;
+  align-self:center;font-size:11px;min-height:40px;margin-top:8px;padding:0 10px
+}
+.editorial-console .all-sections svg{transform:rotate(90deg)}
+.editorial-console .all-sections:hover {color:var(--amber)}
+.editorial-console .inspector-nav {
+  flex:none;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));
+  border-top:1px solid color-mix(in srgb,var(--muted) 17%,transparent);
+  padding:5px 0 0;margin-top:4px
+}
+.inspector-nav .inspector-tab {
+  position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;
+  color:var(--muted);font-size:11px;font-weight:570;letter-spacing:.045em;line-height:1.25;
+  min-height:60px;gap:6px;transition:color .18s
+}
+.inspector-tab .tab-glyph {position:relative;display:grid;place-items:center}
+.inspector-tab .tab-lock {position:absolute;top:-2px;left:100%;color:var(--amber)}
+.inspector-nav .inspector-tab[aria-expanded=true],
+.inspector-nav .inspector-tab:hover{color:var(--amber)}
+.inspector-nav .inspector-tab::before {
+  content:'';position:absolute;top:-6px;left:30%;right:30%;height:2px;border-radius:4px;
+  opacity:0;background:var(--amber);transition:opacity .2s
+}
+.inspector-nav .inspector-tab[aria-expanded=true]::before {opacity:1}
+.editorial-console .property-content :is(.reveal,.all-sections,.vary-local,.back-axis):focus-visible,
+.editorial-console .inspector-tab:focus-visible {outline:1px solid var(--amber);outline-offset:-2px;border-radius:8px}
+@container workspace (max-width:368px) {
+  .editorial-console .context-line {gap:0}
+  .editorial-console .context-line .context-title {font-size:18px}
+  .editorial-console .context-line .icon-button{width:34px}
+  .editorial-console .vary-local {padding:0 8px;gap:4px;font-size:11px}
+  .editorial-console .top-tools>button.icon-button[data-tech] {font-size:11px;gap:4px}
+  .editorial-console .top-tools>button.icon-button[data-tech]>svg {width:17px;height:17px}
+  .editorial-console .top-tools .view-tools>.icon-button {width:32px}
+}
+@container workspace (max-width:309px) {
+  .editorial-console .context-line .context-title{font-size:17px}
+  .editorial-console .context-line .context-delta{width:48px;font-size:11px}
+  .editorial-console .vary-local {padding:0 7px}
+  .editorial-console .vary-local>svg {display:none}
+  .editorial-console .reveal .group-preview {font-size:11px}
+}
+@media (max-height:600px) {
+  .editorial-console .inspector-tab {min-height:44px;gap:3px}
+  .editorial-console .inspector-tab .tab-glyph svg:first-child {height:19px;width:19px}
+  .editorial-console:not(.is-presenting) .console-seam {height:36px}
+  .studio.editorial-console:not(.is-presenting) .console-header {margin-bottom:1px}
+  .editorial-console:not(.is-presenting) .workspace-context {padding:0}
+  .editorial-console .context-line {min-height:38px}
+  .editorial-console .reveal {min-height:40px}
+}
+@media (max-height:440px) {
+  .editorial-console .inspector-nav .inspector-tab {flex-direction:row;gap:4px;min-height:34px;font-size:10px;padding:0}
+  .editorial-console .inspector-nav .inspector-tab .tab-glyph svg:first-child {height:16px;width:16px}
+  .editorial-console .inspector-tab .tab-lock {top:-8px;left:60%}
+  .studio.editorial-console:not(.is-presenting) .global-generation {width:40px;height:40px;bottom:2px}
+  .studio.editorial-console.bottom-console:not(.is-presenting) .global-generation {inset:auto auto calc(100% + 4px) 50%;width:38px;height:38px}
+}
+@media (prefers-reduced-motion:reduce) {
+  .editorial-console :is(.inspector-tab,.reveal>svg,.vary-local,.inspector-tab::before){transition:none!important}
+}
+
+.editorial-console .property-content .presets-product {grid-template-columns:repeat(3,minmax(0,1fr))}
+.editorial-console .control-column .focus-actions>.icon-button {width:auto;display:inline-flex;flex-direction:row;gap:6px;font-size:12px;color:var(--muted)}
+.editorial-console .control-column .focus-actions>.icon-button[aria-pressed=true] {color:var(--amber)}
+.editorial-console .pass-note {color:var(--muted)}
+.editorial-console .focus-status {margin-top:5px;font-size:11px;color:var(--muted);line-height:1.55}
+.editorial-console .all-sections {margin-top:4px}
+@container workspace (min-width:460px){
+  .editorial-console .property-content .presets-product {grid-template-columns:repeat(6,minmax(0,1fr))}
+}
+@media (max-height:440px){
+  .studio.editorial-console.bottom-console:not(.is-presenting) .global-generation {left:auto;right:var(--panel-gutter);transform:none}
+  .studio.editorial-console.bottom-console:not(.is-presenting) .global-generation .delta-help {left:auto;right:0;transform:none}
+  .studio.editorial-console.bottom-console:not(.is-presenting) .gpu-note small {display:none}
+  .studio.editorial-console.bottom-console:not(.is-presenting) .gpu-note {top:54px}
+}
+
+/* Use the original feather mask so the contrast layer ends with the blur.
+   The 3D canvas, export pipeline and simple view remain untouched. */
+.editorial-console:not(.is-presenting) .ui-scrim>i:first-child {background:rgb(10 13 19 / .74)}
+.editorial-console:not(.is-presenting) .control-column {
+  --ink:#fafbfc;--muted:#c9cfd9;--amber:#ffca80;--label-shadow:0 1px 3px #0002;
+}
+.editorial-console:not(.is-presenting) .control-column .focus-actions {
+  display:flex;flex-flow:row nowrap;justify-content:space-between;align-items:center;gap:8px
+}
+.editorial-console:not(.is-presenting) .control-column .focus-actions .toggle {
+  flex:0 0 auto;width:auto;gap:10px
+}
+.editorial-console:not(.is-presenting) .control-column .focus-actions .icon-button {min-width:100px;min-height:40px}
+.editorial-console:not(.is-presenting) .surface-options>button {font-size:11.5px}
+.editorial-console:not(.is-presenting) .property-content .project-actions {display:flex;flex-wrap:wrap;gap:8px;margin:12px 0}
+.editorial-console:not(.is-presenting) .property-content .project-actions>button {
+  display:flex;flex-direction:row;align-items:center;justify-content:center;flex:1;
+  gap:8px;min-height:42px;padding:0 8px;letter-spacing:0;border-radius:10px;
+  color:var(--ink);background:#d7e3ff0e;font-size:12px
+}
+.editorial-console:not(.is-presenting) .property-content .project-actions>button:first-child {
+  color:var(--amber);background:#ffc36a16
+}
+.editorial-console:not(.is-presenting) .property-content .project-actions>button:hover {background:#ffc36a24}
+.editorial-console:not(.is-presenting) .property-content .project-files input {color:var(--ink)}
+.editorial-console:not(.is-presenting) .control-column .number-entry {background:#1b212b;color:var(--ink)}
+.editorial-console:not(.is-presenting) .control-column .number-actions button {color:var(--ink);background:#ffffff0d}
+.editorial-console:not(.is-presenting) .control-column .all-sections {font-size:12px}
+.editorial-console:not(.is-presenting) .control-column .all-sections svg {transform:rotate(90deg)}
+.editorial-console:not(.is-presenting) .control-column .context-line .icon-button[aria-pressed=true] {color:var(--amber)}
+.editorial-console:not(.is-presenting) .inspector-nav .inspector-tab {font-size:12px}
+@media (max-height:440px) {
+  .editorial-console:not(.is-presenting) .inspector-nav .inspector-tab {font-size:10px}
+}

@@ -55,7 +55,7 @@ const LIGHT_NOTES={softbox:'Key ampia · ombre morbide',rim:'Profilo luminoso ·
 export function LightingControls({state,field,knob,presets,disabled}) {
   const s=state.lighting;
   return <PropertyPair><div className="property-bank visual-bank">
-    <ControlBlock title="Rig">{presets('lighting')}</ControlBlock></div><div className="property-bank parameter-bank">
+    <ControlBlock title="Schema luce">{presets('lighting')}</ControlBlock></div><div className="property-bank parameter-bank">
     <ControlBlock title="Sorgenti" wide><KnobGrid>{knob('lighting','key','Key',{max:10,step:.1,format:v=>v.toFixed(1)})}{knob('lighting','fill','Fill',{max:10,step:.1,format:v=>v.toFixed(1)})}{knob('lighting','rim','Rim',{max:10,step:.1,format:v=>v.toFixed(1)})}</KnobGrid></ControlBlock>
     <ControlBlock title="Disegno luce" wide><KnobGrid>{knob('lighting','intensity','Potenza',{max:2})}{knob('lighting','rotation','Direzione',{min:-180,max:180,step:1,unit:'°',format:v=>`${Math.round(v)}°`})}{knob('lighting','elevation','Altezza',{min:5,max:85,step:1,unit:'°',format:v=>`${Math.round(v)}°`})}{knob('lighting','softness','Morbidezza',{max:100,step:1,unit:'%',inputScale:1,format:v=>`${Math.round(v)}%`})}</KnobGrid></ControlBlock>
     <ControlBlock title="Colore · ambiente" wide>
@@ -67,13 +67,16 @@ export function LightingControls({state,field,knob,presets,disabled}) {
 }
 export function CameraControls({state,field,knob,presets,disabled,onFocus,focusPick}) {
   return <ControlDeck>
-    <ControlBlock title="Inquadratura" wide>{presets('camera')}<KnobGrid>{knob('camera','azimuth','Angolo',{min:-180,max:180,step:1,unit:'°',format:v=>`${Math.round(v)}°`})}{knob('camera','elevation','Altezza',{min:1,max:85,step:1,unit:'°',format:v=>`${Math.round(v)}°`})}{knob('camera','distance','Distanza',{min:.25,max:2.5,step:.01,unit:'×',format:v=>`${v.toFixed(2)}×`})}</KnobGrid></ControlBlock>
+    <ControlBlock title="Inquadratura" wide>{presets('camera')}</ControlBlock>
+    <ControlBlock title="Posizione" wide><KnobGrid>{knob('camera','azimuth','Angolo',{min:-180,max:180,step:1,unit:'°',format:v=>`${Math.round(v)}°`})}{knob('camera','elevation','Altezza',{min:1,max:85,step:1,unit:'°',format:v=>`${Math.round(v)}°`})}{knob('camera','distance','Distanza',{min:.25,max:2.5,step:.01,unit:'×',format:v=>`${v.toFixed(2)}×`})}</KnobGrid></ControlBlock>
     <ControlBlock title="Ottica" wide>
       <Choices label="Lente" value={state.camera.focal} options={[24,35,50,85,120].map(value=>({value,label:`${value}`,ariaLabel:`Focale ${value} mm`,disabled}))} onChange={v=>field('camera','focal',v)}/>
       <KnobGrid>{knob('camera','focal','Focale',{min:18,max:150,step:1,unit:'mm',format:v=>`${Math.round(v)}mm`})}{knob('camera','aperture','Apertura',{min:1.4,max:16,step:.2,unit:'ƒ/',format:v=>`ƒ/${v.toFixed(1)}`})}{knob('camera','exposure','Esposizione',{min:-2,max:2,step:.1,format:v=>v.toFixed(1)})}</KnobGrid>
     </ControlBlock>
     <ControlBlock title="Fuoco" wide>
-      <div className="focus-actions"><Toggle label="Auto" icon={IconFocus2} checked={state.camera.autoFocus} disabled={disabled} onChange={v=>field('camera','autoFocus',v)}/><Tool label="Seleziona il punto di fuoco" aria-pressed={focusPick} disabled={disabled} onClick={onFocus}><IconFocus2 size={19}/></Tool></div>
+      <div className="focus-actions"><Toggle label="Auto" icon={IconFocus2} checked={state.camera.autoFocus} disabled={disabled} onChange={v=>field('camera','autoFocus',v)}/><Tool label="Seleziona il punto di fuoco" aria-pressed={focusPick} disabled={disabled} onClick={onFocus}><IconFocus2 size={19}/>{focusPick?"Annulla":"Scegli punto"}</Tool></div>
+      <Toggle label="Profondità di campo" checked={state.post.dof} disabled={disabled||!state.post.enabled} onChange={v=>field('post','dof',v)}/>
+      {(!state.post.enabled||state.render.alpha||state.quality==='fluid'||state.inspection.view!=='pbr'||state.section.enabled)&&<p className="focus-status">{!state.post.enabled?'Attiva il postprocessing in FX.':state.render.alpha?'Profondità di campo sospesa con lo sfondo alpha.':state.quality==='fluid'?'Profondità di campo sospesa in qualità Fluida.':state.inspection.view!=='pbr'?'Profondità di campo sospesa in Ispeziona.':'Profondità di campo sospesa durante il taglio.'}</p>}
       <KnobGrid>{knob('camera','bokeh','Bokeh')}{knob('camera','focus','Distanza fuoco',{min:.2,max:30,step:.1,format:v=>v.toFixed(1),disabled:disabled||state.camera.autoFocus})}</KnobGrid>
 
     </ControlBlock>
@@ -84,11 +87,13 @@ export function MotionControls({state,field,knob,presets,disabled,onRewind,onRen
   return <ControlDeck>
     <ControlBlock title="Movimento" wide>{presets('motion')}
       <div className="motion-actions"><Tool label={m.playing?'Pausa':'Riproduci'} className="play-control" disabled={disabled||still} onClick={()=>field('motion','playing',!m.playing)}>{m.playing?<IconPlayerPause size={22}/>:<IconPlayerPlay size={22}/>}</Tool><Tool label="Torna all’inizio" disabled={disabled||still} onClick={onRewind}><IconRefresh size={19}/></Tool><Choices label="Verso" value={m.direction} options={[{value:1,label:<IconRotateClockwise size={20}/>,ariaLabel:'Avanti',disabled:disabled||still},{value:-1,label:<IconRotate size={20}/>,ariaLabel:'Indietro',disabled:disabled||still}]} onChange={v=>field('motion','direction',v)}/><Toggle label="Loop" icon={IconInfinity} checked={m.loop} disabled={disabled||still} onChange={v=>field('motion','loop',v)}/></div>
-    </ControlBlock>
+    <div className="motion-details">
     <ControlBlock title="Ritmo" wide><KnobGrid>{knob('motion','duration','Ciclo',{min:3,max:30,step:1,unit:'s',format:v=>`${v}s`,disabled:disabled||still})}{knob('motion','speed','Velocità',{min:.25,max:3,step:.05,unit:'×',format:v=>`${v.toFixed(2)}×`,disabled:disabled||still})}{knob('motion','cursor','Fase',{disabled:disabled||still})}</KnobGrid><Choices label="Curva" value={m.easing} options={[{value:'smooth',label:'Smooth',disabled:disabled||still},{value:'linear',label:'Linear',disabled:disabled||still}]} onChange={v=>field('motion','easing',v)}/></ControlBlock>
     <ControlBlock title="Percorso" wide>
       <KnobGrid>{knob('motion','amplitude','Ampiezza',{min:m.preset==='idle'?1:15,max:m.preset==='idle'?15:360,step:1,unit:'°',format:v=>`${Math.round(v)}°`,disabled:disabled||still||m.preset==='dolly'})}{knob('motion','travel','Corsa',{min:.05,max:.6,step:.01,disabled:disabled||!['dolly','idle'].includes(m.preset)})}</KnobGrid>
       <Choices label="Asse" value={m.axis} options={['x','y','z'].map(value=>({value,label:value.toUpperCase(),disabled:disabled||m.preset!=='turntable'}))} onChange={v=>field('motion','axis',v)}/>
+    </ControlBlock>
+    </div>
       <button className="playblast-link" disabled={disabled} onClick={onRender}>Playblast <span>↗</span></button>
     </ControlBlock>
   </ControlDeck>;
