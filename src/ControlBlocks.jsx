@@ -7,7 +7,7 @@ const DetailsContext=createContext(null);
 export function PanelGroups({page,memory,summary,children}){
   const [prefs,setPrefs]=useState(()=>memory[page]||{});
   function save(next){memory[page]=next;setPrefs(next);}
-  const expanded=title=>prefs[title]??prefs._all??['Finitura','Colore','Stage','Schema luce','Posizione','Modello','File di progetto','Frame PNG'].includes(title);
+  const expanded=title=>prefs[title]??prefs._all??['Finitura','Colore','Stage','Schema luce','Posizione','File e trasformazioni','File di progetto','Frame PNG'].includes(title);
   function toggle(title,open){save({...prefs,[title]:open});}
   return <DetailsContext.Provider value={{expanded,toggle,summary,all:prefs._all,save}}>{children}</DetailsContext.Provider>;
 }
@@ -16,10 +16,10 @@ export function AllSections(){
   const prefs=useContext(DetailsContext);
   if(!prefs)return null;
   return <button type="button" className="all-sections" onClick={e=>{
-    const scroller=e.currentTarget.closest('.dropdown-scroll');
+    const scroller=e.currentTarget.closest('.property-content').querySelector('.dropdown-scroll');
     prefs.save({_all:!prefs.all});
-    scroller.scrollTop=0;scroller.focus({preventScroll:true});
-  }}><IconArrowsInLineHorizontal size={16}/>{prefs.all?'Compatta sezioni':'Apri tutte le sezioni'}</button>;
+    if(scroller)scroller.scrollTop=0;
+  }}><IconArrowsInLineHorizontal size={16}/>{prefs.all?'Chiudi tutto':'Apri tutto'}</button>;
 }
 
 export function ControlDeck({children,className=''}) {

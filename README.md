@@ -1,4 +1,4 @@
-# ProductVis · Proposta per la scheda Avanzate
+# ProductVis · V006
 
 ProductVis si apre in modalità semplice. Puoi provare la scena demo o caricare un modello con **Carica GLB**. Su telefono il comando è l’icona di caricamento accanto al logo. Puoi anche trascinare un file GLB o un progetto `.pvis` sulla scena.
 
@@ -8,7 +8,7 @@ Il chevron in alto a destra apre e chiude i controlli avanzati. Tornando alla vi
 
 ## Avvio
 
-Con Node.js 22 o successivo:
+Usa Node.js 22 o successivo e avvia il server di sviluppo.
 
 ```sh
 npm ci
@@ -37,18 +37,19 @@ Nella vista semplice, **MAT, ENV, LIGHT, CAM, FX** controllano materiale, ambien
 
 ## Pannello avanzato
 
-Icona e nome dei cinque assi aprono la sezione corrispondente. La barra è unica anche su desktop. Per creare una variante della sola camera, seleziona CAM e premi **Varia CAM**. Per regolare l’intensità, trascina quel pulsante in verticale oppure premi Δ e modifica il valore. Accanto trovi il lucchetto e il ripristino dell’asse. Lo Sparkle al centro della scena agisce sugli assi sbloccati.
+I cinque assi restano in basso mentre scorri i parametri. Seleziona **CAM** per trovare **Varia CAM**, il delta, il lucchetto e il ripristino subito sopra la fila delle icone. I comandi seguono l’asse selezionato. Cambia l’intensità con il cursore orizzontale, scrivi il valore accanto al cursore oppure trascina **Varia CAM** in verticale. Sparkle continua ad agire su tutti gli assi sbloccati.
 
-Le intestazioni mostrano i valori principali. Toccale per aprire o chiudere ogni gruppo. **Apri tutte le sezioni** espande i parametri della scheda in uso. Il pannello ricorda i gruppi e la posizione di scorrimento durante la sessione.
+Ogni intestazione riepiloga i valori correnti. Tocca il titolo per aprire o chiudere il gruppo oppure usa **Apri tutto** e **Chiudi tutto** per la scheda intera. Il pannello ricorda i gruppi e la posizione di scorrimento durante la sessione.
 
 - In **MAT** puoi scegliere la parte del modello senza uscire dalla scheda. Il collegamento Superfici apre anche l’elenco completo in Modello.
 - In **CAM** trovi la profondità di campo in Fuoco, condivisa con FX. La sezione Movimento include Ritmo, Percorso e il collegamento al Playblast.
-- In alto trovi **Modello**, **Progetto**, **Esporta** e Schermo intero. Progetto si apre sui comandi Salva copia e Apri. Per tornare alla scheda creativa precedente, usa il comando Torna oppure tocca di nuovo lo strumento attivo.
+- **Modello**, **Progetto** ed **Esporta** aprono tre menu dedicati. Usa la X, premi Esc fuori dai campi di testo o seleziona di nuovo il menu attivo per tornare all’asse precedente. Puoi anche scegliere direttamente uno dei cinque assi.
+- In modalità avanzata, il comando **Schermo intero** è accanto al logo.
 - Per ridimensionare il pannello usa la maniglia, a sinistra su desktop e in alto su telefono, oppure scegli Progetto → Workspace.
 
 ## Cronologia e variazioni
 
-La **cronologia** è centrata in alto. Le tacche a sinistra indicano gli stati precedenti, quelle a destra gli stati recuperabili. Trascina verso destra per tornare indietro e verso sinistra per avanzare. Puoi anche toccare una tacca, usare le frecce o azionare la rotella. La scena cambia al rilascio o dopo 140 ms di pausa della rotella. Escape annulla il gesto. La cronologia conserva fino a 80 modifiche. Una nuova modifica dopo Annulla cancella le modifiche successive.
+La **cronologia** si estende tra i comandi della barra superiore e sfuma ai lati. Il punto ambra indica lo stato corrente e la linea colorata mostra il tratto percorso. Tocca un punto oppure trascina a sinistra per tornare a uno stato precedente e a destra per recuperare una modifica successiva. Puoi anche usare la rotella, le frecce della tastiera, Page Up, Page Down, Home ed End. La scena si aggiorna al rilascio o dopo 140 ms di pausa della rotella. Esc annulla il gesto. La cronologia conserva fino a 80 modifiche. Sui display più stretti, quando i punti sono molto vicini, la barra ne mostra solo una parte. Tutti gli stati restano raggiungibili. Una nuova modifica dopo un annullamento sostituisce le modifiche successive.
 
 La vista 3D semplice tiene conto dello spazio occupato dalla barra superiore e dai pulsanti in basso. Le impostazioni salvate della camera e la proiezione di registrazione restano indipendenti da questo adattamento.
 
@@ -62,15 +63,17 @@ A delta effettivo basso (<40) si rifinisce il setup corrente; da 40 si reinterpr
 - **CAM:** inquadratura, ottica, esposizione, fuoco, bokeh e movimento di presentazione.
 - **FX:** effetti di superficie, particelle e scie; mix, trasporto, parametri avanzati e post-produzione.
 
-La **mesh** contiene modello, trasformazioni, superfici, facce/alpha, UV, Ispeziona e clip GLB. L’**ingranaggio** contiene rendering, qualità, MSAA, FPS, adattamento e progetto `.pvis`. Il **rec-square** contiene PNG, sfondo alpha e playblast. Le impostazioni rimangono in memoria cambiando pagina.
+**Modello** raccoglie importazione e trasformazioni, superfici, facce, alpha, UV, ispezione e clip GLB. **Progetto** raccoglie salvataggio e apertura dei file `.pvis`, rendering, qualità, MSAA, FPS, risoluzione e preferenze del pannello. In **Esporta** trovi il frame PNG, lo sfondo alpha e il playblast. Le impostazioni rimangono in memoria quando cambi scheda.
 
 Ogni generazione e reset è una sola modifica annullabile. Reset cambia solo l’asse scelto, anche se bloccato, conservando delta e lucchetto. MAT ripristina il look originale della superficie; CAM ripristina ripresa e movimento; FX conserva il master Post e il DOF. Un reset senza cambiamenti non aggiunge history. Il random preserva trasformazioni, clip native, qualità, sezioni e alpha. Il movimento ridotto si applica solo agli assi generati.
 
-Knob: drag verticale, frecce, Home/End; Shift per regolazioni fini e numero modificabile nei pannelli. Delta: drag, frecce, Page Up/Down, Home/End. Tab: tap, frecce orizzontali, Home/End. History: frecce, Page Up/Down, Home/End. Shortcut: `1–5` assi, `H` modalità semplificata, `Spazio` trasporto, `Ctrl/Cmd Z` annulla, `Ctrl/Cmd Shift Z` e `Ctrl/Cmd Y` ripeti.
+Trascina in verticale le manopole. Per regolazioni più fini tieni premuto Shift mentre trascini. Tocca il numero al centro per scriverlo oppure usa frecce, Home ed End. Nelle barre di scelta, incluse Facce e Alpha, puoi passare da un’opzione all’altra con le frecce orizzontali.
 
-I numeri si editano nell’unità visibile: 25% si scrive 25, la virgola e il punto decimale sono accettati. Un valore fuori intervallo mostra un errore senza applicarsi. Invio conferma una volta; Escape annulla e restituisce il focus. Anche i drag lunghi restano una sola modifica; un gesto annullato o tornato al valore iniziale conserva il ramo redo.
+I tasti `1–5` selezionano gli assi. `H` richiude i controlli avanzati e `Spazio` controlla la riproduzione. Usa `Ctrl/Cmd Z` per annullare, `Ctrl/Cmd Shift Z` o `Ctrl/Cmd Y` per ripetere.
 
-Il titolo della scheda resta visibile durante lo scorrimento. Il delta locale ha un’alternativa numerica nel titolo; delta globale e dimensione del pannello hanno controlli a tap in Progetto. L’orbita conserva pannello e scroll. Il picking apre MAT solo se le proprietà sono già aperte.
+Scrivi i numeri nell’unità visibile. Per il 25% inserisci 25. I campi delle manopole accettano la virgola e il punto decimale. Un valore fuori intervallo mostra un errore. Invio conferma, Esc annulla e restituisce il focus. Un trascinamento genera una sola modifica. Un gesto annullato o tornato al valore iniziale conserva le modifiche ancora recuperabili.
+
+Il titolo della scheda e la barra dell’asse restano visibili durante lo scorrimento. Puoi regolare il delta globale e le dimensioni del pannello in Progetto → Workspace. L’orbita conserva pannello e scorrimento. Selezionare una superficie apre MAT solo se i controlli avanzati sono già aperti.
 
 Il progetto segnala le modifiche rispetto all’ultima apertura o copia. Demo, importazione GLB, apertura .pvis e ricaricamento del 3D chiedono come gestire il lavoro modificato. **Salva copia** crea il file e avvia il download; l’app non può attestare che sia stato conservato sul dispositivo. Il salvataggio non cancella la history.
 
@@ -82,20 +85,20 @@ Pausa e fase sono indipendenti dalle clip GLB. Il .pvis conserva la fase attuale
 
 ## Modello nello spazio
 
-In **Modello**, Carica modello sostituisce il modello attivo; Demo ripristina la NSX. L’importazione conserva i materiali originali e normalizza la dimensione massima a 4.7 unità di scena: i valori di posizione sono unità normalizzate, non metri. Le tre sezioni sempre visibili Posizione / Rotazione / Scala espongono knob tattili e valori modificabili. Posizione ±10, rotazione ±180°, scala 0.1–3×. La scala è uniforme per conservare le proporzioni.
+In **Modello**, Carica modello sostituisce il modello attivo; Demo ripristina la NSX. L’importazione conserva i materiali originali e normalizza la dimensione massima a 4.7 unità di scena: i valori di posizione sono unità normalizzate, non metri. In **File e trasformazioni** trovi le manopole per posizione, rotazione e scala. Posizione ±10, rotazione ±180°, scala 0.1–3×. La scala è uniforme per conservare le proporzioni.
 
 Centra allinea l’ingombro reale agli assi X/Z; Appoggia porta la parte inferiore sul piano della scena, dopo eventuali rotazioni. Inquadra ritrova l’intero modello nella vista Hero, anche dopo spostamento o ridimensionamento. Reset ripristina la posa e ferma l’animazione. Le trasformazioni mettono in pausa il movimento, sono annullabili e si salvano nel `.pvis`; sparkle le conserva. Sostituire il modello le azzera, mentre aprire un progetto le ripristina. I vecchi file restano compatibili.
 
 ## Lookdev
 
-L'hover sul modello mostra un piccolo rombo/crosshair e soltanto il nome della superficie, senza il suffisso UV1. Il click (tap su touch) seleziona la superficie e il contesto MAT, conservando la modalità semplificata. MAT mostra il materiale; i canali disponibili sono in Modello → Coordinate UV. Se un materiale è condiviso, le modifiche valgono per tutte le mesh che lo usano. Non è un editor di unwrap o di singole isole UV.
+L'hover sul modello mostra un mirino e soltanto il nome della superficie, senza il suffisso UV1. Il click (tap su touch) seleziona la superficie e il contesto MAT, conservando la modalità semplificata. MAT mostra il materiale; i canali disponibili sono in Modello → Coordinate UV. Se un materiale è condiviso, le modifiche valgono per tutte le mesh che lo usano. Non è un editor di unwrap o di singole isole UV.
 
-Finiture e colori usano campioni circolari compatti. Overlay, rugosità, metallo, vernice e rilievo sono raccolti in una griglia. Facce Esterno / Due lati / Interno, modalità alpha Solido / Taglio / Blend, opacità e soglia sono in Modello, riferiti alla superficie selezionata. Ottica ed emissione espandono trasmissione, IOR, spessore ed emissione. Le proprietà non supportate sono disabilitate. Lo sfondo della UI usa un solo livello di blur reale con maschera alpha non lineare, senza attenuazione della luminosità o pannello colorato.
+Le finiture usano campioni circolari e i colori campioni quadrati con angoli arrotondati. Overlay, rugosità, metallo, vernice e rilievo sono raccolti in una griglia. Facce Esterno / Due lati / Interno, modalità alpha Solido / Taglio / Blend, opacità e soglia sono in Modello, riferiti alla superficie selezionata. Ottica ed emissione espandono trasmissione, IOR, spessore ed emissione. Le proprietà non supportate sono disabilitate. Lo sfondo del pannello utilizza una sfocatura con maschera non lineare e un velo scuro. I menu dedicati hanno una superficie propria.
 
 Nel modello NSX tutti i materiali risultano già double-sided. Le texture ritagliate di interni, cerchi e decal erano marcate Blend: vengono trattate come ritagli alpha con scrittura della profondità, evitando la sovrapposizione da ordinamento trasparente. I tre materiali di vetro mantengono il blending; i modelli GLB importati conservano la propria configurazione. La selezione attraversa i pixel trasparenti dei ritagli usando il canale UV corrente. Le texture sorgenti vengono lette una volta e memorizzate; il viewport non viene letto. Il confronto visivo finale resta da eseguire con WebGL attivo.
 
 
-**Ispeziona**, nella riga tecnica superiore, usa tre toggle esclusivi: Wire (wireframe triangolato), Mix (overlay) e Normali. Spegnere la vista attiva ripristina PBR. Abilita gli assi X/Y/Z e sposta ogni taglio; Piano elimina un lato invertibile, Fascia mantiene un intervallo e permette tre fasce simultanee. Le guide sono facoltative. Sono sezioni aperte, senza superfici di chiusura o modifica della geometria.
+**Ispeziona**, nel menu Modello, usa tre toggle esclusivi: Wire (wireframe triangolato), Mix (overlay) e Normali. Spegnere la vista attiva ripristina PBR. Abilita gli assi X/Y/Z e sposta ogni taglio; Piano elimina un lato invertibile, Fascia mantiene un intervallo e permette tre fasce simultanee. Le guide sono facoltative. Sono sezioni aperte, senza superfici di chiusura o modifica della geometria.
 
 **Post** limita il Bloom a **0.1**, anche tramite valore numerico. Preset e random rispettano lo stesso massimo; i vecchi progetti vengono limitati al caricamento, incluso l’eventuale override delle revisioni precedenti. Il knob permette incrementi di 0.005.
 
@@ -107,7 +110,7 @@ L’**ombra di contatto** viene proiettata dalla parte inferiore del modello sul
 
 **FPS** limita l'animazione a 30/60 (Auto: 30 con puntatore touch, 60 con mouse). Le modifiche dirette rimangono immediate. Risoluzione 50–100% moltiplica il budget della qualità scelta; Adattiva può ridurla ulteriormente fino al 60% di quel valore e recupera gradualmente. Non cambia l'inquadratura. Il monitor misura FPS consegnati e intervallo p95 tra i frame, non durata GPU; Idle indica che il renderer dorme. È un obiettivo di fluidità, non una garanzia di FPS.
 
-Telefoni e tablet verticali usano un dock inferiore: default max(400 px, 46% dell’altezza), minimo di resize max(340 px, 34%), entrambi limitati al 65% dello schermo. Anche sotto 636 px di larghezza si usa il dock. La colonna laterale ha minimo 336 px e conserva almeno 300 px al player. Doppio click o Invio sulla maniglia ripristinano la dimensione iniziale; frecce regolano 16 px, Shift+frecce 40 px, Home/End i limiti, Escape annulla il drag. Compatto / Standard / Ampio offrono un’alternativa a tap. Le preferenze di layout sono ricordate nel browser, fuori dal .pvis; il renderer si reinquadra al rilascio. Il blur sfuma dal basso o da destra secondo il layout. L’inquadratura usa gli angoli proiettati dell’ingombro del prodotto. Ottica ed emissione condividono una griglia di cinque elementi, su una riga quando c’è spazio e 3+2 centrati nelle colonne strette.
+Telefoni e tablet verticali usano un dock inferiore: default max(400 px, 46% dell’altezza), minimo di resize max(340 px, 34%), entrambi limitati al 65% dello schermo. Anche sotto 636 px di larghezza si usa il dock. La colonna laterale ha minimo 336 px e conserva almeno 300 px al player. Doppio click o Invio sulla maniglia ripristinano la dimensione iniziale; frecce regolano 16 px, Shift+frecce 40 px, Home/End i limiti, Escape annulla il drag. Compatto / Standard / Ampio offrono un’alternativa a tap. Le preferenze di layout sono ricordate nel browser, fuori dal .pvis; il renderer si reinquadra al rilascio. Il blur sfuma dal basso o da destra secondo il layout. L’inquadratura usa gli angoli proiettati dell’ingombro del prodotto. Ottica ed emissione condividono una griglia di cinque elementi, su una riga quando c’è spazio e due righe nelle colonne strette.
 
 ## Animazioni e playblast
 
@@ -133,7 +136,8 @@ Le dimensioni e la logica di cattura/ripristino sono testate; codec effettivo, q
 
 ## Struttura
 
-- `src/quick-controls.css`, `src/DeltaIcon.jsx` e `src/HistoryRail.jsx` gestiscono la barra superiore, gli indicatori di livello e le interazioni rapide.
+- `src/styles.css` definisce i colori, la tipografia, gli stati di interazione e la barra superiore. `src/HistoryRail.jsx` e `src/historyNavigation.js` gestiscono la cronologia.
+- `src/quick-controls.css` e `src/DeltaIcon.jsx` gestiscono i comandi rapidi e il riempimento delle icone.
 - `src/cameraFraming.js` calcola l’area visibile nella modalità semplice.
 
 - `src/App.jsx`: interfaccia, storia delle modifiche, file e controlli.
@@ -141,7 +145,7 @@ Le dimensioni e la logica di cattura/ripristino sono testate; codec effettivo, q
 - `src/axisState.js`, `src/axisGeneration.js`, `src/axisReset.js`: proprietà degli assi, validazione, delta, generazione e reset indipendenti. `src/presentation.js` conserva le ricette condivise e il precedente helper per compatibilità dei test.
 - `src/engine.js`: renderer, modello, materiali, scene, luci e camera.
 - `src/environmentStage.js`, `src/CreativeControls.jsx`: set procedurali e controlli creativi.
-- `src/AxisControls.jsx`, `src/ControlBlocks.jsx`, `src/axis-workspace.css`: console mobile, blocchi, delta, lock e navigazione.
+- `src/ControlBlocks.jsx`, `src/WorkspaceContext.jsx`, `src/InspectorNav.jsx` e `src/inspector.css` gestiscono i gruppi, i menu e la barra degli assi. Le regole comuni per i controlli sono in `src/controls.css`.
 - `src/VariantGrid.jsx`, `src/EffectSymbol.jsx`: cataloghi aperti con simboli vettoriali per i 15 VFX.
 - `src/TechnicalPanel.jsx`, `src/SurfacePolicyControls.jsx`: pagine tecniche e proprietà facce/alpha.
 - `src/playblast.js`, `src/PlayblastControls.jsx`: cattura canvas, codec e export video.
@@ -160,7 +164,7 @@ Le dimensioni e la logica di cattura/ripristino sono testate; codec effettivo, q
 - `public/assets`: immagini statiche di riserva, non render dal motore.
 - `tests`: test dello stato, roundtrip, movimento e packaging.
 
-Il progetto di sviluppo è gestito in **Sites**, con anteprima privata e sorgenti versionati. Lo ZIP per Vercel contiene una copia portabile senza identificativi di hosting privati. `vercel.json` usa `npm run build:vercel` e pubblica `dist/client`; non servono variabili d’ambiente. La copia statica già compilata è inclusa. La preparazione dello ZIP non effettua il deploy su Vercel.
+Lo ZIP per Vercel contiene una copia portabile senza identificativi di hosting privati. `vercel.json` usa `npm run build:vercel` e pubblica `dist/client`; non servono variabili d’ambiente. La copia statica già compilata è inclusa. La preparazione dello ZIP non effettua il deploy su Vercel.
 
 ## Crediti
 

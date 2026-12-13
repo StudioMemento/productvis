@@ -8,7 +8,7 @@ import { TechnicalPanel } from './TechnicalPanel.jsx';
 import { PlayblastControls } from './PlayblastControls.jsx';
 import { Tool, Knob, Presets, Category, Toggle, ControlGestureContext } from './Controls.jsx';
 import {Modal} from './Modal.jsx';
-import {WorkspaceContext,WorkspaceSizeControls} from './WorkspaceContext.jsx';
+import {WorkspaceContext,AxisActions,WorkspaceSizeControls} from './WorkspaceContext.jsx';
 import {projectFingerprint,editLabel} from './projectSession.js';
 import {exportFrame} from './exportFrame.js';
 import { CategoryNavigation } from './CategoryNavigation.jsx';
@@ -30,8 +30,7 @@ import {WORKSPACE_TOKENS} from './workspaceLayout.js';
 import { WorkspaceIcon } from './WorkspaceIcon.jsx';
 import { HistoryRail } from './HistoryRail.jsx';
 import { EditHistory, historyShortcut } from './history.js';
-import { IconChevronLeft, IconSettings, IconCapture } from './icons.jsx';
-import { isLightBackdrop } from './blurProfile.js';
+import { IconChevronLeft, IconArrowUpRight } from './icons.jsx';
 import { DEFAULT_STATE, TABS, clone, applyPreset, validateProject, makeProject } from './state.js';
 import { workspaceMenu, restoreWorkspaceMenu, persistWorkspaceMenu, TECHNICAL_MENUS } from './workspaceMenu.js';
 import { AnimationControls } from './AnimationControls.jsx';
@@ -127,9 +126,15 @@ export function App() {
     if(options.quiet)setToast(null);
     else notify(direction==='undo'?`Annullato · ${actionLabel}`:direction==='redo'?`Ripristinato · ${actionLabel}`:history.current.view.cursor===history.current.view.labels.length?'Presente':history.current.view.labels[history.current.view.cursor-1]||'Inizio');
   },[notify]);
+  const seekHistory=useCallback((index,options)=>travelHistory('seek',index,options),[travelHistory]);
   const undo=useCallback(()=>travelHistory('undo'),[travelHistory]);
   const redo=useCallback(()=>travelHistory('redo'),[travelHistory]);
   const selectCategory = useCallback(id => { if(recordingRef.current)return;if (TABS.includes(id)) { dispatchMenu({type:'open',id});setHoverTarget(null); setFocusPick(false); engine.current?.setFocusMode(false); } }, []);
+  const dismissTool=useCallback(()=>{
+    if(!technical)return;
+    selectCategory(activeCategory);
+    document.getElementById('menu-trigger-'+technical)?.focus({preventScroll:true});
+  },[activeCategory,technical,selectCategory]);
   const acceptModel = useCallback((meta, descriptor, restoreState = null,clean=false) => {
     if (!meta) return;
     setHoverTarget(null);
@@ -206,7 +211,9 @@ export function App() {
     const keyDown = e => {
       if(e.target.closest?.('[role="dialog"]'))return;
       if(recordingRef.current){if(e.key==='Escape')recordAbort.current?.abort();return;}
-      if (e.key === 'Escape') { closeShader(); setShowCredits(false); setFocusPick(false); engine.current?.setFocusMode(false);return; }
+      if (e.key === 'Escape') {
+        if(technical&&!presentation&&!e.target.matches?.('input, textarea, select')){dismissTool();return;}
+        closeShader(); setShowCredits(false); setFocusPick(false); engine.current?.setFocusMode(false);return; }
       if (/INPUT|TEXTAREA|SELECT/.test(e.target.tagName) || e.target.isContentEditable) return;
       const action=historyShortcut(e);if(action){e.preventDefault();action==='redo'?redo():undo();return;}
       if (/^[1-5]$/.test(e.key)) selectCategory(TABS[Number(e.key) - 1]);
@@ -217,7 +224,7 @@ export function App() {
       if (e.key === ' ' && e.target.closest('button')) return;
       if (e.key === ' ' && stateRef.current.motion.preset !== 'still') { e.preventDefault(); change(s => ({ ...s, motion: { ...s.motion, playing: !s.motion.playing } }), null, false); }
     }; window.addEventListener('keydown', keyDown); return () => window.removeEventListener('keydown', keyDown);
-  }, [change, selectCategory, undo, redo, closeShader, presentation]);
+  }, [change, selectCategory, undo, redo, closeShader, presentation,technical,dismissTool]);
 
   const loadDemoNow = async () => { if(recordingRef.current)return;setLoadingModel(true); setProgress(0); setError(''); try { const instance = await enginePromise.current; if (!instance || instance.disposed) return; const meta = await instance.loadModel('/models/demo.glb', true); if (!meta) return; acceptModel(meta, { type: 'demo', name: 'Honda NSX' }); notify('Modello demo caricato'); } catch (e) { if (e.name !== 'AbortError') { setError(e.message); setLoadingModel(false); } } };
   const importModelNow = async file => {
@@ -337,18 +344,20 @@ export function App() {
   const pngSize=gpu?{width:canvas.current?.width||stats?.width,height:canvas.current?.height||stats?.height}:null;
   const frame=exportFrame(layout.width,layout.height,layout.insets,exportSettings);
 
-  return <ControlGestureContext.Provider value={gestures}><main ref={studioRoot} className={`studio axes-workspace open-console editorial-console ${layout.bottom?'bottom-console':'side-console'} ${!presentation&&!layout.bottom&&layout.width-layout.insets.right<480?'compact-player':''} ${layout.resizing?'is-resizing':''} ${isLightBackdrop(state.scene.background)&&!state.render.alpha?'console-on-light':''} ${presentation ? 'is-presenting' : ''} ${status === 'fallback' ? 'is-fallback' : ''} ${state.render.alpha && gpu ? 'is-alpha' : ''} ${recording!==null?'is-recording':''}`}
+  return <ControlGestureContext.Provider value={gestures}><main ref={studioRoot} className={`studio ${layout.bottom?'bottom-console':'side-console'} ${!presentation&&!layout.bottom&&layout.width-layout.insets.right<480?'compact-player':''} ${layout.resizing?'is-resizing':''} ${presentation ? 'is-presenting' : ''} ${status === 'fallback' ? 'is-fallback' : ''} ${state.render.alpha && gpu ? 'is-alpha' : ''} ${recording!==null?'is-recording':''}`}
     style={{'--panel-gutter':`${WORKSPACE_TOKENS.gutter}px`,'--axis-target':`${WORKSPACE_TOKENS.axisTarget}px`,'--secondary-target':`${WORKSPACE_TOKENS.secondaryTarget}px`,'--workspace-min':`${WORKSPACE_TOKENS.sideMin}px`,'--workspace-width':layout.bottom?'100%':`${layout.insets.right}px`,'--console-size':`${layout.insets.bottom}px`,'--player-width':presentation||layout.bottom?'100%':`calc(100% - ${layout.insets.right}px)`,'--player-height':presentation||!layout.bottom?'100%':`calc(100% - ${layout.insets.bottom}px)`}}
     onDragOver={e => { if (e.dataTransfer.types.includes('Files')) { e.preventDefault(); if(!recordingRef.current)setDraggingFile(true); } }} onDragLeave={e => { if (!e.currentTarget.contains(e.relatedTarget)) setDraggingFile(false); }} onDrop={e => { e.preventDefault(); setDraggingFile(false); if(recordingRef.current)return;const file = e.dataTransfer.files[0]; if (/\.(pvis|json)$/i.test(file?.name || '')) openProject(file); else importModel(file); }}>
     <div className="viewport">{status === 'fallback' && <picture className="fallback-render"><source media="(max-width: 899px)" srcSet="/assets/studio-fallback-mobile.webp" /><img src="/assets/studio-fallback.webp" decoding="async" alt="Riferimento statico del prodotto; non rappresenta la scena 3D corrente" /></picture>}<canvas ref={canvas} aria-label="Prodotto 3D. Trascina per orbitare, pizzica per avvicinare, tocca una superficie per selezionarla." /></div><ProgressiveBlur className="ui-scrim"/>
-    <header className="topbar">
+    <header className="studio-header">
+    <div className="topbar">
       <img className="memento-logo" src="/assets/memento-icon.svg" alt="Memento" width="32" height="38"/>
       {presentation && recording===null && <button className="quick-import" type="button" aria-label="Carica modello GLB" title="Carica modello GLB" onClick={()=>fileInput.current.click()} disabled={loadingModel}>
         <IconUpload size={19}/><span>Carica GLB</span>
       </button>}
-    </header>
+      {!presentation && <ViewTools fullscreen={fullscreen} onFullscreen={toggleFullscreen} disabled={recording!==null}/>}
+    </div>
     <div ref={historyBar} className="studio-history" aria-hidden={recording!==null} inert={recording!==null?true:undefined}>
-      <HistoryRail {...historyView} onUndo={undo} onRedo={redo} onSeek={(index,options)=>travelHistory('seek',index,options)} disabled={recording!==null}/>
+      <HistoryRail {...historyView} onSeek={seekHistory} disabled={recording!==null}/>
     </div>
     <button ref={visibilityButton} type="button" className="property-toggle"
       aria-label={presentation?'Apri controlli avanzati':'Chiudi controlli avanzati'}
@@ -356,6 +365,7 @@ export function App() {
       aria-controls="property-content" aria-expanded={!presentation} onClick={()=>setPresentation(v=>!v)} disabled={recording!==null}>
       <span>Avanzate</span><IconChevronLeft size={22} weight="regular"/>
     </button>
+    </header>
     {status === 'fallback' && <div className="gpu-note" role="status"><IconInfoCircle size={17} /><span><strong>Anteprima statica</strong><small>WebGL non disponibile. Il setup cambia, l’immagine no.</small></span><Tool label="Riprova il 3D" onClick={()=>guard('Ricaricare il 3D',()=>{allowUnload.current=true;window.location.reload();})}><IconRefresh size={17} /></Tool></div>}
     {exportPreview&&<div className="export-frame-guide" style={{left:frame.x,top:frame.y,width:frame.width,height:frame.height}} aria-hidden="true"><span>{exportSettings.aspect} · guida video</span></div>}
     {focusPick && <div className="focus-hint"><IconFocus2 size={17} />Tocca il punto di fuoco<Tool label="Annulla fuoco" onClick={() => { setFocusPick(false); engine.current?.setFocusMode(false); }}><IconX size={17} /></Tool></div>}
@@ -364,18 +374,25 @@ export function App() {
 
     <aside ref={quickControls} className="control-column" id="productvis-controls" aria-label="Controlli ProductVis" aria-hidden={recording!==null} inert={recording!==null?true:undefined}>
       <div className="console-header" hidden={presentation} inert={presentation?true:undefined}>
-        <div className="console-seam">
-          <WorkspaceResizeHandle layout={layout} edge="seam-leading" disabled={presentation||recording!==null}/>
-          <nav className="technical-rail top-tools" aria-label="Strumenti ProductVis" aria-hidden={recording!==null} inert={recording!==null?true:undefined}>
-            {[["model","Modello e ispezione",<WorkspaceIcon name="model" size={23}/>],["project","Rendering e progetto",<IconSettings size={23}/>],["export","Playblast ed export",<IconCapture size={23}/>]].map(([id,label,icon])=><Tool key={id} id={`menu-trigger-${id}`} label={{model:'Modello',project:'Progetto',export:'Esporta'}[id]} title={label} data-tech={id} aria-controls={technical===id&&!presentation?`controls-${id}`:undefined} aria-expanded={technical===id&&!presentation} className={`${technical===id&&!presentation?'active':''} ${id==='project'&&dirty?'is-dirty':''}`} disabled={recording!==null} onClick={()=>technical===id?selectCategory(activeCategory):openTechnical(id)}>{icon}<span className="utility-name">{{model:'Modello',project:'Progetto',export:'Esporta'}[id]}</span>{id==='project'&&dirty&&<span className="dirty-dot" aria-label="Progetto modificato"/>}</Tool>)}
-            <ViewTools fullscreen={fullscreen} onFullscreen={toggleFullscreen} disabled={recording!==null}/>
-          </nav>
-          <WorkspaceResizeHandle layout={layout} edge="seam-trailing" disabled={presentation||recording!==null}/>
-        </div>
+        <WorkspaceResizeHandle layout={layout} edge="seam-leading" disabled={presentation||recording!==null}/>
+        <nav className="technical-rail top-tools" aria-label="Strumenti ProductVis">
+          {['model','project','export'].map(id=>{
+            const name={model:'Modello',project:'Progetto',export:'Esporta'}[id];
+            const selected=technical===id&&!presentation;
+            return <Tool key={id} id={`menu-trigger-${id}`} label={name} data-tech={id}
+              title={(selected?'Chiudi ':'Apri ')+name} aria-controls={selected?`controls-${id}`:undefined}
+              aria-expanded={selected} className={selected?'active':''} disabled={recording!==null}
+              onClick={()=>selected?dismissTool():openTechnical(id)}>
+              <WorkspaceIcon name={id} size={19}/>
+              <span className="utility-name">{name}{id==='project'&&dirty&&<i className="dirty-dot" aria-label="Progetto modificato"/>}</span>
+              <IconArrowUpRight className="open-tool" size={14} weight="regular"/>
+            </Tool>;
+          })}
+        </nav>
       </div>
-      <div id="property-content" className="property-content" aria-hidden={presentation} inert={presentation?true:undefined}>
+      <div id="property-content" className={'property-content'+(technical?' is-utility':'')} aria-hidden={presentation} inert={presentation?true:undefined}>
       {!presentation && <PanelGroups key={page} page={page} memory={groupMemory.current} summary={panelSummary(page,state,mat,selectedMaterial,modelName,animationClips,exportSettings,layout)}>
-      <WorkspaceContext title={contextTitle} axis={currentAxis} technical={technical} tools={axisNavigation}/>
+      <WorkspaceContext title={contextTitle} axis={currentAxis} technical={technical} onBack={dismissTool}/>
       {panelOpen&&<div className="creative-pages">
       <CategoryPager active={activeCategory} scrollPositions={workspaceScroll.current}>
         <Category id="product" title="Materiali" icon={IconCube}>
@@ -402,7 +419,7 @@ export function App() {
       </div>}
       {technical&&<TechnicalPanel key={technical} id={technical} title={{model:'Modello',project:'Progetto',export:'Esporta'}[technical]} scrollPositions={workspaceScroll.current}>
         {technical==='model'&&<ControlDeck>
-          <ControlBlock title="Modello" className="model-primary" wide><ModelControls name={modelName} transform={state.transform} disabled={!canUse} loading={loadingModel} onImport={()=>fileInput.current.click()} onDemo={loadDemo} onChange={transformModel} onAction={modelAction} onStart={startGesture}/></ControlBlock>
+          <ControlBlock title="File e trasformazioni" className="model-primary" wide><ModelControls name={modelName} transform={state.transform} disabled={!canUse} loading={loadingModel} onImport={()=>fileInput.current.click()} onDemo={loadDemo} onChange={transformModel} onAction={modelAction} onStart={startGesture}/></ControlBlock>
           <ControlBlock title="Superfici" wide><MaterialPicker materials={materials} selectedId={state.selectedMaterial} disabled={!canUse} onSelect={id=>change(s=>({...s,selectedMaterial:id}),null,false)}/></ControlBlock>
           <ControlBlock title="Facce · trasparenza" wide><SurfacePolicyControls material={mat} metadata={selectedMaterial} onChange={patch=>patchMaterial(state.selectedMaterial,patch)} onStart={startGesture} disabled={!canUse}/></ControlBlock>
           <ControlBlock title="Coordinate UV" wide><UVControls material={mat} metadata={selectedMaterial} onChange={patch=>patchMaterial(state.selectedMaterial,patch)} disabled={!canUse}/></ControlBlock>
@@ -422,7 +439,10 @@ export function App() {
       </PanelGroups>}
       </div>
       <div className="global-generation"><GenerateDial delta={state.randomDelta} onDelta={value=>change(s=>({...s,randomDelta:value}),null,false)} onGenerate={()=>randomize()} disabled={!canUse} locked={recording!==null} activeCount={activeCount}/></div>
-      <CategoryNavigation {...axisNavigation} editing={!presentation}/>
+      <div className={presentation?'quick-axes':'axis-dock'}>
+        {!presentation&&panelOpen&&<AxisActions key={currentAxis.id} axis={currentAxis} tools={axisNavigation}/>}
+        <CategoryNavigation {...axisNavigation} editing={!presentation}/>
+      </div>
     </aside>
 
     {recording!==null&&<div className="recording-status" role="status"><span>Playblast {recording}%</span><button onClick={()=>recordAbort.current?.abort()}>Annulla</button></div>}

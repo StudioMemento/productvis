@@ -1,3 +1,4 @@
+import {Slider} from './Controls.jsx';
 import { IconPlayerPlay, IconPlayerPause, IconRefresh } from './icons.jsx';
 import { Choices, KnobGrid, Tool, Toggle } from './Controls.jsx';
 import { ControlBlock, ControlDeck, PropertyPair } from './ControlBlocks.jsx';
@@ -25,7 +26,7 @@ export function ShaderControls({state,change,field,knob,disabled,cursor=0,onRest
       {knob('effects','length','Lunghezza',{disabled:disabled||(fx.trail==='none'&&fx.particles!=='streaks')})}
     </KnobGrid></ControlBlock>
     <ControlBlock title="Tempo · direzione" wide>
-      <label className="clip-timeline"><span>Fase shader<output>{Math.round(cursor*100)}%</output></span><input aria-label="Fase shader" type="range" min="0" max="1" step=".001" value={cursor} disabled={blocked} onChange={e=>field('effects','phase',Number(e.target.value))}/></label>
+      <label className="clip-timeline"><span>Fase shader<output>{Math.round(cursor*100)}%</output></span><Slider label="Fase shader" value={cursor} disabled={blocked} onChange={value=>field('effects','phase',value)}/></label>
       <Choices label="Direzione" value={fx.axis} options={['x','y','z'].map(value=>({value,label:value.toUpperCase(),disabled:disabled||!(['scan','hologram','contour','glitch'].includes(fx.surface)||fx.particles==='streaks')}))} onChange={v=>field('effects','axis',v)}/>
       <Toggle label="Inverti scie" checked={fx.reverse} disabled={disabled||fx.particles!=='streaks'} onChange={v=>field('effects','reverse',v)}/>
     </ControlBlock>

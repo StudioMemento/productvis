@@ -43,7 +43,7 @@ export function panelSummary(page,state,mat,material,model,clips,settings,layout
       'Tempo · direzione':'Asse '+fx.axis.toUpperCase(),'Post · colore · bloom':post.enabled?post.tone.toUpperCase()+(post.bloom?' · Bloom':''):'Off'
     };
     case 'model':return {
-      Modello:model,Superfici:material?.label,'Facce · trasparenza':material?.label,'Coordinate UV':material?.label,
+      'File e trasformazioni':model,Superfici:material?.label,'Facce · trasparenza':material?.label,'Coordinate UV':material?.label,
       Ispeziona:inspection.view.toUpperCase(),'Animazioni GLB':clips.length?String(clips.length)+' clip':'Nessuna clip'
     };
     case 'project':return {

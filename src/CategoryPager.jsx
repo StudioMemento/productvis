@@ -1,4 +1,3 @@
-import {AllSections} from './ControlBlocks.jsx';
 import { Children, useLayoutEffect, useRef } from 'react';
 import { TABS } from './state.js';
 
@@ -10,5 +9,5 @@ export function CategoryPager({active,scrollKey=active,scrollPositions,children}
   return <div ref={viewport} className="category-page dropdown-scroll" role="region" id={`controls-${active}`} aria-labelledby={`category-tab-${active}`} tabIndex={0}
     onScroll={event=>{scroll[scrollKey]=event.currentTarget.scrollTop;}}>
     {Children.toArray(children)[TABS.indexOf(active)]}
-  <AllSections/></div>;
+  </div>;
 }

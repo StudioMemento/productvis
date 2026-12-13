@@ -4,7 +4,7 @@ Estrai lo ZIP. La cartella **productvis**, che contiene `package.json` e `vercel
 
 ## Aggiornare il progetto esistente
 
-Dalla cartella estratta, con Node.js 22:
+Esegui i seguenti comandi nella cartella estratta con Node.js 22.
 
 ```sh
 npm ci
@@ -13,7 +13,7 @@ npm test
 npx vercel
 ```
 
-Durante il collegamento scegli il tuo team e il progetto Vercel esistente. Controlla l’anteprima restituita dal comando. Per pubblicare quella revisione in produzione:
+Durante il collegamento scegli il tuo team e il progetto Vercel esistente. Controlla l’anteprima restituita dal comando. Dopo la verifica puoi pubblicare la revisione in produzione con il seguente comando.
 
 ```sh
 npx vercel --prod
@@ -36,7 +36,7 @@ In alternativa carica i sorgenti nel repository Git collegato a Vercel. Imposta 
 
 Sorgenti, lockfile, test, asset locali, licenze e copia statica compilata in `dist/client`. Nessun backend o chiave API; i modelli importati rimangono nel browser. Il pacchetto non contiene dipendenze installate o credenziali.
 
-Per una verifica locale dopo la build:
+Puoi verificare in locale il risultato della compilazione con il comando di anteprima.
 
 ```sh
 npm run preview
@@ -44,13 +44,15 @@ npm run preview
 
 Apri l’indirizzo HTTP indicato da Vite. Il doppio clic su `index.html` non esegue correttamente moduli e modello.
 
-## Verifica della V005
+## Verifica della V006
 
 1. Apri la pagina e controlla che la scena sia in modalità semplice. La cronologia è in alto e Sparkle è sopra LIGHT.
 2. Tocca Sparkle una volta e verifica che la cronologia avanzi di una posizione. Trascina un’icona in verticale per cambiare il delta senza aggiungere una variante.
-3. Blocca un elemento, genera una variante e controlla che il blocco sia rispettato. Prova Annulla e Ripeti.
+3. Blocca un elemento, genera una variante e controlla che il blocco sia rispettato. Tocca un punto precedente della cronologia e trascina verso destra per avanzare.
 4. Apri i controlli avanzati con il chevron in alto a destra. Seleziona un’altra scheda e richiudi il pannello dallo stesso punto. Riaprilo e verifica la scheda selezionata.
-5. Ricarica la pagina. La vista iniziale torna semplice anche se prima della ricarica erano visibili i controlli avanzati.
+5. In CAM regola il delta sopra le icone e verifica che il solo cambio di intensità lasci intatta la cronologia. Trascina una manopola, poi tocca il valore per modificarlo.
+6. Apri Modello → Facce · trasparenza e scegli Taglio. Chiudi con la X per tornare a CAM. Prova anche Progetto ed Esporta.
+7. Ricarica la pagina. La vista iniziale torna semplice anche se prima della ricarica erano visibili i controlli avanzati.
 
 La scena interattiva richiede WebGL 2. Quando il browser non lo rende disponibile, l’app segnala il passaggio a un’immagine statica.
 

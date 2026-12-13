@@ -8,7 +8,7 @@ import {DEFAULT_STATE,PRESETS,clone} from '../src/state.js';
 import {AXES} from '../src/axisState.js';
 import {EFFECT_GROUPS} from '../src/objectEffectsState.js';
 import {TECHNICAL_MENUS} from '../src/workspaceMenu.js';
-import {historySlots,historyDrag} from '../src/historyNavigation.js';
+import {historyLayout,historyIndex} from '../src/historyNavigation.js';
 const exports=`export {App} from './src/App.jsx';export {AxisDock,GenerateDial,ViewTools} from './src/AxisControls.jsx';export {CategoryNavigation} from './src/CategoryNavigation.jsx';export {StageLibrary} from './src/StageLibrary.jsx';export {CategoryPager} from './src/CategoryPager.jsx';export {ShaderControls} from './src/ShaderControls.jsx';export {CameraWorkspace} from './src/CameraWorkspace.jsx';export {AnimationControls} from './src/AnimationControls.jsx';export {MaterialPicker} from './src/MaterialPicker.jsx';export {Knob,Presets} from './src/Controls.jsx';export {WorkspaceResizeHandle} from './src/WorkspaceResize.jsx';export {HistoryRail} from './src/HistoryRail.jsx';export {DeltaIcon,deltaFromDrag} from './src/DeltaIcon.jsx';`;
 const bundle=await build({stdin:{contents:exports,resolveDir:process.cwd(),loader:'jsx'},bundle:true,platform:'node',format:'cjs',jsx:'automatic',external:['react','react/*','react-dom/*','three','three/*'],write:false,logLevel:'silent'});
 const mod={exports:{}},require=createRequire(import.meta.url);
@@ -44,7 +44,7 @@ test('simple mode has a single toolbar on all screens and header history above t
   assert.ok(s.includes('class="console-header" hidden="" inert=""'));
   assert.ok(!s.includes('id="controls-product"'));
   assert.ok(s.indexOf('class="history-rail"')<s.indexOf('id="productvis-navigation"'));
-  assert.equal(count(s,/role="separator"/g),2);
+  assert.equal(count(s,/role="separator"/g),1);
   assert.equal(count(atViewport(844,390),/data-category=/g),5);
   assert.equal(count(atViewport(1440,900),/data-category=/g),5);
   const desktop=atViewport(1440,900,()=>restored('product'));
@@ -117,12 +117,16 @@ test('each integrated axis routes delta and generation independently; its label 
   });
   assert.deepEqual(calls,AXES.flatMap(a=>[['delta',a.id,23],['generate',a.id],['context',a.tab],['context',a.tab],['lock',a.id],['reset',a.id]]));
 });
-test('history exposes bounded undo/redo controls and an accessible scrubber',()=>{
+test('history exposes a single slider with a growing fill and dot, without directional buttons',()=>{
   const start=html(HistoryRail,{cursor:0,labels:['Materiale','Luce']}),end=html(HistoryRail,{cursor:2,labels:['Materiale','Luce']});
-  assert.ok(start.match(/<button[^>]*aria-label="Annulla[^>]*>/)[0].includes('disabled'));
-  assert.ok(!start.match(/<button[^>]*aria-label="Ripeti[^>]*>/)[0].includes('disabled'));
-  assert.ok(end.match(/<button[^>]*aria-label="Ripeti[^>]*>/)[0].includes('disabled'));
+  assert.equal(count(start,/<button/g),0);assert.equal(count(start,/role="slider"/g),1);
+  assert.equal(count(start,/history-point future/g),2);
+  assert.equal(count(end,/history-point past/g),3);
+  assert.equal(count(end,/history-point future/g),0);
+  assert.ok(start.includes('width:0'));assert.ok(end.includes('width:72px'));
   assert.ok(end.includes('2 di 2 · Luce'));assert.ok(end.includes('aria-label="Posizione cronologia"'));
+  const empty=html(HistoryRail,{cursor:0,labels:[]});
+  assert.ok(empty.includes('aria-disabled="true"'));assert.ok(empty.includes('aria-valuemax="0"'));
 });
 test('resize semantics and fullscreen remain available',()=>{
   for(const bottom of [false,true]){
@@ -143,7 +147,7 @@ test('every material and native animation clip is directly reachable',()=>{
 });
 // Exercise the real event handlers without a browser; only hook allocation is stubbed.
 const hooked={exports:{}};
-const hooks={...React,useId:()=> 'test-delta',useRef:value=>({current:value}),useState:value=>[value,()=>{}],useEffect:()=>{}};
+const hooks={...React,useId:()=> 'test-delta',useRef:value=>({current:value}),useState:value=>[typeof value==='function'?value():value,()=>{}],useEffect:()=>{}};
 new Function('require','module','exports',bundle.outputFiles[0].text)(name=>name==='react'?hooks:require(name),hooked,hooked.exports);
 test('tap generates once, vertical drag only changes delta, cancellation restores it, locks block generation',()=>{
   const run=(extra={})=>{
@@ -207,7 +211,7 @@ test('starts simple and only the fixed disclosure opens the advanced controls',(
     assert.equal(nav(tree).props.active,axis.tab);assert.equal(nav(tree).props.opened,false);
     assert.equal(content(tree).props.inert,true);
   }
-  const rail=find(tree,n=>n.type===app.exports.HistoryRail);rail.props.onUndo();rail.props.onRedo();
+  const rail=find(tree,n=>n.type===app.exports.HistoryRail);rail.props.onSeek(0,{quiet:true});
   tree=render();assert.equal(content(tree).props.inert,true);
   arrow(tree).props.onClick();tree=render();
   assert.equal(content(tree).props.inert,undefined);
@@ -223,44 +227,40 @@ test('starts simple and only the fixed disclosure opens the advanced controls',(
   assert.equal(find(tree,n=>n.props?.['data-tech']==='project').props['aria-expanded'],true);
 });
 
-test('history keeps the active slot central and never represents an empty future as an edit',()=>{
-  for(const [cursor,total] of [[0,0],[0,5],[2,5],[5,5],[79,80],[80,80]]){
-    const slots=historySlots(cursor,total),middle=(slots.length-1)/2;
-    assert.equal(slots[middle].index,cursor);assert.equal(slots[middle].kind,'current');
-    assert.equal(slots.filter(s=>s.kind==='current').length,1);
-    for(const slot of slots){
-      if(slot.index<0||slot.index>total)assert.equal(slot.kind,'empty');
-      if(slot.kind==='past')assert.ok(slot.index<cursor&&slot.index>=0);
-      if(slot.kind==='future')assert.ok(slot.index>cursor&&slot.index<=total);
-    }
-    if(cursor===total)assert.ok(slots.slice(middle+1).every(s=>s.kind==='empty'));
+test('history fits between the header controls, including dense edits on small screens',()=>{
+  for(const width of [80,160,320,640,1366])for(const total of [0,1,5,20,80]){
+    const layout=historyLayout(width,total,width/2-15);
+    assert.ok(layout.start>0);assert.ok(layout.start+layout.span<width);
+    assert.equal(historyIndex(-1,layout,total),0);
+    assert.equal(historyIndex(width+1,layout,total),total);
+    for(let i=0;i<=total;i++)
+      assert.equal(Math.round(historyIndex(layout.start+layout.step*i,layout,total)),i);
+    if(layout.step<7&&layout.step>1)assert.ok(layout.stride>1);
   }
   const end=html(HistoryRail,{cursor:5,labels:['A','B','C','D','E']});
-  assert.equal(count(end,/class="history-pivot"/g),1);
+  assert.equal(count(end,/class="history-dot"/g),1);
   assert.ok(end.includes('data-at-present="true"'));assert.ok(end.includes('Presente'));
-  assert.ok(!end.includes('history-caption'));assert.ok(end.includes('aria-description="Trascina a destra'));
-  assert.deepEqual(historyDrag(5,-100,5),{cursor:5,offset:0});
-  assert.deepEqual(historyDrag(0,100,5),{cursor:0,offset:0});
+  assert.ok(!end.includes('history-caption'));assert.ok(end.includes('a sinistra per tornare indietro'));
 });
 
 const historyGesture=(cursor=5,extra={})=>{
   const calls=[],tree=hooked.exports.HistoryRail({cursor,labels:['A','B','C','D','E'],onSeek:index=>calls.push(index),...extra});
-  const p=tree.props.children.find(child=>child.props?.role==='slider').props;
-  const event={button:0,pointerId:1,clientX:200,preventDefault(){},stopPropagation(){},currentTarget:{focus(){},setPointerCapture(){},getBoundingClientRect(){return {left:100,width:200};}}};
+  const p=tree.props.children.props;
+  const event={button:0,pointerId:1,clientX:282,preventDefault(){},stopPropagation(){},currentTarget:{focus(){},setPointerCapture(){},getBoundingClientRect(){return {left:100,width:200};}}};
   return {p,event,calls};
 };
 test('history drags continuously and restores only the selected release, bounded at the present',()=>{
   const h=historyGesture();h.p.onPointerDown(h.event);
   for(const clientX of [160,248,224,140,100])h.p.onPointerMove({...h.event,clientX});
   assert.deepEqual(h.calls,[],'no expensive scene restores while moving');
-  h.p.onPointerUp({...h.event,clientX:100});assert.deepEqual(h.calls,[],'present remains a no-op');
-  const undo=historyGesture();undo.p.onPointerDown(undo.event);undo.p.onPointerMove({...undo.event,clientX:248});
-  assert.deepEqual(undo.calls,[]);undo.p.onPointerUp({...undo.event,clientX:248});assert.deepEqual(undo.calls,[3]);
-  const redo=historyGesture(3);redo.p.onPointerDown(redo.event);redo.p.onPointerMove({...redo.event,clientX:152});redo.p.onPointerUp({...redo.event,clientX:152});assert.deepEqual(redo.calls,[5]);
+  h.p.onPointerUp({...h.event,clientX:310});assert.deepEqual(h.calls,[],'present remains a no-op');
+  const undo=historyGesture();undo.p.onPointerDown(undo.event);undo.p.onPointerMove({...undo.event,clientX:216});
+  assert.deepEqual(undo.calls,[]);undo.p.onPointerUp({...undo.event,clientX:216});assert.deepEqual(undo.calls,[3]);
+  const redo=historyGesture(3);redo.p.onPointerDown(redo.event);redo.p.onPointerMove({...redo.event,clientX:282});redo.p.onPointerUp({...redo.event,clientX:282});assert.deepEqual(redo.calls,[5]);
 });
 test('history taps existing slots; cancellation never restores an intermediate scene',()=>{
-  const empty=historyGesture();const tap={...empty.event,clientX:248};empty.p.onPointerDown(tap);empty.p.onPointerUp(tap);assert.deepEqual(empty.calls,[]);
-  const past=historyGesture();const slot={...past.event,clientX:152};past.p.onPointerDown(slot);past.p.onPointerUp(slot);assert.deepEqual(past.calls,[3]);
+  const empty=historyGesture();const tap={...empty.event,clientX:282};empty.p.onPointerDown(tap);empty.p.onPointerUp(tap);assert.deepEqual(empty.calls,[]);
+  const past=historyGesture();const slot={...past.event,clientX:216};past.p.onPointerDown(slot);past.p.onPointerUp(slot);assert.deepEqual(past.calls,[3]);
   for(const method of ['onPointerCancel','onLostPointerCapture','onKeyDown']){
     const h=historyGesture();h.p.onPointerDown(h.event);h.p.onPointerMove({...h.event,clientX:272});
     h.p[method]({...h.event,key:'Escape'});assert.deepEqual(h.calls,[]);
@@ -286,12 +286,15 @@ test('all five axes and the global button fill bottom up with exact endpoints',(
   }
 });
 
-test('compact console keeps four top tools, the global delta below, and an undecorated seam',()=>{
+test('three separate tool menus have their own close button, with fullscreen in the app header',()=>{
   const s=atViewport(390,844,()=>restored('model'));
   const top=s.split('aria-label="Strumenti ProductVis"')[1].split('</nav>')[0];
-  assert.equal(count(top,/<button/g),4);assert.ok(!top.includes('Genera globale'));
-  const tools=['menu-trigger-model','menu-trigger-project','menu-trigger-export','Schermo intero'].map(name=>top.indexOf(name));
+  assert.equal(count(top,/<button/g),3);assert.ok(!top.includes('Genera globale'));
+  const tools=['menu-trigger-model','menu-trigger-project','menu-trigger-export'].map(name=>top.indexOf(name));
   assert.ok(tools.every((v,i)=>v>=0&&(!i||v>tools[i-1])));
+  assert.ok(s.split('</header>')[0].includes('Schermo intero'));assert.ok(!top.includes('Schermo intero'));
+  assert.ok(s.includes('class="property-content is-utility"'));assert.ok(s.includes('Chiudi Modello e torna a'));
+  assert.ok(!s.includes('class="axis-actions"'));
   assert.ok(s.indexOf('class="console-header"')<s.indexOf('class="global-generation"'));
   assert.ok(!s.includes('resize-grip'));assert.ok(!s.includes('section-index'));
   assert.ok(s.includes('Carica modello'));assert.ok(!s.includes('Modello · spazio'));
@@ -303,5 +306,15 @@ test('delta travel can reach zero with little space below the controls and suppo
     assert.equal(drag(-travel),0);assert.equal(drag(-travel/2),50);
     assert.equal(drag(-travel,true),80);assert.equal(drag(-travel*2),0);
     assert.equal(drag(travel),100);
+  }
+});
+
+test('variation, intensity, lock and reset sit next to the five axes, outside the scrolling bank',()=>{
+  for(const {tab,label} of AXES){
+    const s=atViewport(1366,800,()=>restored(tab));
+    const dock=s.split('class="axis-dock"')[1].split('class="inspector-nav"')[0];
+    for(const action of ['Varia ','Regola delta ','Valore delta ','Blocca asse ','Ripristina asse '])
+      assert.ok(dock.includes(action+label),action+label);
+    assert.ok(!s.split('class="axis-dock"')[0].includes('class="axis-actions"'));
   }
 });

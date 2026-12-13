@@ -637,7 +637,7 @@ export class StudioEngine {
     this.transition=true;
     this.invalidate();
   }
-  setFocusMode(value) { this.focusMode = value; this.canvas.style.cursor = value ? 'crosshair' : 'grab'; }
+  setFocusMode(value) { this.focusMode = value; this.canvas.classList.toggle('is-focusing',value); }
 
   setSelected(id, visible) {
     const key = `${id}:${visible}`;
