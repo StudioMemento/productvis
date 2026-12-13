@@ -1,5 +1,6 @@
 import {createContext,useContext,useId,useState,useRef} from 'react';
-import {IconChevronDown,IconArrowsInLineHorizontal} from './icons.jsx';
+import {Crest} from './MementoMarks.jsx';
+import {IconArrowsInLineHorizontal} from './icons.jsx';
 
 const DetailsContext=createContext(null);
 
@@ -55,7 +56,7 @@ export function ControlBlock({title,children,wide=false,action,className='',prev
       <h3>{panel?<button type="button" ref={reveal} className="reveal" aria-expanded={open} aria-controls={id} onClick={toggle}>
         <span className="group-name">{title}</span>
         <span className="group-preview">{subtitle}</span>
-        <IconChevronDown size={16} weight="regular"/>
+        <Crest size={14}/>
       </button>:title}</h3>{action}
     </header>
     <div id={id} className="control-block-body" hidden={!open}>{typeof children==='function'?children(close):children}</div>

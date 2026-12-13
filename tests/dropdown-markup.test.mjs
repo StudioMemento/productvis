@@ -34,7 +34,7 @@ test('simple mode has a single toolbar on all screens and header history above t
   assert.deepEqual(TECHNICAL_MENUS,['model','project','export']);
   assert.equal(count(s,/data-tech=/g),3);assert.equal(count(s,/data-category=/g),5);
   assert.equal(count(s,/role="slider"/g),7);
-  assert.ok(s.includes('/assets/memento-icon.svg'));
+  assert.ok(s.includes('/assets/memento-icon.svg'));assert.ok(s.includes('/assets/memento.svg'));
   assert.equal(count(s,/aria-label="Cronologia modifiche"/g),1);
   assert.ok(s.includes('Apri controlli avanzati'));assert.ok(s.includes('aria-controls="property-content"'));
   assert.ok(s.indexOf('class="history-rail"')<s.indexOf('id="productvis-controls"'));
@@ -83,6 +83,14 @@ test('all retained stages have vector previews and only the selected one is acti
     assert.equal(count(s,/<button/g),PRESETS.scene.length);assert.equal(count(s,/aria-pressed="true"/g),1);
     for(const stage of PRESETS.scene)assert.ok(s.includes(stage.name));
     assert.ok(!/<canvas|<img|stage-carousel/.test(s));
+  }
+});
+test('stage and lighting presets have a distinct vector for every choice',()=>{
+  for(const category of ['scene','lighting']){
+    const s=category==='scene'?html(StageLibrary):html(Presets,{category});
+    const symbols=s.match(/<svg\b[\s\S]*?<\/svg>/g)||[];
+    assert.equal(symbols.length,PRESETS[category].length);
+    assert.equal(new Set(symbols).size,PRESETS[category].length);
   }
 });
 test('camera and all product effects remain available inside the paired property banks',()=>{
@@ -277,9 +285,11 @@ test('history keyboard navigation obeys both endpoints and does not seek for unr
 test('all five axes and the global button fill bottom up with exact endpoints',()=>{
   for(const kind of ['mat','env','light','cam','fx','global'])for(const value of [0,1,35,50,99,100]){
     const s=html(mod.exports.DeltaIcon,{kind,label:kind,value});
-    assert.ok(s.includes('class="delta-squircle"'));assert.ok(s.includes('data-phosphor=""'));
+    assert.ok(s.includes('class="axis-mark"'));assert.ok(s.includes('data-mark="'+kind+'"'));
+    assert.ok(!s.includes('squircle'));assert.ok(s.includes('clip-rule="evenodd"'));
+    assert.equal(s.includes('class="spark-outline"'),kind==='global');
     assert.ok(s.includes('aria-valuenow="'+value+'"'));
-    assert.ok(s.includes('y="'+(53-value/2)+'" height="'+value/2+'"'));
+    assert.ok(s.includes('y="'+(36*(100-value)/100)+'" height="'+(36*value/100)+'"'));
     assert.ok(s.includes('<clipPath'));
     assert.equal(s.includes('class="delta-edge"'),value>0&&value<100);
     assert.ok(!s.includes('delta-progress'));

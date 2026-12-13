@@ -1,6 +1,6 @@
-# ProductVis · V006
+# ProductVis · V007
 
-ProductVis si apre in modalità semplice. Puoi provare la scena demo o caricare un modello con **Carica GLB**. Su telefono il comando è l’icona di caricamento accanto al logo. Puoi anche trascinare un file GLB o un progetto `.pvis` sulla scena.
+ProductVis si apre in modalità semplice. Puoi provare la scena demo o caricare un modello con **Carica GLB**. Su telefono il comando è l’icona di caricamento in alto a sinistra. Puoi anche trascinare un file GLB o un progetto `.pvis` sulla scena.
 
 Tocca **Sparkle** sopra LIGHT per variare insieme tutti gli elementi sbloccati. Tocca una delle cinque icone per cambiare solo quell’elemento. Trascina l’icona verso l’alto per aumentare l’intensità della variazione e verso il basso per ridurla.
 
@@ -44,12 +44,12 @@ Ogni intestazione riepiloga i valori correnti. Tocca il titolo per aprire o chiu
 - In **MAT** puoi scegliere la parte del modello senza uscire dalla scheda. Il collegamento Superfici apre anche l’elenco completo in Modello.
 - In **CAM** trovi la profondità di campo in Fuoco, condivisa con FX. La sezione Movimento include Ritmo, Percorso e il collegamento al Playblast.
 - **Modello**, **Progetto** ed **Esporta** aprono tre menu dedicati. Usa la X, premi Esc fuori dai campi di testo o seleziona di nuovo il menu attivo per tornare all’asse precedente. Puoi anche scegliere direttamente uno dei cinque assi.
-- In modalità avanzata, il comando **Schermo intero** è accanto al logo.
+- In modalità avanzata, il comando **Schermo intero** è in alto a sinistra.
 - Per ridimensionare il pannello usa la maniglia, a sinistra su desktop e in alto su telefono, oppure scegli Progetto → Workspace.
 
 ## Cronologia e variazioni
 
-La **cronologia** si estende tra i comandi della barra superiore e sfuma ai lati. Il punto ambra indica lo stato corrente e la linea colorata mostra il tratto percorso. Tocca un punto oppure trascina a sinistra per tornare a uno stato precedente e a destra per recuperare una modifica successiva. Puoi anche usare la rotella, le frecce della tastiera, Page Up, Page Down, Home ed End. La scena si aggiorna al rilascio o dopo 140 ms di pausa della rotella. Esc annulla il gesto. La cronologia conserva fino a 80 modifiche. Sui display più stretti, quando i punti sono molto vicini, la barra ne mostra solo una parte. Tutti gli stati restano raggiungibili. Una nuova modifica dopo un annullamento sostituisce le modifiche successive.
+La **cronologia** si estende tra i comandi della barra superiore e sfuma ai lati. Il punto luminoso indica lo stato corrente e la linea colorata mostra il tratto percorso. Tocca un punto oppure trascina a sinistra per tornare a uno stato precedente e a destra per recuperare una modifica successiva. Puoi anche usare la rotella, le frecce della tastiera, Page Up, Page Down, Home ed End. La scena si aggiorna al rilascio o dopo 140 ms di pausa della rotella. Esc annulla il gesto. La cronologia conserva fino a 80 modifiche. Sui display più stretti, quando i punti sono molto vicini, la barra ne mostra solo una parte. Tutti gli stati restano raggiungibili. Una nuova modifica dopo un annullamento sostituisce le modifiche successive.
 
 La vista 3D semplice tiene conto dello spazio occupato dalla barra superiore e dai pulsanti in basso. Le impostazioni salvate della camera e la proiezione di registrazione restano indipendenti da questo adattamento.
 
@@ -93,7 +93,7 @@ Centra allinea l’ingombro reale agli assi X/Z; Appoggia porta la parte inferio
 
 L'hover sul modello mostra un mirino e soltanto il nome della superficie, senza il suffisso UV1. Il click (tap su touch) seleziona la superficie e il contesto MAT, conservando la modalità semplificata. MAT mostra il materiale; i canali disponibili sono in Modello → Coordinate UV. Se un materiale è condiviso, le modifiche valgono per tutte le mesh che lo usano. Non è un editor di unwrap o di singole isole UV.
 
-Le finiture usano campioni circolari e i colori campioni quadrati con angoli arrotondati. Overlay, rugosità, metallo, vernice e rilievo sono raccolti in una griglia. Facce Esterno / Due lati / Interno, modalità alpha Solido / Taglio / Blend, opacità e soglia sono in Modello, riferiti alla superficie selezionata. Ottica ed emissione espandono trasmissione, IOR, spessore ed emissione. Le proprietà non supportate sono disabilitate. Lo sfondo del pannello utilizza una sfocatura con maschera non lineare e un velo scuro. I menu dedicati hanno una superficie propria.
+Le finiture usano campioni circolari e i colori campioni a taglio diagonale. Overlay, rugosità, metallo, vernice e rilievo sono raccolti in una griglia. Facce Esterno / Due lati / Interno, modalità alpha Solido / Taglio / Blend, opacità e soglia sono in Modello, riferiti alla superficie selezionata. Ottica ed emissione espandono trasmissione, IOR, spessore ed emissione. Le proprietà non supportate sono disabilitate. Lo sfondo del pannello utilizza una sfocatura con maschera non lineare e un velo scuro. I menu dedicati hanno una superficie propria.
 
 Nel modello NSX tutti i materiali risultano già double-sided. Le texture ritagliate di interni, cerchi e decal erano marcate Blend: vengono trattate come ritagli alpha con scrittura della profondità, evitando la sovrapposizione da ordinamento trasparente. I tre materiali di vetro mantengono il blending; i modelli GLB importati conservano la propria configurazione. La selezione attraversa i pixel trasparenti dei ritagli usando il canale UV corrente. Le texture sorgenti vengono lette una volta e memorizzate; il viewport non viene letto. Il confronto visivo finale resta da eseguire con WebGL attivo.
 
@@ -134,7 +134,15 @@ Le dimensioni e la logica di cattura/ripristino sono testate; codec effettivo, q
 - Undo riguarda lo stato del setup, non la sostituzione del modello. Non sono presenti autosalvataggio cloud, collaborazione o backend.
 - Le nuove scene sono composizioni procedurali stilizzate; non sono ambienti fotorealistici o asset esterni.
 
+## Linguaggio visivo Memento
+
+MAT, ENV, LIGHT, CAM e FX usano gli stessi cinque simboli nelle due modalità. Nella vista semplice il riempimento di ogni icona indica il delta, regolabile con un trascinamento verticale. In Avanzate il colore individua la scheda aperta. Il cursore e il numero sopra le icone regolano il delta con precisione.
+
+L’accento dell’interfaccia deriva dal colore dell’anello dello stage. La luminosità minima mantiene leggibili le selezioni anche con colori scuri. L’accento viene applicato ai soli controlli. Michroma identifica titoli e navigazione, Inter i valori e i comandi operativi.
+
 ## Struttura
+
+- `src/MementoMarks.jsx` definisce le icone degli assi, Sparkle e i chevron. `src/sceneAccent.js` calcola il colore per la UI.
 
 - `src/styles.css` definisce i colori, la tipografia, gli stati di interazione e la barra superiore. `src/HistoryRail.jsx` e `src/historyNavigation.js` gestiscono la cronologia.
 - `src/quick-controls.css` e `src/DeltaIcon.jsx` gestiscono i comandi rapidi e il riempimento delle icone.
@@ -176,4 +184,4 @@ Modello: **2015 Rocket Bunny Racing Honda NSX**, **Ddiaz Design**.
 
 Modello recuperato dalla demo ProductVis fornita dall'utente; geometria e texture originali sono conservate. Il colore grafite iniziale è un overlay in fase di rendering, ripristinabile con “Originale”.
 
-Icone: Phosphor Icons (`@phosphor-icons/react` 2.1.10, MIT), peso Light e import individuali. Logo Memento: vettore originale fornito dall’utente. Font: Inter. Immagini statiche di riserva generate per questa esplorazione; non attestano la resa del renderer Three.js.
+I simboli di navigazione sono disegnati per ProductVis. Le icone funzionali sono di Phosphor Icons (`@phosphor-icons/react` 2.1.10, MIT). Il logotipo e il monogramma Memento sono i vettori originali. I font Inter e Michroma sono inclusi con le licenze in `licenses/INTER.txt` e `licenses/MICHROMA.txt`. Immagini statiche di riserva generate per questa esplorazione; non attestano la resa del renderer Three.js.

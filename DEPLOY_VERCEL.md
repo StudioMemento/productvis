@@ -44,7 +44,7 @@ npm run preview
 
 Apri l’indirizzo HTTP indicato da Vite. Il doppio clic su `index.html` non esegue correttamente moduli e modello.
 
-## Verifica della V006
+## Verifica della V007
 
 1. Apri la pagina e controlla che la scena sia in modalità semplice. La cronologia è in alto e Sparkle è sopra LIGHT.
 2. Tocca Sparkle una volta e verifica che la cronologia avanzi di una posizione. Trascina un’icona in verticale per cambiare il delta senza aggiungere una variante.
@@ -52,7 +52,8 @@ Apri l’indirizzo HTTP indicato da Vite. Il doppio clic su `index.html` non ese
 4. Apri i controlli avanzati con il chevron in alto a destra. Seleziona un’altra scheda e richiudi il pannello dallo stesso punto. Riaprilo e verifica la scheda selezionata.
 5. In CAM regola il delta sopra le icone e verifica che il solo cambio di intensità lasci intatta la cronologia. Trascina una manopola, poi tocca il valore per modificarlo.
 6. Apri Modello → Facce · trasparenza e scegli Taglio. Chiudi con la X per tornare a CAM. Prova anche Progetto ed Esporta.
-7. Ricarica la pagina. La vista iniziale torna semplice anche se prima della ricarica erano visibili i controlli avanzati.
+7. Cambia stage in ENV e verifica che il colore dei controlli segua la tonalità dell’anello.
+8. Ricarica la pagina. La vista iniziale torna semplice anche se prima della ricarica erano visibili i controlli avanzati.
 
 La scena interattiva richiede WebGL 2. Quando il browser non lo rende disponibile, l’app segnala il passaggio a un’immagine statica.
 

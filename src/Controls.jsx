@@ -16,6 +16,10 @@ export function KnobGrid({ children, className = '', label }) {
   return <div className={`knob-grid ${className}`} data-count={controlCount(children)} role={label?'group':undefined} aria-label={label}>{children}</div>;
 }
 
+// Evenly spaced index marks on the same 270° arc as the pointer.
+const dialScale = Array.from({length:13},(_,i)=>
+  <line key={i} x1={32} x2={32} y1={i%3===0?-1.5:0} y2={1.6} transform={`rotate(${i*22.5-135} 32 32)`}/>);
+
 export function Knob({label,ariaLabel=label,value,min=0,max=1,step=.01,onChange,format,unit=format?'':'%',inputScale=format?1:100,precision,disabled=false,disabledReason,onStart,showValue=true}){
   const gesture=useRef(null),origin=useRef(null),editingRef=useRef(false),suppress=useRef(false);
   const transaction=useContext(ControlGestureContext),errorId=useId();
@@ -95,9 +99,10 @@ export function Knob({label,ariaLabel=label,value,min=0,max=1,step=.01,onChange,
         suppress.current=false;
       }}>
       <svg viewBox="0 0 64 64" aria-hidden="true">
+        <g className="scale">{dialScale}</g>
         <path className="knob-track" pathLength="100" d="M12.201 51.799a28 28 0 1 1 39.598 0"/>
         {progress>0&&<path className="knob-progress" pathLength="100" strokeDasharray={`${progress*100} 100`} d="M12.201 51.799a28 28 0 1 1 39.598 0"/>}
-        <circle className="knob-dot" cx={32+28*Math.sin(angle)} cy={32-28*Math.cos(angle)} r="3.15"/>
+        <circle className="knob-dot" cx={32+28*Math.sin(angle)} cy={32-28*Math.cos(angle)} r="3"/>
       </svg>
       {showValue&&<span className="value-edit" data-long={formatted.length>=6}>{formatted}</span>}
     </button>

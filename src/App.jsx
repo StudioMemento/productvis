@@ -30,7 +30,9 @@ import {WORKSPACE_TOKENS} from './workspaceLayout.js';
 import { WorkspaceIcon } from './WorkspaceIcon.jsx';
 import { HistoryRail } from './HistoryRail.jsx';
 import { EditHistory, historyShortcut } from './history.js';
-import { IconChevronLeft, IconArrowUpRight } from './icons.jsx';
+import {Crest} from './MementoMarks.jsx';
+import {sceneAccent} from './sceneAccent.js';
+import { IconArrowUpRight } from './icons.jsx';
 import { DEFAULT_STATE, TABS, clone, applyPreset, validateProject, makeProject } from './state.js';
 import { workspaceMenu, restoreWorkspaceMenu, persistWorkspaceMenu, TECHNICAL_MENUS } from './workspaceMenu.js';
 import { AnimationControls } from './AnimationControls.jsx';
@@ -345,12 +347,12 @@ export function App() {
   const frame=exportFrame(layout.width,layout.height,layout.insets,exportSettings);
 
   return <ControlGestureContext.Provider value={gestures}><main ref={studioRoot} className={`studio ${layout.bottom?'bottom-console':'side-console'} ${!presentation&&!layout.bottom&&layout.width-layout.insets.right<480?'compact-player':''} ${layout.resizing?'is-resizing':''} ${presentation ? 'is-presenting' : ''} ${status === 'fallback' ? 'is-fallback' : ''} ${state.render.alpha && gpu ? 'is-alpha' : ''} ${recording!==null?'is-recording':''}`}
-    style={{'--panel-gutter':`${WORKSPACE_TOKENS.gutter}px`,'--axis-target':`${WORKSPACE_TOKENS.axisTarget}px`,'--secondary-target':`${WORKSPACE_TOKENS.secondaryTarget}px`,'--workspace-min':`${WORKSPACE_TOKENS.sideMin}px`,'--workspace-width':layout.bottom?'100%':`${layout.insets.right}px`,'--console-size':`${layout.insets.bottom}px`,'--player-width':presentation||layout.bottom?'100%':`calc(100% - ${layout.insets.right}px)`,'--player-height':presentation||!layout.bottom?'100%':`calc(100% - ${layout.insets.bottom}px)`}}
+    style={{'--accent':sceneAccent(state.scene.ringColor),'--panel-gutter':`${WORKSPACE_TOKENS.gutter}px`,'--axis-target':`${WORKSPACE_TOKENS.axisTarget}px`,'--secondary-target':`${WORKSPACE_TOKENS.secondaryTarget}px`,'--workspace-min':`${WORKSPACE_TOKENS.sideMin}px`,'--workspace-width':layout.bottom?'100%':`${layout.insets.right}px`,'--console-size':`${layout.insets.bottom}px`,'--player-width':presentation||layout.bottom?'100%':`calc(100% - ${layout.insets.right}px)`,'--player-height':presentation||!layout.bottom?'100%':`calc(100% - ${layout.insets.bottom}px)`}}
     onDragOver={e => { if (e.dataTransfer.types.includes('Files')) { e.preventDefault(); if(!recordingRef.current)setDraggingFile(true); } }} onDragLeave={e => { if (!e.currentTarget.contains(e.relatedTarget)) setDraggingFile(false); }} onDrop={e => { e.preventDefault(); setDraggingFile(false); if(recordingRef.current)return;const file = e.dataTransfer.files[0]; if (/\.(pvis|json)$/i.test(file?.name || '')) openProject(file); else importModel(file); }}>
     <div className="viewport">{status === 'fallback' && <picture className="fallback-render"><source media="(max-width: 899px)" srcSet="/assets/studio-fallback-mobile.webp" /><img src="/assets/studio-fallback.webp" decoding="async" alt="Riferimento statico del prodotto; non rappresenta la scena 3D corrente" /></picture>}<canvas ref={canvas} aria-label="Prodotto 3D. Trascina per orbitare, pizzica per avvicinare, tocca una superficie per selezionarla." /></div><ProgressiveBlur className="ui-scrim"/>
     <header className="studio-header">
+    <img className="memento-wordmark" src="/assets/memento.svg" alt="Memento"/>
     <div className="topbar">
-      <img className="memento-logo" src="/assets/memento-icon.svg" alt="Memento" width="32" height="38"/>
       {presentation && recording===null && <button className="quick-import" type="button" aria-label="Carica modello GLB" title="Carica modello GLB" onClick={()=>fileInput.current.click()} disabled={loadingModel}>
         <IconUpload size={19}/><span>Carica GLB</span>
       </button>}
@@ -363,13 +365,17 @@ export function App() {
       aria-label={presentation?'Apri controlli avanzati':'Chiudi controlli avanzati'}
       title={presentation?'Apri controlli avanzati':'Chiudi controlli avanzati'}
       aria-controls="property-content" aria-expanded={!presentation} onClick={()=>setPresentation(v=>!v)} disabled={recording!==null}>
-      <span>Avanzate</span><IconChevronLeft size={22} weight="regular"/>
+      <span>Avanzate</span><Crest size={25}/>
     </button>
     </header>
     {status === 'fallback' && <div className="gpu-note" role="status"><IconInfoCircle size={17} /><span><strong>Anteprima statica</strong><small>WebGL non disponibile. Il setup cambia, l’immagine no.</small></span><Tool label="Riprova il 3D" onClick={()=>guard('Ricaricare il 3D',()=>{allowUnload.current=true;window.location.reload();})}><IconRefresh size={17} /></Tool></div>}
     {exportPreview&&<div className="export-frame-guide" style={{left:frame.x,top:frame.y,width:frame.width,height:frame.height}} aria-hidden="true"><span>{exportSettings.aspect} · guida video</span></div>}
     {focusPick && <div className="focus-hint"><IconFocus2 size={17} />Tocca il punto di fuoco<Tool label="Annulla fuoco" onClick={() => { setFocusPick(false); engine.current?.setFocusMode(false); }}><IconX size={17} /></Tool></div>}
-    {loadingModel && <div className="loading-state" role="status"><IconCube size={26} /><span>Carico il prodotto</span><progress max="100" value={progress} /><small>{progress}%</small></div>}
+    {loadingModel && <div className="loading-state" role="status" data-boot={!materials.length}>
+      <div className="load-monogram" style={{'--loaded':progress+'%'}}><img src="/assets/memento-icon.svg" alt=""/></div>
+      <progress className="sr-only" aria-label="Caricamento modello" max="100" value={progress}/>
+      <small>{progress}%</small>
+    </div>}
     {error && <div className="error-state" role="alert"><IconAlertCircle size={24} /><p>{error}</p><button onClick={loadDemo}>Ricarica demo</button><button onClick={() => setError('')}>Chiudi</button></div>}
 
     <aside ref={quickControls} className="control-column" id="productvis-controls" aria-label="Controlli ProductVis" aria-hidden={recording!==null} inert={recording!==null?true:undefined}>

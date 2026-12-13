@@ -1,51 +1,69 @@
-/* Quick variations keep the five touch targets and the primary Sparkle. */
-.studio{--primary-size:54px;--local-size:50px;--primary-gap:16px}
-.is-presenting {--primary-size:68px;--safe-bottom:max(18px,env(safe-area-inset-bottom))}
+/* One set of optical marks for both modes. Physical targets stay larger. */
+.studio{--primary-size:56px;--local-size:50px;--primary-gap:16px}
+.is-presenting{--primary-size:65px;--safe-bottom:max(21px,env(safe-area-inset-bottom))}
 .is-presenting :is(.property-content,.ui-scrim){display:none}
 .control-column{position:absolute;display:flex;flex-direction:column;z-index:5;min-width:0;container:workspace / inline-size}
 .is-presenting .control-column{
-  left:50%;bottom:0;transform:translateX(-50%);align-items:center;width:min(530px,100%);height:auto;
+  left:50%;bottom:0;transform:translateX(-50%);align-items:center;width:min(494px,100%);height:auto;
   padding:0 12px var(--safe-bottom);gap:var(--primary-gap);pointer-events:none;text-shadow:0 1px 5px #000b
 }
 .is-presenting .control-column button{pointer-events:auto}
 .quick-axes,.axis-tabs{width:100%}
 .axis-tabs,.inspector-nav{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));align-items:start}
-.axis-tab{display:flex;align-items:center;min-width:0;flex-direction:column;position:relative}
+.axis-tab{display:flex;align-items:center;min-width:0;flex-direction:column;position:relative;color:#c3c6c9}
 .axis-tab:is(:focus-within,:hover){z-index:3}
-.axis-name{font-size:13px;font-weight:625;line-height:1;letter-spacing:.045em;min-height:26px;min-width:44px}
-.axis-name:focus-visible,.delta-icon:focus-visible+.axis-name{color:var(--amber)}
-.tab-actions{display:flex;align-items:center;justify-content:center;max-width:70px;width:100%}
-.tab-actions .icon-button{width:50%;height:34px;color:#e3e5e9;border-radius:10px}
-.tab-actions button[aria-pressed=true]{color:var(--amber);background:var(--warm)}
+.axis-name{
+  min-height:26px;min-width:44px;font:400 11px/1.1 var(--display);letter-spacing:.105em;text-indent:.105em;
+  color:var(--ink);transition:color .22s,letter-spacing .24s var(--ease)
+}
+.tab-actions{display:flex;align-items:center;justify-content:center;max-width:68px;width:100%}
+.tab-actions .icon-button{width:50%;height:34px;color:#c5c9cc;opacity:.86;border-radius:0}
+.tab-actions .icon-button:is([aria-pressed=true],:focus-visible){color:var(--accent);opacity:1}
 .tab-actions button:first-child svg{transform:translateX(2px)}
 .tab-actions button:last-child svg{transform:translateX(-2px)}
+.tab-actions button svg{filter:drop-shadow(0 1px 2px #0008)}
 .global-generation{position:relative;flex:none;z-index:4;width:var(--primary-size);height:var(--primary-size)}
 .generate-dial{width:100%;height:100%}
+.axis-mark{display:block;width:100%;height:100%;overflow:visible}
+.mark-shadow{fill:#07090b;opacity:.84}
 .delta-icon{
-  --level-color:#f6f7fa;--level-opacity:.19;--ring:rgb(255 255 255 / .50);--floor:rgb(8 11 15 / .7);
-  display:grid;place-items:center;position:relative;isolation:isolate;width:var(--local-size);height:var(--local-size);
-  color:var(--ink);border-radius:31%;touch-action:none;-webkit-touch-callout:none;user-select:none;-webkit-user-select:none
+  position:relative;display:grid;place-items:center;isolation:isolate;width:var(--local-size);height:var(--local-size);
+  border-radius:0;touch-action:none;-webkit-touch-callout:none;user-select:none;-webkit-user-select:none
 }
-.delta-squircle{position:absolute;inset:0;width:100%;height:100%;fill:none;stroke-linecap:round;pointer-events:none}
-.delta-base{fill:var(--floor)}
-.delta-level{fill:var(--level-color);fill-opacity:var(--level-opacity);transition:fill-opacity .2s}
-.delta-edge{stroke:var(--level-color);stroke-width:1;opacity:.65}
-.delta-track{stroke:var(--ring);stroke-width:1.15;transition:stroke .18s}
-.delta-glyph{width:54%;height:54%;z-index:1;transition:transform .18s,opacity .12s}
-.global-generation .delta-icon{--level-color:#ffbf68;--level-opacity:.56;--floor:rgb(43 29 16 / .9);--ring:#ffce8b;color:#ffe6bb;width:100%;height:100%}
-.global-generation .delta-squircle{filter:drop-shadow(0 0 9px #ffb34e36)}
-.global-generation .delta-glyph{width:56%;height:56%;filter:drop-shadow(0 1px 3px #7f430d75)}
-.delta-icon.is-locked{--level-color:#b9bcc2;--level-opacity:.09;--ring:#ffffff40;color:#b9bdc6}
-.delta-icon.is-flashing{--level-opacity:.75;--ring:var(--amber);--level-color:#f0b666}
-.delta-icon.is-flashing .delta-glyph{transform:scale(1.13) rotate(7deg)}
-.delta-icon.is-dragging{--level-opacity:.52;--level-color:#ffbf68;--ring:var(--amber)}
-.delta-feedback{position:absolute;inset:0;display:grid;place-items:center;opacity:0;font:650 12px/1 'Inter Variable';color:white;text-shadow:0 1px 4px #0009;pointer-events:none}
-.global-generation .delta-feedback{font-size:14px}
-.is-dragging>.delta-feedback{opacity:1}.is-dragging>.delta-glyph{opacity:0}
+.delta-icon .axis-mark{
+  width:82%;height:82%;filter:drop-shadow(0 2px 6px #0004);
+  transition:transform .28s var(--ease),filter .24s,opacity .18s
+}
+.delta-base{fill:currentColor;fill-opacity:.38}
+.delta-level{fill:currentColor}
+.delta-edge{stroke:var(--ink);stroke-width:1;opacity:.95}
+.axis-tab.selected-context:not(.locked) :is(.axis-name,.delta-icon),
+.axis-name:focus-visible,.delta-icon:focus-visible+.axis-name{color:var(--accent)}
+.axis-tab.selected-context:not(.locked) .axis-mark{filter:drop-shadow(0 0 10px var(--aura))}
+.global-generation .delta-icon{color:var(--accent);width:100%;height:100%}
+.global-generation .axis-mark{width:85%;height:85%;filter:drop-shadow(0 1px 3px #07080ae0) drop-shadow(0 0 9px var(--glow))}
+.global-generation .delta-base{fill-opacity:.13}
+.spark-outline{stroke:currentColor;stroke-width:1.55;stroke-linejoin:miter;stroke-miterlimit:9;fill:none}
+.global-generation .delta-icon::before{
+  content:"";position:absolute;z-index:-1;inset:-38%;background:radial-gradient(closest-side,#07080a80,transparent 83%),radial-gradient(closest-side,var(--aura),transparent);
+  opacity:.9;transition:opacity .24s;pointer-events:none
+}
+.delta-icon.is-locked,.axis-tab.locked .axis-name{color:#93979d}
+.delta-icon.is-locked .axis-mark{opacity:.79}
+.delta-icon.is-flashing,.delta-icon.is-dragging{color:var(--accent)}
+.is-flashing .axis-mark{animation:mark-pulse .33s var(--ease)}
+@keyframes mark-pulse{0%{transform:scale(.9)}47%{transform:scale(1.13);filter:drop-shadow(0 0 12px var(--glow))}100%{transform:scale(1)}}
+.delta-feedback{
+  position:absolute;bottom:calc(100% + 1px);left:50%;transform:translateX(-50%);color:var(--accent);text-shadow:0 1px 3px #000;
+  opacity:0;font:400 11px/1 var(--display);font-variant-numeric:tabular-nums;pointer-events:none
+}
+.is-dragging>.delta-feedback{opacity:1}
+.axis-tab:nth-child(3) .delta-feedback{top:100%;bottom:auto;margin-top:7px}
+.axis-tab:nth-child(3):has(.is-dragging) .axis-name{opacity:0}
 .delta-help,.vary-reason{
   position:absolute;bottom:calc(100% + 10px);left:50%;transform:translateX(-50%);background:var(--glass);pointer-events:none;
-  width:185px;max-width:52vw;text-align:center;border-radius:var(--r);border:1px solid var(--line);font-size:var(--caption);line-height:1.55;
-  padding:9px 10px;color:var(--ink);text-shadow:none;font-weight:460;box-shadow:0 4px 18px #0002
+  width:185px;max-width:52vw;text-align:center;clip-path:var(--cut);font-size:var(--caption);line-height:1.55;
+  padding:9px 10px;color:var(--ink);text-shadow:none;font-weight:460
 }
 .delta-help{opacity:0;visibility:hidden;transition:opacity .15s,visibility .15s}
 .delta-help.has-feedback,.delta-icon:focus-visible:not(.is-dragging) .delta-help{opacity:1;visibility:visible}
@@ -53,20 +71,23 @@
 .axis-tab:first-child .delta-help{left:0;transform:none}
 .axis-tab:last-child .delta-help{left:auto;right:0;transform:none}
 @media (hover:hover) {
-  .delta-icon:hover:not(:disabled,.is-locked){--ring:var(--amber);color:#fff3dc}
-  .delta-icon:hover:not(.is-dragging) .delta-glyph{transform:scale(1.07)}
+  .axis-tab:not(.locked):hover :is(.delta-icon,.axis-name){color:var(--accent)}
+  .axis-tab .tab-actions .icon-button:hover{background:none;color:var(--accent);opacity:1}
+  .delta-icon:hover:not(:disabled,.is-locked,.is-dragging) .axis-mark{transform:translateY(-2px) scale(1.06);filter:drop-shadow(0 1px 10px var(--glow))}
+  .global-generation .delta-icon:hover::before{opacity:1}
+  .global-generation .delta-icon:hover:not(:disabled,.is-dragging) .axis-mark{transform:rotate(5deg) scale(1.1);filter:drop-shadow(0 1px 3px #07080ad9) drop-shadow(0 0 11px var(--glow))}
   .delta-icon:hover:not(.is-dragging) .delta-help:not(.has-feedback){opacity:1;visibility:visible;transition-delay:.72s}
 }
 @media(max-width:620px){
-  .is-presenting{--primary-size:62px;--primary-gap:14px;--local-size:46px;--safe-bottom:max(14px,env(safe-area-inset-bottom))}
-  .is-presenting .control-column{padding-inline:8px}.axis-name{font-size:12px;min-height:24px}
+  .is-presenting{--primary-size:61px;--primary-gap:15px;--local-size:46px;--safe-bottom:max(15px,env(safe-area-inset-bottom))}
+  .is-presenting .control-column{padding-inline:7px}.axis-name{font-size:10px;min-height:23px}
 }
 @media(max-height:600px){
   .studio{--primary-size:42px}
-  .is-presenting{--primary-size:56px;--primary-gap:9px;--local-size:44px;--safe-bottom:max(7px,env(safe-area-inset-bottom))}
-  .axis-name{min-height:22px;font-size:12px}.tab-actions .icon-button{height:28px}
+  .is-presenting{--primary-size:54px;--primary-gap:9px;--local-size:44px;--safe-bottom:max(7px,env(safe-area-inset-bottom))}
+  .axis-name{min-height:22px;font-size:10px}.tab-actions .icon-button{height:28px}
 }
 @media(max-height:440px){
-  .is-presenting{--primary-size:50px;--primary-gap:6px;--local-size:40px;--safe-bottom:max(4px,env(safe-area-inset-bottom))}
+  .is-presenting{--primary-size:50px;--primary-gap:5px;--local-size:40px;--safe-bottom:max(4px,env(safe-area-inset-bottom))}
   .axis-name{min-height:19px}.tab-actions .icon-button{height:26px}
 }

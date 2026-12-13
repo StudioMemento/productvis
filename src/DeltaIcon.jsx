@@ -1,8 +1,6 @@
-import { useId, useRef, useState, useEffect } from 'react';
-import { IconSparkles,IconSphere,IconMountain,IconSun,IconCamera,IconMagicWand } from './icons.jsx';
+import {useRef,useState,useEffect} from 'react';
+import {AxisMark} from './MementoMarks.jsx';
 
-const icons={mat:IconSphere,env:IconMountain,light:IconSun,cam:IconCamera,fx:IconMagicWand,global:IconSparkles};
-const perimeter='M28 3C48 3 53 8 53 28C53 48 48 53 28 53C8 53 3 48 3 28C3 8 8 3 28 3Z';
 const shifts={ArrowUp:1,ArrowDown:-1,ArrowRight:1,ArrowLeft:-1,PageUp:10,PageDown:-10};
 
 // Reserve enough travel to reach zero even close to the bottom of a phone.
@@ -12,10 +10,8 @@ export function deltaFromDrag(start,distance,fine=false,travel=100/.75) {
 }
 
 export function DeltaIcon({kind,label,value,compact=false,onChange,onGenerate,onContext,disabled=false,blocked=false,locked=false,blockedReason}){
-  const Icon=icons[kind]||icons.global;
   const gesture=useRef(null),suppressClick=useRef(false),flashTimer=useRef(null);
   const [dragging,setDragging]=useState(false),[flashing,setFlashing]=useState(false),[feedback,setFeedback]=useState('');
-  const maskId='level-'+useId();
   const primary=kind==='global';
   const hint=primary?'Tocca per variare la scena':'Tocca per variare';
   useEffect(()=>()=>clearTimeout(flashTimer.current),[]);
@@ -84,10 +80,9 @@ export function DeltaIcon({kind,label,value,compact=false,onChange,onGenerate,on
     onPointerDown={begin} onPointerMove={move} onPointerUp={e=>stop(e)}
     onPointerCancel={e=>stop(e,true)} onLostPointerCapture={e=>{if(gesture.current)stop(e,true);}}
     onClick={activate} onKeyDown={adjust}>
-    <IconSparkles size={16} weight="regular"/><span>Varia {label}</span>
+    <AxisMark kind="global"/><span>Varia {label}</span>
     {feedback&&<span className="vary-reason" role="status">{feedback}</span>}
   </button>;
-  // Map 0–100 to the inner 50 SVG units so both endpoints are exact.
   return <button type="button" className={`delta-icon ${dragging?'is-dragging':''} ${flashing?'is-flashing':''} ${locked?'is-locked':''} ${blocked?'generation-blocked':''}`}
     role="slider" aria-label={`Genera ${label} · Delta`} aria-valuemin="0" aria-valuemax="100" aria-valuenow={value}
     aria-valuetext={`${value}% · ${locked?'bloccato':'Invio genera · frecce regolano il delta'}`} aria-orientation="vertical"
@@ -95,16 +90,7 @@ export function DeltaIcon({kind,label,value,compact=false,onChange,onGenerate,on
     onPointerUp={e=>stop(e)} onPointerCancel={e=>stop(e,true)} onLostPointerCapture={e=>{if(gesture.current)stop(e,true);}}
     onClick={activate}
     onKeyDown={adjust}>
-    <svg className="delta-squircle" viewBox="0 0 56 56" aria-hidden="true">
-      <defs><clipPath id={maskId}><path d={perimeter}/></clipPath></defs>
-      <path className="delta-base" d={perimeter}/>
-      <g clipPath={`url(#${maskId})`}>
-        <rect className="delta-level" x="3" width="50" y={53-value/2} height={value/2}/>
-        {value>0&&value<100&&<path className="delta-edge" d={`M3 ${53-value/2}H53`}/>}
-      </g>
-      <path className="delta-track" d={perimeter}/>
-    </svg>
-    <Icon className="delta-glyph" size={primary?34:25} weight={primary?'regular':'light'}/>
+    <AxisMark kind={kind} value={value}/>
     <span className="delta-feedback" aria-hidden="true">{value}%</span>
     <span className={`delta-help ${feedback?'has-feedback':''}`} role={feedback?'status':undefined}>
       {feedback||<>{hint}<br/>Trascina per il delta · {value}%</>}
