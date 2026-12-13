@@ -44,7 +44,7 @@ test('projected corners fit the unobscured viewport across aspect ratios and cin
   }
 });
 
-test('simple view centers the product between the history bar and the generator, independent of editor size',()=>{
+test('simple view centers the product between the header and the generator, independent of editor size',()=>{
   for (const [width,height,top,bottom] of [[320,568,50,166],[390,844,54,192],[844,390,50,146],[1440,900,60,209],[1920,1080,60,209]]) {
     const {offsetY,heightFraction}=quickViewFrame(height,{top,bottom});
     assert.equal(height/2-offsetY,(height-bottom+top)/2);

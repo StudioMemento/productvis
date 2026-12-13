@@ -18,7 +18,7 @@ import { GenerateDial, ViewTools } from './AxisControls.jsx';
 import {panelSummary} from './panelSummary.jsx';
 import { PanelGroups, ControlBlock, ControlDeck } from './ControlBlocks.jsx';
 import { AXES, generationAmounts } from './axisState.js';
-import { generateAxes, canGenerateMaterial } from './axisGeneration.js';
+import { generateAxes, canGenerateMaterial, canVarySurface } from './axisGeneration.js';
 import { resetAxis } from './axisReset.js';
 import { InspectorControls, RenderControls } from './LookControls.jsx';
 import { MeshEditor, UVControls } from './MeshEditor.jsx';
@@ -28,7 +28,8 @@ import { ProgressiveBlur } from './ProgressiveBlur.jsx';
 import { WorkspaceResizeHandle, useWorkspaceResize } from './WorkspaceResize.jsx';
 import {WORKSPACE_TOKENS} from './workspaceLayout.js';
 import { WorkspaceIcon } from './WorkspaceIcon.jsx';
-import { HistoryRail } from './HistoryRail.jsx';
+import { QuickMaterials } from './QuickMaterials.jsx';
+import { cursorStyles } from './cursor.js';
 import { EditHistory, historyShortcut } from './history.js';
 import {Crest} from './MementoMarks.jsx';
 import {sceneAccent} from './sceneAccent.js';
@@ -38,6 +39,12 @@ import { workspaceMenu, restoreWorkspaceMenu, persistWorkspaceMenu, TECHNICAL_ME
 import { AnimationControls } from './AnimationControls.jsx';
 const fileBase64 = blob => new Promise((resolve, reject) => { const reader = new FileReader(); reader.onload = () => resolve(reader.result); reader.onerror = reject; reader.readAsDataURL(blob); });
 const download = (blob, name) => { const url = URL.createObjectURL(blob), a = document.createElement('a'); a.href = url; a.download = name; document.body.append(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(url), 5000); };
+
+// Position only the floating name. The cursor itself is OS-drawn.
+const tipStyle=(x,y)=>({'--tip-x':x+'px','--tip-y':y+'px'});
+function positionTip(el,x,y){
+  el.style.setProperty('--tip-x',x+'px');el.style.setProperty('--tip-y',y+'px');
+}
 
 export function App() {
   const [menu,dispatchMenu]=useReducer(workspaceMenu,undefined,restoreWorkspaceMenu),[recording,setRecording]=useState(null);
@@ -63,10 +70,11 @@ export function App() {
   // Keep the last editing context, but always start with the scene and quick controls.
   const [presentation, setPresentation] = useState(true);
   const studioRoot=useRef(null),layout=useWorkspaceResize(studioRoot);
-  const historyBar=useRef(null),quickControls=useRef(null);
+  const header=useRef(null),quickControls=useRef(null);
+  const [choosingMaterial,setChoosingMaterial]=useState(false);
   const [status, setStatus] = useState('loading'), [progress, setProgress] = useState(0), [loadingModel, setLoadingModel] = useState(true);
   const [materials, setMaterials] = useState([]), [modelName, setModelName] = useState('Honda NSX · Demo');
-  const [toast, setToast] = useState(null), [historyView, setHistoryView] = useState({cursor:0,labels:[]});
+  const [toast,setToast]=useState(null);
   const [focusPick, setFocusPick] = useState(false), [error, setError] = useState('');
   const [showCredits, setShowCredits] = useState(false), [draggingFile, setDraggingFile] = useState(false);
   const canvas = useRef(null), engine = useRef(null), stateRef = useRef(state);
@@ -74,7 +82,7 @@ export function App() {
   const history = useRef(new EditHistory()), toastTimeout = useRef(null), modelRef = useRef({ type: 'demo', name: 'Honda NSX' });
   const fileInput = useRef(null), projectInput = useRef(null), visibilityButton = useRef(null);
   stateRef.current = state;
-  const notify = useCallback((message, bad = false, recover=false) => { clearTimeout(toastTimeout.current); setToast({ message, bad,recover }); toastTimeout.current = setTimeout(() => setToast(null), bad ? 5000 : 4000); }, []);
+  const notify = useCallback((message, bad = false, recover=false, duration) => { clearTimeout(toastTimeout.current); setToast({ message, bad,recover }); toastTimeout.current = setTimeout(() => setToast(null), duration??(bad ? 5000 : 4000)); }, []);
   const dirty=projectFingerprint(state)!==savedFingerprint;
   const guard=(label,run)=>{if(projectBusy.current||recordingRef.current)return;if(dirty)setPendingAction({label,run});else run();};
   useEffect(()=>{const beforeUnload=e=>{if(dirty&&!allowUnload.current){e.preventDefault();e.returnValue='';}};window.addEventListener('beforeunload',beforeUnload);return()=>window.removeEventListener('beforeunload',beforeUnload);},[dirty]);
@@ -102,7 +110,6 @@ export function App() {
     if(record){
       const label=labelOverride||editLabel(group);
       if(!history.current.record(prev,next,{group,label}))return;
-      setHistoryView(history.current.view);
     }
     stateRef.current=next;setState(next);
   }, []);
@@ -116,19 +123,17 @@ export function App() {
     return { ...s, selectedMaterial:id, materials:{ ...s.materials, [id]:{ ...current, ...alpha, ...patch } } };
   }, `material.${id}.${Object.keys(patch).join('.')}`);
   const closeShader = useCallback(() => setHoverTarget(null), []);
-  const travelHistory=useCallback((direction,index,options={})=>{
+  const travelHistory=useCallback(direction=>{
     if(recordingRef.current)return;
     manualBefore.current=null;
     const previous=history.current.view,actionLabel=direction==='undo'?previous.labels[previous.cursor-1]:previous.labels[previous.cursor];
-    const current=stateRef.current,next=direction==='seek'?history.current.seek(current,index):history.current[direction](current);
+    const current=stateRef.current,next=history.current[direction](current);
     if(next===current)return;
-    stateRef.current=next;setState(next);setHistoryView(history.current.view);
+    stateRef.current=next;setState(next);
     setEffectsCursor(next.effects.phase);setAnimationCursor(next.animation.cursor);
     setFocusPick(false);engine.current?.setFocusMode(false);
-    if(options.quiet)setToast(null);
-    else notify(direction==='undo'?`Annullato · ${actionLabel}`:direction==='redo'?`Ripristinato · ${actionLabel}`:history.current.view.cursor===history.current.view.labels.length?'Presente':history.current.view.labels[history.current.view.cursor-1]||'Inizio');
+    notify(direction==='undo'?`Annullato · ${actionLabel}`:`Ripristinato · ${actionLabel}`);
   },[notify]);
-  const seekHistory=useCallback((index,options)=>travelHistory('seek',index,options),[travelHistory]);
   const undo=useCallback(()=>travelHistory('undo'),[travelHistory]);
   const redo=useCallback(()=>travelHistory('redo'),[travelHistory]);
   const selectCategory = useCallback(id => { if(recordingRef.current)return;if (TABS.includes(id)) { dispatchMenu({type:'open',id});setHoverTarget(null); setFocusPick(false); engine.current?.setFocusMode(false); } }, []);
@@ -141,10 +146,11 @@ export function App() {
     if (!meta) return;
     setHoverTarget(null);
     setAnimationClips(meta.animations||[]);setAnimationCursor(restoreState?.animation?.cursor||0);
+    setChoosingMaterial(false);
     setMaterials(meta.materials); modelRef.current = descriptor; setModelName(descriptor.type === 'demo' ? 'Honda NSX · Demo' : descriptor.name);
     const next = restoreState ? { ...restoreState, materials: { ...meta.initial, ...restoreState.materials }, selectedMaterial: meta.materials.some(m => m.id === restoreState.selectedMaterial) ? restoreState.selectedMaterial : meta.selected } : { ...stateRef.current, materials: meta.initial, selectedMaterial: meta.selected, camera: clone(DEFAULT_STATE.camera), motion: clone(DEFAULT_STATE.motion), animation:clone(DEFAULT_STATE.animation), transform: { ...DEFAULT_TRANSFORM } };
     next.animation={...next.animation,clip:Math.min(next.animation.clip,Math.max(0,(meta.animations?.length||0)-1)),playing:!!meta.animations?.length&&next.animation.playing};
-    manualBefore.current=null;history.current.clear(); setHistoryView(history.current.view); stateRef.current = next; setState(next); setLoadingModel(false); setError(''); engine.current?.setState(next, { immediate: true });
+    manualBefore.current=null;history.current.clear();  stateRef.current = next; setState(next); setLoadingModel(false); setError(''); engine.current?.setState(next, { immediate: true });
     setSavedFingerprint(clean?projectFingerprint(next):null);setCopyCreated(false);
   }, []);
   useEffect(() => {
@@ -154,16 +160,11 @@ export function App() {
       instance = new StudioEngine(canvas.current, {
       onStatus: setStatus, onLoading: setProgress, onError: message => notify(message, true),
       onCapabilities: setCapabilities, onStats: setStats, onHover: target => contextRef.current.hover?.(target),
-      onPointerPosition: (x,y) => { if (hoverMarker.current) hoverMarker.current.style.transform = `translate3d(${x}px,${y}px,0)`; },
+      onPointerPosition: (x,y) => { if (hoverMarker.current) positionTip(hoverMarker.current,x,y); },
       onEmpty: ()=>contextRef.current.empty?.(),
-      onSelect: (id,target) => { if (id && !recordingRef.current) {
-        change(s => { const material=s.materials[id]||{}, uvChannel=target.uvChannels.includes(material.uvChannel)?material.uvChannel:target.uvChannel;
-          return {...s,selectedMaterial:id,materials:{...s.materials,[id]:{...material,uvChannel}}};
-        }, null, false);
-        setHoverTarget(null);contextRef.current.select?.();
-      } },
+      onSelect: (id,target) => contextRef.current.select?.(id,target),
       onManualMove: () => { manualBefore.current=clone(stateRef.current);setHoverTarget(null);contextRef.current.orbit?.(); if (stateRef.current.motion.playing) change(s => ({ ...s, motion: { ...s.motion, playing: false } }), null, false); },
-      onCameraChange: camera => {const next={...stateRef.current,camera:{...stateRef.current.camera,...camera}};if(manualBefore.current){history.current.record(manualBefore.current,next,{label:'Camera'});setHistoryView(history.current.view);manualBefore.current=null;}change(next,null,false);},
+      onCameraChange: camera => {const next={...stateRef.current,camera:{...stateRef.current.camera,...camera}};if(manualBefore.current){history.current.record(manualBefore.current,next,{label:'Camera'});manualBefore.current=null;}change(next,null,false);},
       onMotionEnd: () => change(s => ({ ...s, motion: { ...s.motion, playing: false } }), null, false),
       onAnimationTime:setAnimationCursor,
       onEffectsTime:setEffectsCursor,
@@ -194,17 +195,18 @@ export function App() {
     const update=()=>{
       const root=studioRoot.current.getBoundingClientRect();
       instance.setPresentation(true,{
-        top:Math.ceil(historyBar.current.getBoundingClientRect().bottom-root.top),
+        top:Math.ceil(header.current.getBoundingClientRect().bottom-root.top),
         bottom:Math.ceil(root.bottom-quickControls.current.getBoundingClientRect().top)
       });
     };
     update();
     const observer=new ResizeObserver(update);
     observer.observe(quickControls.current);
-    observer.observe(historyBar.current);
+    observer.observe(header.current);
     return ()=>observer.disconnect();
   },[presentation,engineReady,layout.height,layout.width]);
   useEffect(() => {
+    setChoosingMaterial(false);
     if (presentation) {
       closeShader(); setFocusPick(false); engine.current?.setFocusMode(false); setShowCredits(false); setToast(null);
     }
@@ -299,7 +301,7 @@ export function App() {
     notify(`${AXES.find(axis=>axis.id===id).label} ripristinato`);
   };
   const startGesture = () => history.current.endGesture();
-  const gestures={begin:()=>{gestureBefore.current=stateRef.current;history.current.beginGesture();},end:()=>{history.current.endGesture(stateRef.current);setHistoryView(history.current.view);gestureBefore.current=null;},cancel:()=>{if(!gestureBefore.current)return;history.current.cancelGesture();stateRef.current=gestureBefore.current;setState(gestureBefore.current);setHistoryView(history.current.view);gestureBefore.current=null;}};
+  const gestures={begin:()=>{gestureBefore.current=stateRef.current;history.current.beginGesture();},end:()=>{history.current.endGesture(stateRef.current);gestureBefore.current=null;},cancel:()=>{if(!gestureBefore.current)return;history.current.cancelGesture();stateRef.current=gestureBefore.current;setState(gestureBefore.current);gestureBefore.current=null;}};
   const knob = (category, key, label, props = {}) => <Knob label={label} value={state[category][key]} onChange={v => field(category, key, v)} disabled={!canUse} onStart={startGesture} {...props} />;
 
   const presets = category => <Presets category={category} selected={category === 'product' ? mat.finish : state[category].preset} onChoose={id => choosePreset(category, id)} disabled={!canUse} />;
@@ -313,11 +315,31 @@ export function App() {
 
   // Orbit is inspection of the current look. Only explicit camera tools open CAM.
   contextRef.current.orbit=()=>{};
-  contextRef.current.select=()=>{if(!presentation)dispatchMenu({type:'open',id:'product'});};
-  contextRef.current.empty=()=>setHoverTarget(null);
-  contextRef.current.hover = target => {
-    if (presentation) return;
-    setHoverTarget(previous => !target ? null : previous?.id===target.id ? previous : target);
+  // The list and the hit-test select the same GLB material. Browsing does
+  // not create a variation, change UVs or switch the simple layout.
+  const selectSurface=(id,target)=>{
+    if(!canUse||recordingRef.current)return;
+    const meta=materials.find(m=>m.id===id);
+    if(!meta)return;
+    change(s=>{
+      const material=s.materials[id]||{};
+      if(target&&!presentation&&!target.uvChannels.includes(material.uvChannel)){
+        return {...s,selectedMaterial:id,materials:{...s.materials,[id]:{...material,uvChannel:target.uvChannel}}};
+      }
+      return s.selectedMaterial===id?s:{...s,selectedMaterial:id};
+    },null,false);
+    setChoosingMaterial(false);
+    selectCategory('product');
+    if(presentation){
+      const canVary=canVarySurface(meta,stateRef.current.materials[id]);
+      notify(`MAT · ${meta.label}${canVary?'':' · Modifica in Avanzate'}`,false,false,2100);
+    }
+  };
+  contextRef.current.select=selectSurface;
+  contextRef.current.empty=()=>{setHoverTarget(null);setChoosingMaterial(false);};
+  contextRef.current.hover=target=>{
+    if(!canUse||choosingMaterial||pendingAction||showCredits)return;
+    setHoverTarget(prev=>!target?null:prev?.id===target.id?prev:target);
   };
   const contextMaterial = materials.find(m=>m.id===hoverTarget?.id);
   const transformModel = (key, value) => change(s => ({ ...s, transform: { ...s.transform, [key]: value }, motion: { ...s.motion, playing: false } }), `transform.${key}`);
@@ -332,7 +354,14 @@ export function App() {
   };
 
   const groupMemory=useRef({});
-  const axisNavigation={active:activeCategory,opened:panelOpen&&!presentation,onChange:selectCategory,axes:state.axes,onDelta:(id,delta)=>setAxis(id,{delta}),onGenerate:randomize,onLock:id=>setAxis(id,{locked:!stateRef.current.axes[id].locked}),onReset:restoreAxis,materialEligible,materialResettable:!!selectedMaterial?.original,controlsDisabled:!canUse,disabled:recording!==null};
+  const quickChoice=presentation&&canUse&&choosingMaterial;
+  const toggleMaterial=()=>{
+    if(!canUse)return;
+    selectCategory('product');setToast(null);
+    setChoosingMaterial(open=>!open);
+  };
+  const axisNavigation={materialName:selectedMaterial?.label,materialOpen:quickChoice,
+    onMaterials:presentation?toggleMaterial:undefined,active:activeCategory,opened:panelOpen&&!presentation,onChange:selectCategory,axes:state.axes,onDelta:(id,delta)=>setAxis(id,{delta}),onGenerate:randomize,onLock:id=>setAxis(id,{locked:!stateRef.current.axes[id].locked}),onReset:restoreAxis,materialEligible,materialResettable:!!selectedMaterial?.original,controlsDisabled:!canUse,disabled:recording!==null};
   const currentAxis=AXES.find(a=>a.tab===activeCategory),contextTitle=technical?{model:'Modello',project:'Progetto',export:'Esporta'}[technical]:{product:'Materiali',scene:'Ambiente',lighting:'Luci',camera:'Camera',motion:'Effetti'}[activeCategory];
   const jumpTo=title=>{const area=document.getElementById('property-content'),section=[...(area?.querySelectorAll('.control-block')||[])].find(el=>el.getAttribute('aria-label')===title);section?.scrollIntoView({block:'start',behavior:'instant'});};
   useEffect(()=>{if(pendingSection&&!presentation){jumpTo(pendingSection);setPendingSection(null);}},[pendingSection,technical,presentation]);
@@ -346,20 +375,18 @@ export function App() {
   const pngSize=gpu?{width:canvas.current?.width||stats?.width,height:canvas.current?.height||stats?.height}:null;
   const frame=exportFrame(layout.width,layout.height,layout.insets,exportSettings);
 
+  const accent=sceneAccent(state.scene.ringColor);
   return <ControlGestureContext.Provider value={gestures}><main ref={studioRoot} className={`studio ${layout.bottom?'bottom-console':'side-console'} ${!presentation&&!layout.bottom&&layout.width-layout.insets.right<480?'compact-player':''} ${layout.resizing?'is-resizing':''} ${presentation ? 'is-presenting' : ''} ${status === 'fallback' ? 'is-fallback' : ''} ${state.render.alpha && gpu ? 'is-alpha' : ''} ${recording!==null?'is-recording':''}`}
-    style={{'--accent':sceneAccent(state.scene.ringColor),'--panel-gutter':`${WORKSPACE_TOKENS.gutter}px`,'--axis-target':`${WORKSPACE_TOKENS.axisTarget}px`,'--secondary-target':`${WORKSPACE_TOKENS.secondaryTarget}px`,'--workspace-min':`${WORKSPACE_TOKENS.sideMin}px`,'--workspace-width':layout.bottom?'100%':`${layout.insets.right}px`,'--console-size':`${layout.insets.bottom}px`,'--player-width':presentation||layout.bottom?'100%':`calc(100% - ${layout.insets.right}px)`,'--player-height':presentation||!layout.bottom?'100%':`calc(100% - ${layout.insets.bottom}px)`}}
+    style={{'--accent':accent,...cursorStyles(accent),'--panel-gutter':`${WORKSPACE_TOKENS.gutter}px`,'--axis-target':`${WORKSPACE_TOKENS.axisTarget}px`,'--secondary-target':`${WORKSPACE_TOKENS.secondaryTarget}px`,'--workspace-min':`${WORKSPACE_TOKENS.sideMin}px`,'--workspace-width':layout.bottom?'100%':`${layout.insets.right}px`,'--console-size':`${layout.insets.bottom}px`,'--player-width':presentation||layout.bottom?'100%':`calc(100% - ${layout.insets.right}px)`,'--player-height':presentation||!layout.bottom?'100%':`calc(100% - ${layout.insets.bottom}px)`}}
     onDragOver={e => { if (e.dataTransfer.types.includes('Files')) { e.preventDefault(); if(!recordingRef.current)setDraggingFile(true); } }} onDragLeave={e => { if (!e.currentTarget.contains(e.relatedTarget)) setDraggingFile(false); }} onDrop={e => { e.preventDefault(); setDraggingFile(false); if(recordingRef.current)return;const file = e.dataTransfer.files[0]; if (/\.(pvis|json)$/i.test(file?.name || '')) openProject(file); else importModel(file); }}>
     <div className="viewport">{status === 'fallback' && <picture className="fallback-render"><source media="(max-width: 899px)" srcSet="/assets/studio-fallback-mobile.webp" /><img src="/assets/studio-fallback.webp" decoding="async" alt="Riferimento statico del prodotto; non rappresenta la scena 3D corrente" /></picture>}<canvas ref={canvas} aria-label="Prodotto 3D. Trascina per orbitare, pizzica per avvicinare, tocca una superficie per selezionarla." /></div><ProgressiveBlur className="ui-scrim"/>
-    <header className="studio-header">
+    <header ref={header} className="studio-header">
     <img className="memento-wordmark" src="/assets/memento.svg" alt="Memento"/>
     <div className="topbar">
       {presentation && recording===null && <button className="quick-import" type="button" aria-label="Carica modello GLB" title="Carica modello GLB" onClick={()=>fileInput.current.click()} disabled={loadingModel}>
         <IconUpload size={19}/><span>Carica GLB</span>
       </button>}
       {!presentation && <ViewTools fullscreen={fullscreen} onFullscreen={toggleFullscreen} disabled={recording!==null}/>}
-    </div>
-    <div ref={historyBar} className="studio-history" aria-hidden={recording!==null} inert={recording!==null?true:undefined}>
-      <HistoryRail {...historyView} onSeek={seekHistory} disabled={recording!==null}/>
     </div>
     <button ref={visibilityButton} type="button" className="property-toggle"
       aria-label={presentation?'Apri controlli avanzati':'Chiudi controlli avanzati'}
@@ -444,6 +471,8 @@ export function App() {
       </TechnicalPanel>}
       </PanelGroups>}
       </div>
+      {quickChoice&&<QuickMaterials materials={materials} values={state.materials} selectedId={state.selectedMaterial}
+        onChoose={selectSurface} onDismiss={()=>setChoosingMaterial(false)}/>}
       <div className="global-generation"><GenerateDial delta={state.randomDelta} onDelta={value=>change(s=>({...s,randomDelta:value}),null,false)} onGenerate={()=>randomize()} disabled={!canUse} locked={recording!==null} activeCount={activeCount}/></div>
       <div className={presentation?'quick-axes':'axis-dock'}>
         {!presentation&&panelOpen&&<AxisActions key={currentAxis.id} axis={currentAxis} tools={axisNavigation}/>}
@@ -452,7 +481,8 @@ export function App() {
     </aside>
 
     {recording!==null&&<div className="recording-status" role="status"><span>Playblast {recording}%</span><button onClick={()=>recordAbort.current?.abort()}>Annulla</button></div>}
-    {!presentation && gpu && hoverTarget && contextMaterial && <div className="mesh-hover" ref={hoverMarker} style={{transform:`translate3d(${hoverTarget.x}px,${hoverTarget.y}px,0)`}} aria-hidden="true"><IconFocus2 size={22}/><span>{contextMaterial.label}</span></div>}
+    {gpu&&hoverTarget&&contextMaterial&&!quickChoice&&<div className="mesh-hover" ref={hoverMarker}
+      style={tipStyle(hoverTarget.x,hoverTarget.y)} aria-hidden="true"><span>{contextMaterial.label}</span></div>}
     {state.render.stats && !presentation && gpu && <output className="performance-hud" aria-label="Monitor rendering"><b>{stats?.idle?'Idle':stats?.fps?`${stats.fps} fps`:'— fps'}</b><span>{stats?.frameMs?`${stats.frameMs.toFixed(1)} ms · `:''}{stats?.width} × {stats?.height}</span><span>MSAA {stats?.samples?`${stats.samples}×`:'Off'} · {stats?.triangles?`${Math.round(stats.triangles/1000)}k tris`:''}</span></output>}
     {toast && <div className={`toast ${toast.bad ? 'bad' : ''}`} role="status">{toast.bad ? <IconAlertCircle size={18}/> : <IconCheck size={18}/>}<span>{toast.message}</span>{toast.recover&&<button onClick={undo}>Annulla</button>}</div>}
     {draggingFile && <div className="file-drop"><IconUpload size={36}/><span>Rilascia GLB o progetto</span></div>}

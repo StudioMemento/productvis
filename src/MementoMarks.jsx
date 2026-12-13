@@ -31,7 +31,7 @@ export function AxisMark({kind,value}){
         <rect className="delta-level" x={0} width={36} y={top} height={36*level/100}/>
         {level>0&&level<100&&<path className="delta-edge" d={`M0 ${top}H36`}/>}
       </g>
-      {kind==='global'&&<path className="spark-outline" d={shape}/>}
+      {kind==='global'&&<><path className="spark-keyline" d={shape}/><path className="spark-outline" d={shape}/></>}
     </>}
   </svg>;
 }

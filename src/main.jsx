@@ -5,5 +5,6 @@ import "./styles.css";
 import "./quick-controls.css";
 import "./inspector.css";
 import "./controls.css";
+import "./cursor.css";
 
 createRoot(document.getElementById("root")).render(<App/>);

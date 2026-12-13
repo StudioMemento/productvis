@@ -8,12 +8,11 @@ import {DEFAULT_STATE,PRESETS,clone} from '../src/state.js';
 import {AXES} from '../src/axisState.js';
 import {EFFECT_GROUPS} from '../src/objectEffectsState.js';
 import {TECHNICAL_MENUS} from '../src/workspaceMenu.js';
-import {historyLayout,historyIndex} from '../src/historyNavigation.js';
-const exports=`export {App} from './src/App.jsx';export {AxisDock,GenerateDial,ViewTools} from './src/AxisControls.jsx';export {CategoryNavigation} from './src/CategoryNavigation.jsx';export {StageLibrary} from './src/StageLibrary.jsx';export {CategoryPager} from './src/CategoryPager.jsx';export {ShaderControls} from './src/ShaderControls.jsx';export {CameraWorkspace} from './src/CameraWorkspace.jsx';export {AnimationControls} from './src/AnimationControls.jsx';export {MaterialPicker} from './src/MaterialPicker.jsx';export {Knob,Presets} from './src/Controls.jsx';export {WorkspaceResizeHandle} from './src/WorkspaceResize.jsx';export {HistoryRail} from './src/HistoryRail.jsx';export {DeltaIcon,deltaFromDrag} from './src/DeltaIcon.jsx';`;
+const exports=`export {App} from './src/App.jsx';export {AxisDock,GenerateDial,ViewTools} from './src/AxisControls.jsx';export {CategoryNavigation} from './src/CategoryNavigation.jsx';export {StageLibrary} from './src/StageLibrary.jsx';export {CategoryPager} from './src/CategoryPager.jsx';export {ShaderControls} from './src/ShaderControls.jsx';export {CameraWorkspace} from './src/CameraWorkspace.jsx';export {AnimationControls} from './src/AnimationControls.jsx';export {MaterialPicker} from './src/MaterialPicker.jsx';export {Knob,Presets} from './src/Controls.jsx';export {WorkspaceResizeHandle} from './src/WorkspaceResize.jsx';export {QuickMaterials} from './src/QuickMaterials.jsx';export {DeltaIcon,deltaFromDrag} from './src/DeltaIcon.jsx';`;
 const bundle=await build({stdin:{contents:exports,resolveDir:process.cwd(),loader:'jsx'},bundle:true,platform:'node',format:'cjs',jsx:'automatic',external:['react','react/*','react-dom/*','three','three/*'],write:false,logLevel:'silent'});
 const mod={exports:{}},require=createRequire(import.meta.url);
 new Function('require','module','exports',bundle.outputFiles[0].text)(require,mod,mod.exports);
-const {App,AxisDock,GenerateDial,ViewTools,CategoryNavigation,StageLibrary,CategoryPager,ShaderControls,CameraWorkspace,AnimationControls,MaterialPicker,Knob,Presets,WorkspaceResizeHandle,HistoryRail}=mod.exports;
+const {App,AxisDock,GenerateDial,ViewTools,CategoryNavigation,StageLibrary,CategoryPager,ShaderControls,CameraWorkspace,AnimationControls,MaterialPicker,Knob,Presets,WorkspaceResizeHandle,QuickMaterials}=mod.exports;
 const html=(Component,props={})=>renderToStaticMarkup(React.createElement(Component,props));
 const count=(s,re)=>(s.match(re)||[]).length;
 function restored(id){
@@ -29,21 +28,21 @@ function atViewport(width,height,render=()=>html(App)){
   globalThis.innerWidth=width;globalThis.innerHeight=height;
   try{return render();}finally{if(previous.width===undefined)delete globalThis.innerWidth;else globalThis.innerWidth=previous.width;if(previous.height===undefined)delete globalThis.innerHeight;else globalThis.innerHeight=previous.height;}
 }
-test('simple mode has a single toolbar on all screens and header history above the main action',()=>{
+test('simple mode has one toolbar, a material chooser and no history controls',()=>{
   const s=atViewport(390,844);
   assert.deepEqual(TECHNICAL_MENUS,['model','project','export']);
   assert.equal(count(s,/data-tech=/g),3);assert.equal(count(s,/data-category=/g),5);
-  assert.equal(count(s,/role="slider"/g),7);
+  assert.equal(count(s,/role="slider"/g),6);
   assert.ok(s.includes('/assets/memento-icon.svg'));assert.ok(s.includes('/assets/memento.svg'));
-  assert.equal(count(s,/aria-label="Cronologia modifiche"/g),1);
+  assert.equal(count(s,/aria-label="Cronologia modifiche"/g),0);
   assert.ok(s.includes('Apri controlli avanzati'));assert.ok(s.includes('aria-controls="property-content"'));
-  assert.ok(s.indexOf('class="history-rail"')<s.indexOf('id="productvis-controls"'));
+  assert.ok(!s.includes('history-rail')&&!s.includes('studio-history'));
   assert.ok(s.indexOf('class="property-toggle"')<s.indexOf('id="productvis-controls"'));
   assert.ok(s.indexOf('class="global-generation"')<s.indexOf('id="productvis-navigation"'));
   assert.ok(s.includes('class="quick-import"'));
   assert.ok(s.includes('class="console-header" hidden="" inert=""'));
   assert.ok(!s.includes('id="controls-product"'));
-  assert.ok(s.indexOf('class="history-rail"')<s.indexOf('id="productvis-navigation"'));
+  assert.ok(s.includes('aria-label="Scegli materiale"'));
   assert.equal(count(s,/role="separator"/g),1);
   assert.equal(count(atViewport(844,390),/data-category=/g),5);
   assert.equal(count(atViewport(1440,900),/data-category=/g),5);
@@ -125,16 +124,25 @@ test('each integrated axis routes delta and generation independently; its label 
   });
   assert.deepEqual(calls,AXES.flatMap(a=>[['delta',a.id,23],['generate',a.id],['context',a.tab],['context',a.tab],['lock',a.id],['reset',a.id]]));
 });
-test('history exposes a single slider with a growing fill and dot, without directional buttons',()=>{
-  const start=html(HistoryRail,{cursor:0,labels:['Materiale','Luce']}),end=html(HistoryRail,{cursor:2,labels:['Materiale','Luce']});
-  assert.equal(count(start,/<button/g),0);assert.equal(count(start,/role="slider"/g),1);
-  assert.equal(count(start,/history-point future/g),2);
-  assert.equal(count(end,/history-point past/g),3);
-  assert.equal(count(end,/history-point future/g),0);
-  assert.ok(start.includes('width:0'));assert.ok(end.includes('width:72px'));
-  assert.ok(end.includes('2 di 2 · Luce'));assert.ok(end.includes('aria-label="Posizione cronologia"'));
-  const empty=html(HistoryRail,{cursor:0,labels:[]});
-  assert.ok(empty.includes('aria-disabled="true"'));assert.ok(empty.includes('aria-valuemax="0"'));
+test('quick MAT distinguishes the list trigger from variation and restores its expanded state',()=>{
+  let varied=0,opened=0,context='none';
+  const props={materialName:'Ruote',materialOpen:true,onMaterials:()=>opened++,onGenerate:()=>varied++,onChange:id=>context=id};
+  const tree=CategoryNavigation(props);
+  const [icon,trigger]=tree.props.children[0].props.children;
+  assert.equal(trigger.props['aria-expanded'],true);
+  assert.equal(trigger.props['aria-controls'],'quick-materials');
+  assert.equal(trigger.props['aria-description'],'Ruote');
+  trigger.props.onClick();assert.equal(opened,1);assert.equal(varied,0);
+  icon.props.onGenerate();assert.equal(opened,1);assert.equal(varied,1);
+  icon.props.onContext();assert.equal(context,'product');
+});
+test('quick materials display the entire model, flag manual surfaces and select exactly one',()=>{
+  const materials=[{id:'door',label:'Carrozzeria',lit:true},{id:'wheel',label:'Cerchi'},{id:'w',label:'Vetri'}];
+  const values={door:{color:'#cccccc'},wheel:{color:'#eeeeee'},w:{opacity:.4}};
+  const s=html(QuickMaterials,{materials,values,selectedId:'wheel'});
+  assert.equal(count(s,/aria-pressed=/g),3);assert.equal(count(s,/aria-pressed="true"/g),1);
+  assert.equal(count(s,/Solo avanzate/g),1);
+  assert.ok(s.includes('Cerchi')&&s.includes('Vetri')&&s.includes('#eeeeee'));
 });
 test('resize semantics and fullscreen remain available',()=>{
   for(const bottom of [false,true]){
@@ -219,7 +227,7 @@ test('starts simple and only the fixed disclosure opens the advanced controls',(
     assert.equal(nav(tree).props.active,axis.tab);assert.equal(nav(tree).props.opened,false);
     assert.equal(content(tree).props.inert,true);
   }
-  const rail=find(tree,n=>n.type===app.exports.HistoryRail);rail.props.onSeek(0,{quiet:true});
+  assert.equal(find(tree,n=>n.props?.className==='studio-history'),undefined);
   tree=render();assert.equal(content(tree).props.inert,true);
   arrow(tree).props.onClick();tree=render();
   assert.equal(content(tree).props.inert,undefined);
@@ -235,53 +243,6 @@ test('starts simple and only the fixed disclosure opens the advanced controls',(
   assert.equal(find(tree,n=>n.props?.['data-tech']==='project').props['aria-expanded'],true);
 });
 
-test('history fits between the header controls, including dense edits on small screens',()=>{
-  for(const width of [80,160,320,640,1366])for(const total of [0,1,5,20,80]){
-    const layout=historyLayout(width,total,width/2-15);
-    assert.ok(layout.start>0);assert.ok(layout.start+layout.span<width);
-    assert.equal(historyIndex(-1,layout,total),0);
-    assert.equal(historyIndex(width+1,layout,total),total);
-    for(let i=0;i<=total;i++)
-      assert.equal(Math.round(historyIndex(layout.start+layout.step*i,layout,total)),i);
-    if(layout.step<7&&layout.step>1)assert.ok(layout.stride>1);
-  }
-  const end=html(HistoryRail,{cursor:5,labels:['A','B','C','D','E']});
-  assert.equal(count(end,/class="history-dot"/g),1);
-  assert.ok(end.includes('data-at-present="true"'));assert.ok(end.includes('Presente'));
-  assert.ok(!end.includes('history-caption'));assert.ok(end.includes('a sinistra per tornare indietro'));
-});
-
-const historyGesture=(cursor=5,extra={})=>{
-  const calls=[],tree=hooked.exports.HistoryRail({cursor,labels:['A','B','C','D','E'],onSeek:index=>calls.push(index),...extra});
-  const p=tree.props.children.props;
-  const event={button:0,pointerId:1,clientX:282,preventDefault(){},stopPropagation(){},currentTarget:{focus(){},setPointerCapture(){},getBoundingClientRect(){return {left:100,width:200};}}};
-  return {p,event,calls};
-};
-test('history drags continuously and restores only the selected release, bounded at the present',()=>{
-  const h=historyGesture();h.p.onPointerDown(h.event);
-  for(const clientX of [160,248,224,140,100])h.p.onPointerMove({...h.event,clientX});
-  assert.deepEqual(h.calls,[],'no expensive scene restores while moving');
-  h.p.onPointerUp({...h.event,clientX:310});assert.deepEqual(h.calls,[],'present remains a no-op');
-  const undo=historyGesture();undo.p.onPointerDown(undo.event);undo.p.onPointerMove({...undo.event,clientX:216});
-  assert.deepEqual(undo.calls,[]);undo.p.onPointerUp({...undo.event,clientX:216});assert.deepEqual(undo.calls,[3]);
-  const redo=historyGesture(3);redo.p.onPointerDown(redo.event);redo.p.onPointerMove({...redo.event,clientX:282});redo.p.onPointerUp({...redo.event,clientX:282});assert.deepEqual(redo.calls,[5]);
-});
-test('history taps existing slots; cancellation never restores an intermediate scene',()=>{
-  const empty=historyGesture();const tap={...empty.event,clientX:282};empty.p.onPointerDown(tap);empty.p.onPointerUp(tap);assert.deepEqual(empty.calls,[]);
-  const past=historyGesture();const slot={...past.event,clientX:216};past.p.onPointerDown(slot);past.p.onPointerUp(slot);assert.deepEqual(past.calls,[3]);
-  for(const method of ['onPointerCancel','onLostPointerCapture','onKeyDown']){
-    const h=historyGesture();h.p.onPointerDown(h.event);h.p.onPointerMove({...h.event,clientX:272});
-    h.p[method]({...h.event,key:'Escape'});assert.deepEqual(h.calls,[]);
-    h.p.onPointerUp(h.event);assert.deepEqual(h.calls,[]);
-  }
-  const disabled=historyGesture(5,{disabled:true});disabled.p.onPointerDown(disabled.event);disabled.p.onPointerMove({...disabled.event,clientX:100});disabled.p.onPointerUp(disabled.event);assert.deepEqual(disabled.calls,[]);
-});
-test('history keyboard navigation obeys both endpoints and does not seek for unrelated keys',()=>{
-  const h=historyGesture();
-  for(const key of ['ArrowRight','ArrowUp','PageUp','End','a'])h.p.onKeyDown({...h.event,key});assert.deepEqual(h.calls,[]);
-  for(const key of ['ArrowLeft','Home','PageDown'])h.p.onKeyDown({...h.event,key});assert.deepEqual(h.calls,[4,0,0]);
-  const start=historyGesture(0);for(const key of ['ArrowLeft','Home','PageDown'])start.p.onKeyDown({...start.event,key});assert.deepEqual(start.calls,[]);
-});
 test('all five axes and the global button fill bottom up with exact endpoints',()=>{
   for(const kind of ['mat','env','light','cam','fx','global'])for(const value of [0,1,35,50,99,100]){
     const s=html(mod.exports.DeltaIcon,{kind,label:kind,value});

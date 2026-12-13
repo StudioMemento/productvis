@@ -1,4 +1,7 @@
-import { BLUR_MASK } from './blurProfile.js';
-export function ProgressiveBlur({ className = '' }) {
-  return <div className={`progressive-blur ${className}`} style={className==='ui-scrim'?{'--blur-mask':BLUR_MASK}:undefined} aria-hidden="true"><i/></div>;
+import { blurLayers } from './blurProfile.js';
+
+export function ProgressiveBlur({className=''}){
+  return <div className={`progressive-blur ${className}`} aria-hidden="true">
+    {blurLayers.map(({radius,mask})=><i key={radius} style={{'--radius':radius+'px','--mask':mask}}/>)}
+  </div>;
 }

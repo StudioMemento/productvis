@@ -5,7 +5,7 @@ import {createEnvironmentStage} from '../src/environmentStage.js';
 import {StudioEngine} from '../src/engine.js';
 import {DEFAULT_STATE,clone,applyPreset,makeProject,validateProject} from '../src/state.js';
 import {generateAxes} from '../src/axisGeneration.js';
-import {historyPosition,historyWheelDistance} from '../src/historyNavigation.js';
+import {blurLayers} from '../src/blurProfile.js';
 
 test('floor texel density increases fourfold with mipmaps and bounded mobile maps',()=>{
   for(const coarse of [false,true]){
@@ -49,12 +49,15 @@ test('new atmosphere uniforms update in place, pause, record, restore and dispos
     StudioEngine.prototype.disposeObject.call({},stage.group);assert.equal(disposed,3);
   }
 });
-test('tactile history has fractional motion and consistent bounded wheel units',()=>{
-  assert.equal(historyPosition(3,6,5),2.75);assert.equal(historyPosition(3,-12,5),3.5);
-  assert.equal(historyPosition(0,200,5),0);assert.equal(historyPosition(5,-200,5),5);
-  assert.equal(historyWheelDistance({deltaX:0,deltaY:2,deltaMode:1}),16);
-  assert.equal(historyWheelDistance({deltaX:-32,deltaY:1,deltaMode:0}),-16);
-  assert.equal(historyWheelDistance({deltaX:0,deltaY:500,deltaMode:0}),48);
+test('the transparent blur ramps are progressive on both axes with no colour overlay',()=>{
+  assert.equal(blurLayers.length,4);
+  let prev=0;
+  for(const {radius,mask} of blurLayers){
+    assert.ok(radius>prev);prev=radius;
+    const stops=[...mask.matchAll(/rgba\(0,0,0,([.\d]+)\).*?reach\)\*([.\d]+)/g)].map(([,alpha,x])=>[Number(alpha),Number(x)]);
+    assert.equal(stops.length,21);assert.equal(stops[0][0],0);assert.equal(stops.at(-1)[0],1);
+    assert.ok(stops.every(([a,x],i)=>!i||a>=stops[i-1][0]&&x>stops[i-1][1]));
+  }
 });
 
 // Rain keeps working after removal of the skyline, including legacy parameters.

@@ -1,11 +1,17 @@
 /* One set of optical marks for both modes. Physical targets stay larger. */
 .studio{--primary-size:56px;--local-size:50px;--primary-gap:16px}
-.is-presenting{--primary-size:65px;--safe-bottom:max(21px,env(safe-area-inset-bottom))}
-.is-presenting :is(.property-content,.ui-scrim){display:none}
+/* Move only the lower row. Offsetting its margin with the same amount
+   keeps the Sparkle centre and the camera's framing identical. */
+.is-presenting{
+  --primary-size:65px;--spark-inset:21px;--dock-gap:16px;
+  --safe-bottom:max(6px,env(safe-area-inset-bottom));
+  --primary-gap:calc(var(--dock-gap) + max(var(--spark-inset),env(safe-area-inset-bottom)) - var(--safe-bottom))
+}
+.is-presenting .property-content{display:none}
 .control-column{position:absolute;display:flex;flex-direction:column;z-index:5;min-width:0;container:workspace / inline-size}
 .is-presenting .control-column{
   left:50%;bottom:0;transform:translateX(-50%);align-items:center;width:min(494px,100%);height:auto;
-  padding:0 12px var(--safe-bottom);gap:var(--primary-gap);pointer-events:none;text-shadow:0 1px 5px #000b
+  padding:0 12px var(--safe-bottom);gap:var(--primary-gap);pointer-events:none;text-shadow:0 1px 2px #000e,0 0 4px #000a
 }
 .is-presenting .control-column button{pointer-events:auto}
 .quick-axes,.axis-tabs{width:100%}
@@ -14,14 +20,14 @@
 .axis-tab:is(:focus-within,:hover){z-index:3}
 .axis-name{
   min-height:26px;min-width:44px;font:400 11px/1.1 var(--display);letter-spacing:.105em;text-indent:.105em;
-  color:var(--ink);transition:color .22s,letter-spacing .24s var(--ease)
+  color:var(--ink);text-shadow:inherit;transition:color .22s,letter-spacing .24s var(--ease)
 }
 .tab-actions{display:flex;align-items:center;justify-content:center;max-width:68px;width:100%}
-.tab-actions .icon-button{width:50%;height:34px;color:#c5c9cc;opacity:.86;border-radius:0}
+.tab-actions .icon-button{width:50%;height:34px;color:#ddd;opacity:.95;border-radius:0}
 .tab-actions .icon-button:is([aria-pressed=true],:focus-visible){color:var(--accent);opacity:1}
 .tab-actions button:first-child svg{transform:translateX(2px)}
 .tab-actions button:last-child svg{transform:translateX(-2px)}
-.tab-actions button svg{filter:drop-shadow(0 1px 2px #0008)}
+.tab-actions button svg{filter:drop-shadow(0 1px 2px #000e) drop-shadow(0 0 1px #0008)}
 .global-generation{position:relative;flex:none;z-index:4;width:var(--primary-size);height:var(--primary-size)}
 .generate-dial{width:100%;height:100%}
 .axis-mark{display:block;width:100%;height:100%;overflow:visible}
@@ -41,13 +47,12 @@
 .axis-name:focus-visible,.delta-icon:focus-visible+.axis-name{color:var(--accent)}
 .axis-tab.selected-context:not(.locked) .axis-mark{filter:drop-shadow(0 0 10px var(--aura))}
 .global-generation .delta-icon{color:var(--accent);width:100%;height:100%}
-.global-generation .axis-mark{width:85%;height:85%;filter:drop-shadow(0 1px 3px #07080ae0) drop-shadow(0 0 9px var(--glow))}
+.global-generation .axis-mark{width:85%;height:85%;filter:none;animation:none}
 .global-generation .delta-base{fill-opacity:.13}
 .spark-outline{stroke:currentColor;stroke-width:1.55;stroke-linejoin:miter;stroke-miterlimit:9;fill:none}
-.global-generation .delta-icon::before{
-  content:"";position:absolute;z-index:-1;inset:-38%;background:radial-gradient(closest-side,#07080a80,transparent 83%),radial-gradient(closest-side,var(--aura),transparent);
-  opacity:.9;transition:opacity .24s;pointer-events:none
-}
+.spark-keyline{fill:none;stroke:#0a0a0a85;stroke-width:2.55;stroke-linejoin:round}
+.global-generation .is-flashing .axis-mark{animation:spark-tap .26s var(--ease)}
+@keyframes spark-tap{0%{transform:scale(.88)}60%{transform:scale(1.09)}100%{transform:scale(1)}}
 .delta-icon.is-locked,.axis-tab.locked .axis-name{color:#93979d}
 .delta-icon.is-locked .axis-mark{opacity:.79}
 .delta-icon.is-flashing,.delta-icon.is-dragging{color:var(--accent)}
@@ -74,20 +79,58 @@
   .axis-tab:not(.locked):hover :is(.delta-icon,.axis-name){color:var(--accent)}
   .axis-tab .tab-actions .icon-button:hover{background:none;color:var(--accent);opacity:1}
   .delta-icon:hover:not(:disabled,.is-locked,.is-dragging) .axis-mark{transform:translateY(-2px) scale(1.06);filter:drop-shadow(0 1px 10px var(--glow))}
-  .global-generation .delta-icon:hover::before{opacity:1}
-  .global-generation .delta-icon:hover:not(:disabled,.is-dragging) .axis-mark{transform:rotate(5deg) scale(1.1);filter:drop-shadow(0 1px 3px #07080ad9) drop-shadow(0 0 11px var(--glow))}
+  .global-generation .delta-icon:hover:not(:disabled,.is-dragging) .axis-mark{transform:rotate(5deg) scale(1.1);filter:none}
   .delta-icon:hover:not(.is-dragging) .delta-help:not(.has-feedback){opacity:1;visibility:visible;transition-delay:.72s}
 }
 @media(max-width:620px){
-  .is-presenting{--primary-size:61px;--primary-gap:15px;--local-size:46px;--safe-bottom:max(15px,env(safe-area-inset-bottom))}
+  .is-presenting{--primary-size:61px;--dock-gap:15px;--spark-inset:15px;--local-size:46px}
   .is-presenting .control-column{padding-inline:7px}.axis-name{font-size:10px;min-height:23px}
 }
 @media(max-height:600px){
   .studio{--primary-size:42px}
-  .is-presenting{--primary-size:54px;--primary-gap:9px;--local-size:44px;--safe-bottom:max(7px,env(safe-area-inset-bottom))}
+  .is-presenting{--primary-size:54px;--dock-gap:9px;--spark-inset:7px;--local-size:44px;--safe-bottom:max(3px,env(safe-area-inset-bottom))}
   .axis-name{min-height:22px;font-size:10px}.tab-actions .icon-button{height:28px}
 }
 @media(max-height:440px){
-  .is-presenting{--primary-size:50px;--primary-gap:5px;--local-size:40px;--safe-bottom:max(4px,env(safe-area-inset-bottom))}
+  .is-presenting{--primary-size:50px;--dock-gap:5px;--spark-inset:4px;--local-size:40px;--safe-bottom:max(2px,env(safe-area-inset-bottom))}
   .axis-name{min-height:19px}.tab-actions .icon-button{height:26px}
+}
+
+.choose-material{position:relative;display:grid;place-items:center;min-width:60px}
+.choose-material>svg{position:absolute;filter:drop-shadow(0 1px 1px #000b);left:calc(50% + 21px);top:50%;transform:translateY(-50%) rotate(90deg);transition:transform .18s}
+.choose-material[aria-expanded=true]>svg{transform:translateY(-50%) rotate(-90deg)}
+.quick-materials{
+  position:absolute;z-index:9;pointer-events:auto;left:calc(50% - 338px);
+  bottom:calc(100% - var(--primary-size) - 5px);width:280px;
+  max-height:min(350px,calc(100dvh - 100% - var(--top) - 4px));
+  display:flex;flex-direction:column;background:#151515fa;clip-path:var(--cut);
+  padding:0 10px 11px 14px;text-shadow:none;text-align:left;animation:panel-in .17s var(--ease)
+}
+.quick-materials header{flex:none;height:48px;display:flex;align-items:center}
+.quick-materials .context-title{font-size:12px}
+.quick-list{position:relative;min-height:0;overflow:auto;overscroll-behavior:contain;touch-action:pan-y;
+  scrollbar-color:#ffffff40 transparent;scrollbar-width:thin;padding-right:4px}
+.quick-list h3{font-size:11px;font-weight:510;color:var(--soft);padding:9px 5px 5px}
+.quick-list section+section{margin-top:5px;border-top:1px solid var(--line)}
+.quick-list button{display:flex;align-items:center;width:100%;gap:9px;min-height:37px;
+  padding:7px 8px;clip-path:var(--cut);font-size:12px;text-align:left;color:var(--ink)}
+.quick-list button span{margin-right:auto;overflow-wrap:anywhere}
+.quick-list i{flex:none;width:14px;height:14px;clip-path:var(--sample-cut);box-shadow:inset 0 0 0 1px #ffffff30}
+.quick-list small{flex:none;font-size:10px;color:var(--muted)}
+.quick-list button[aria-pressed=true]{color:var(--accent);background:var(--warm)}
+.quick-list button:is(:hover,:focus-visible){color:var(--accent);background:var(--hover);text-decoration:none}
+.quick-list button:focus-visible i{transform:scale(1.15)}
+.is-fallback:has(.quick-materials) .gpu-note{visibility:hidden}
+.is-presenting:has(.quick-materials) .delta-help{display:none}
+@media(max-width:700px){
+  .quick-materials{left:50%;translate:-50% 0;bottom:calc(100% + 9px);width:min(310px,calc(100vw - 32px));
+    max-height:min(330px,calc(100dvh - 100% - var(--top) - 60px))}
+}
+@media(max-height:460px){
+  .quick-materials{left:auto;right:calc(50% + 35px);translate:0;bottom:calc(100% - var(--primary-size));max-height:calc(100dvh - 100% - var(--top));width:min(272px,calc(50vw - 46px))}
+  .quick-materials header{height:36px}.quick-list button{min-height:32px}
+}
+
+@media(max-height:460px) and (max-width:480px){
+  .quick-materials{right:50%;translate:50% 0;width:min(280px,calc(100vw - 26px))}
 }

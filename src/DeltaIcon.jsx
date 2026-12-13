@@ -9,11 +9,11 @@ export function deltaFromDrag(start,distance,fine=false,travel=100/.75) {
   return Math.round(Math.max(0,Math.min(100,start+distance*scale)));
 }
 
-export function DeltaIcon({kind,label,value,compact=false,onChange,onGenerate,onContext,disabled=false,blocked=false,locked=false,blockedReason}){
+export function DeltaIcon({kind,label,targetName,value,compact=false,onChange,onGenerate,onContext,disabled=false,blocked=false,locked=false,blockedReason}){
   const gesture=useRef(null),suppressClick=useRef(false),flashTimer=useRef(null);
   const [dragging,setDragging]=useState(false),[flashing,setFlashing]=useState(false),[feedback,setFeedback]=useState('');
   const primary=kind==='global';
-  const hint=primary?'Tocca per variare la scena':'Tocca per variare';
+  const hint=primary?'Tocca per variare la scena':targetName?`Varia · ${targetName}`:'Tocca per variare';
   useEffect(()=>()=>clearTimeout(flashTimer.current),[]);
   const generate=()=>{
     clearTimeout(flashTimer.current);

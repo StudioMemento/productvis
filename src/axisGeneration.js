@@ -18,7 +18,10 @@ const shifted=(value,span,amount,random,min,max)=>{
 const rotate=(degrees)=>((degrees+180)%360+360)%360-180;
 
 export function canGenerateMaterial(state,materials=[]) {
-  const meta=materials.find(m=>m.id===state.selectedMaterial),current=state.materials[state.selectedMaterial];
+  return canVarySurface(materials.find(m=>m.id===state.selectedMaterial),state.materials[state.selectedMaterial]);
+}
+
+export function canVarySurface(meta,current){
   return !!(meta&&current&&meta.lit!==false&&!['glass','lights'].includes(materialFamily(meta))&&
     (meta.original?.opacity??1)>=.98&&(current.opacity??1)>=.98&&
     (meta.original?.transmission??0)<.1&&(current.transmission??0)<.1);

@@ -1,3 +1,4 @@
+import {bindSurfaceInput} from './surfaceInput.js';
 import * as THREE from 'three';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
@@ -48,7 +49,7 @@ export class StudioEngine {
     this.motionPreference = window.matchMedia('(prefers-reduced-motion: reduce)');
     this.motionPreferenceChanged = () => this.invalidate();
     this.motionPreference.addEventListener?.('change', this.motionPreferenceChanged);
-    this.localPlanes = []; this.worldPlanes = []; this.hoverTime = 0;
+    this.localPlanes = []; this.worldPlanes = []; 
     this.sectionHelpers = new THREE.Group(); this.scene.add(this.sectionHelpers);
     this.camera = new THREE.PerspectiveCamera(35, 1, .05, 200);
     this.camera.position.set(6, 2.5, 7);
@@ -63,23 +64,15 @@ export class StudioEngine {
     this.selectionColor = new THREE.Color('#603000');
     this.focusPoint = new THREE.Vector3();
     this.lastFrame = performance.now();
-    this.pointerDown = e => { this.pointerStart = [e.clientX, e.clientY]; this.hoverTimer && clearTimeout(this.hoverTimer); this.events.onHover?.(null); };
-    this.pointerUp = e => {
-      if (!this.renderer || !this.pointerStart || Math.hypot(e.clientX - this.pointerStart[0], e.clientY - this.pointerStart[1]) > 7) return;
-      if (!this.presentation && !this.recording) this.pick(e, this.focusMode ? 'focus' : 'select'); this.pointerStart = null;
-    };
-    this.doubleClick = e => { if (!this.presentation && !this.recording) this.pick(e, 'focus'); };
-    this.canvas.addEventListener('pointerdown', this.pointerDown);
-    this.canvas.addEventListener('pointerup', this.pointerUp);
-    this.canvas.addEventListener('dblclick', this.doubleClick);
-    this.pointerMove = e => {
-      if (e.pointerType !== 'mouse' || e.buttons || this.manual || this.presentation || this.focusMode) return;
-      this.events.onPointerPosition?.(e.clientX, e.clientY);
-      if (performance.now() - this.hoverTime < 100) return;
-      this.hoverTime = performance.now(); this.pick(e, 'hover');
-    };
-    this.pointerLeave = () => { clearTimeout(this.hoverTimer); this.events.onHover?.(null); };
-    this.canvas.addEventListener('pointermove', this.pointerMove); this.canvas.addEventListener('pointerleave', this.pointerLeave);
+    this.detachSurfaceInput=bindSurfaceInput(this.canvas,{
+      enabled:()=>!!this.renderer&&this.ready&&!this.recording&&!this.contextUnavailable,
+      dragging:()=>this.manual,
+      focusing:()=>this.focusMode,
+      simple:()=>this.presentation,
+      clear:()=>this.events.onHover?.(null),
+      move:(x,y)=>this.events.onPointerPosition?.(x,y),
+      pick:(event,action)=>this.pick(event,action)
+    });
     this.contextLost = e => { e.preventDefault(); this.contextUnavailable = true; this.loop?.setPaused(true); this.events.onStatus?.('fallback'); this.events.onError?.('Il contesto 3D è stato interrotto. Ricarica l’anteprima per riprovare.'); };
     this.canvas.addEventListener('webglcontextlost', this.contextLost);
     this.setupRenderer(); this.setupLights(); this.setupFloor();
@@ -826,15 +819,14 @@ export class StudioEngine {
 
   dispose() {
     this.disposed = true; this.loadToken++; this.loadAbort?.abort(); this.loop?.dispose();
-    clearTimeout(this.hoverTimer);
-    this.canvas.removeEventListener('pointermove', this.pointerMove); this.canvas.removeEventListener('pointerleave', this.pointerLeave);
+    this.detachSurfaceInput?.();
     document.removeEventListener('visibilitychange', this.visibilityChanged);
     this.motionPreference.removeEventListener?.('change', this.motionPreferenceChanged);
     this.stageEnvironment?.dispose();
     this.effects?.dispose();this.releaseInspection();
     this.animations?.dispose();this.contactShadow?.dispose();
     this.resizeObserver.disconnect(); this.controls?.dispose(); this.draco?.dispose();
-    this.canvas.removeEventListener('pointerdown', this.pointerDown); this.canvas.removeEventListener('pointerup', this.pointerUp); this.canvas.removeEventListener('dblclick', this.doubleClick); this.canvas.removeEventListener('webglcontextlost', this.contextLost);
+    this.canvas.removeEventListener('webglcontextlost', this.contextLost);
     this.disposeObject(this.scene); this.reflector?.dispose(); this.composer?.dispose(); this.bokeh?.dispose(); this.bloom?.dispose(); this.grade?.dispose(); this.outputPass?.dispose(); this.environmentTarget?.dispose(); this.key.shadow.dispose(); this.renderer?.dispose();
   }
 }

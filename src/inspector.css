@@ -1,23 +1,43 @@
-/* One feathered surface, aligned with the actual renderer inset. */
-.side-console{--blend-reach:clamp(140px,18vw,290px);--blur-direction:90deg}
-.bottom-console{--blend-reach:124px;--blur-direction:180deg;--gut:16px}
+/* Blur and colour are independent. In quick view the four progressively
+   softer passes sample only the live scene. No dark overlay is painted. */
+.side-console{--blend-reach:clamp(160px,17vw,300px);--blur-direction:90deg}
+.bottom-console{--blend-reach:126px;--blur-direction:180deg;--gut:16px}
 .bottom-console:not(.is-presenting){--primary-size:48px}
-.ui-scrim{position:absolute;z-index:1;pointer-events:none}
-.side-console .ui-scrim{inset:0 0 0 auto;width:calc(var(--workspace-width) + var(--blend-reach))}
-.bottom-console .ui-scrim{inset:auto 0 0;height:calc(var(--console-size) + var(--blend-reach))}
+.ui-scrim{position:absolute;z-index:1;pointer-events:none;overflow:hidden}
+.side-console:not(.is-presenting) .ui-scrim{inset:0 0 0 auto;width:calc(var(--workspace-width) + var(--blend-reach))}
+.bottom-console:not(.is-presenting) .ui-scrim{inset:auto 0 0;height:calc(var(--console-size) + var(--blend-reach))}
+.is-presenting .ui-scrim{
+  --blur-direction:180deg;--blend-reach:calc(var(--local-size) + 108px);
+  inset:auto 0 0;height:calc(var(--blend-reach) + var(--safe-bottom))
+}
 .ui-scrim i{
-  display:block;position:absolute;inset:0;
-  background:rgb(8 10 12 / .83);-webkit-backdrop-filter:blur(27px);backdrop-filter:blur(27px);
-  -webkit-mask-image:var(--blur-mask);mask-image:var(--blur-mask)
+  display:block;position:absolute;inset:0;background:none;
+  -webkit-backdrop-filter:blur(var(--radius));backdrop-filter:blur(var(--radius));
+  -webkit-mask-image:var(--mask);mask-image:var(--mask)
+}
+.side-console:not(.is-presenting) .ui-scrim i{width:calc(var(--blend-reach) + 6px)}
+.bottom-console:not(.is-presenting) .ui-scrim i{height:calc(var(--blend-reach) + 6px)}
+/* Dither only the fade. Under controls the surface is opaque neutral grey. */
+.studio:not(.is-presenting) .ui-scrim::after{
+  content:"";position:absolute;inset:0;background:var(--surface);
+  -webkit-mask:var(--panel-mask);mask:var(--panel-mask)
+}
+.side-console .ui-scrim{
+  --panel-mask:url('./feather-side.png') left top/var(--blend-reach) 176px repeat-y,
+    linear-gradient(#000 0 0) right top/calc(100% - var(--blend-reach) + 1px) 100% no-repeat
+}
+.bottom-console .ui-scrim{
+  --panel-mask:url('./feather-bottom.png') left top/176px var(--blend-reach) repeat-x,
+    linear-gradient(#000 0 0) left bottom/100% calc(100% - var(--blend-reach) + 1px) no-repeat
 }
 .studio:not(.is-presenting) .control-column{padding-inline:var(--gut);gap:10px}
-.side-console:not(.is-presenting) .control-column{inset:calc(var(--top) + 60px) 0 var(--safe-bottom) auto;width:var(--workspace-width)}
+.side-console:not(.is-presenting) .control-column{inset:calc(var(--top) + 60px) 0 max(5px,env(safe-area-inset-bottom)) auto;width:var(--workspace-width)}
 .bottom-console:not(.is-presenting) .control-column{
   inset:auto 0 0;height:var(--console-size);padding-left:max(var(--gut),env(safe-area-inset-left));
   padding-right:max(var(--gut),env(safe-area-inset-right));padding-bottom:max(5px,env(safe-area-inset-bottom));gap:7px
 }
 .studio:not(.is-presenting) .global-generation{position:absolute;transform:translateX(-50%)}
-.side-console:not(.is-presenting) .global-generation{left:calc((var(--workspace-width) - 100vw)/2);bottom:8px}
+.side-console:not(.is-presenting) .global-generation{left:calc((var(--workspace-width) - 100vw)/2);bottom:calc(8px + var(--safe-bottom) - max(5px,env(safe-area-inset-bottom)))}
 .bottom-console:not(.is-presenting) .global-generation{left:50%;bottom:calc(100% + 20px)}
 .workspace-resize{position:absolute;z-index:5;display:grid;place-items:center;touch-action:none;color:var(--muted);border-radius:8px}
 .resize-width{left:0;top:calc(50% - 40px);width:18px;height:80px;cursor:ew-resize}
@@ -34,24 +54,20 @@
 .technical-rail .icon-button{
   height:44px;width:100%;min-width:0;gap:8px;padding:0 11px;
   color:var(--ink);font-size:var(--body);font-weight:510;line-height:1;
-  background:linear-gradient(110deg,#f7f8ff0b,transparent 65%),var(--fill);
-  clip-path:var(--cut);border-radius:0;box-shadow:inset 0 1px var(--line)
+  background:#212121;
+  clip-path:var(--cut);border-radius:0
 }
-.utility-name{position:relative;white-space:nowrap}
+.utility-name{position:relative;white-space:nowrap;line-height:1.2}
 .open-tool{margin-left:auto;color:var(--soft);opacity:.78;transition:transform .19s var(--ease),color .19s}
-.technical-rail [data-tech="project"] .utility-name{padding-right:5px}
-.dirty-dot{width:4px;height:4px;position:absolute;top:-3px;right:0;border-radius:4px;background:var(--accent)}
+.technical-rail [data-tech="project"] .utility-name{padding-right:4px}
+.dirty-dot{width:4px;height:4px;position:absolute;top:-2px;right:-1px;border-radius:4px;background:var(--accent)}
 .technical-rail .icon-button.active,.technical-rail .icon-button:hover{
-  background:linear-gradient(110deg,var(--warm),transparent 80%),var(--warm);color:var(--accent);box-shadow:inset 0 1px var(--glow)
+  background:var(--warm);color:var(--accent)
 }
 .technical-rail button:is(:hover,.active) .open-tool{color:inherit;opacity:1;transform:translate(1px,-1px)}
 .technical-rail button.active .open-tool{transform:rotate(90deg)}
 .property-content{min-height:0;display:flex;flex-direction:column;flex:1}
-.property-content.is-utility{
-  background:linear-gradient(150deg,#25282be8,#16181bee 58%,#151719ed);
-  clip-path:var(--cut);box-shadow:inset 0 1px var(--line);
-  overflow:hidden;padding:0 14px 5px
-}
+.property-content.is-utility{min-width:0}
 .workspace-context{display:flex;align-items:center;gap:8px;height:50px;flex:none}
 .context-title{
   font:400 15px/1.26 var(--display);letter-spacing:.105em;text-transform:uppercase;
@@ -60,27 +76,29 @@
 .context-title::before{content:"//" / "";color:var(--accent);margin-right:.6em;letter-spacing:.08em}
 .all-sections{font-size:var(--caption);height:36px;color:var(--muted);display:flex;align-items:center;justify-content:center;gap:6px;padding:0 4px;white-space:nowrap}
 .all-sections svg{transform:rotate(90deg)}
-.back-axis{width:32px;height:32px;color:var(--ink)}
+.back-axis{width:32px;height:32px;margin-right:-7px;color:var(--ink)}
 .technical-panel,.creative-pages{min-width:0;min-height:0;flex:1;display:flex;flex-direction:column}
 .dropdown-scroll{
   flex:1;min-width:0;min-height:0;overflow:auto;overflow-x:hidden;
-  scrollbar-width:thin;scrollbar-color:#cdd7ea44 transparent;overscroll-behavior:contain;
+  scrollbar-width:thin;scrollbar-color:#ffffff40 transparent;overscroll-behavior:contain;
   margin-right:-9px;padding-right:9px;padding-bottom:12px;scroll-padding-bottom:6px;overflow-anchor:none;
   border-radius:2px;touch-action:pan-y;animation:panel-in .19s var(--ease)
 }
-.dropdown-scroll:focus-visible{outline:1px solid var(--accent);outline-offset:-1px}
+.dropdown-scroll:focus-visible{scrollbar-color:var(--accent) transparent}
 .dropdown-scroll::-webkit-scrollbar{width:3px}
-.dropdown-scroll::-webkit-scrollbar-thumb{background:#cdd7ea44;border-radius:4px}
+.dropdown-scroll::-webkit-scrollbar-thumb{background:#ffffff40;border-radius:4px}
 @keyframes panel-in{from{opacity:.45;transform:translateY(-3px)}to{opacity:1;transform:none}}
 .control-block{min-width:0;scroll-margin-top:0}
 .control-block-heading{
   display:flex;align-items:center;min-height:44px;padding-top:1px;
-  background:linear-gradient(90deg,transparent,var(--line) 7% 93%,transparent) 0 0/100% 1px no-repeat
+}
+.dropdown-scroll :is(.control-block ~ .control-block,.control-block ~ *,:has(.control-block) ~ *) .control-block-heading{
+  background:linear-gradient(90deg,transparent,var(--line) 4% 96%,transparent) 0 0/100% 1px no-repeat
 }
 .control-block-heading h3{min-width:0;flex:1}
 .control-block-heading>.icon-button{width:34px;height:34px}
 .reveal{
-  width:100%;min-height:45px;padding:0 2px;display:flex;align-items:center;
+  width:100%;min-height:45px;padding:0;display:flex;align-items:center;
   gap:10px;text-align:left;font-size:var(--label);line-height:1.28;font-weight:520;letter-spacing:-.01em
 }
 .group-name{flex:none}
@@ -98,7 +116,7 @@
 .motion-details .group-name{color:var(--muted)}
 
 /* Navigation and active-axis controls are a single fixed dock. */
-.axis-dock{flex:none;border-top:1px solid var(--line);padding-top:7px}
+.axis-dock{flex:none;padding-top:7px}
 .axis-actions{display:flex;align-items:center;gap:5px;height:44px;margin-bottom:4px;position:relative}
 .axis-actions .icon-button{width:38px;height:38px}
 .axis-actions .icon-button[aria-pressed=true],.axis-actions .icon-button:not(:disabled):hover{
@@ -125,7 +143,7 @@
   text-align:center;font-size:var(--body);color:var(--ink);font-weight:530
 }
 .context-delta:is(:hover,:focus){background:var(--fill);color:var(--accent)}
-.inspector-nav{gap:4px}
+.inspector-nav{gap:0}
 .inspector-tab{
   display:flex;flex-direction:column;align-items:center;gap:7px;position:relative;
   justify-content:center;padding:6px 0;min-height:60px;font:400 10px/1.2 var(--display);
@@ -135,7 +153,12 @@
   position:relative;display:block;width:30px;height:30px;
   transition:filter .25s,transform .25s var(--ease)
 }
-.inspector-tab[aria-expanded=true]{color:var(--accent)}
+.inspector-tab[aria-expanded=true],.inspector-tab:focus-visible{color:var(--accent)}
+.inspector-tab:focus-visible .tab-glyph{transform:translateY(-2px)}
+.inspector-tab:focus-visible{text-decoration:none}
+.inspector-tab:focus-visible>span:last-child{font-weight:550;letter-spacing:.17em}
+.technical-rail .icon-button:focus-visible{color:var(--accent);background:var(--warm);text-decoration:none}
+.technical-rail .icon-button:focus-visible .open-tool{color:inherit;opacity:1}
 .inspector-tab[aria-expanded=true] .tab-glyph{filter:drop-shadow(0 0 8px var(--aura))}
 @media(hover:hover){
   .inspector-tab:hover:not(:disabled) .tab-glyph{transform:translateY(-2px);filter:drop-shadow(0 0 9px var(--glow))}
@@ -148,7 +171,7 @@
   .axis-actions{gap:1px}.delta-editor{margin-left:10px;gap:5px}
   .axis-actions .icon-button{width:36px}
   .vary-local{width:106px}
-  .property-content.is-utility{padding-inline:11px}
+
 }
 @container workspace (max-width:334px){
   .technical-rail .icon-button{padding-inline:4px;gap:3px;font-size:11.5px}
@@ -212,7 +235,7 @@
   .bottom-console .delta-editor{margin-left:5px;gap:3px}
   .bottom-console .axis-dock{padding-top:2px;container:workspace / inline-size}
   .bottom-console .property-content{container:workspace / inline-size}
-  .bottom-console .property-content.is-utility{padding-inline:10px}
+
 }
 @container workspace (max-width:334px){
   .studio .workspace-context{gap:4px}

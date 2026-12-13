@@ -1,4 +1,4 @@
-# ProductVis · V007
+# ProductVis · V008
 
 ProductVis si apre in modalità semplice. Puoi provare la scena demo o caricare un modello con **Carica GLB**. Su telefono il comando è l’icona di caricamento in alto a sinistra. Puoi anche trascinare un file GLB o un progetto `.pvis` sulla scena.
 
@@ -33,7 +33,15 @@ Le immagini di riserva WebP si caricano solo quando WebGL non è disponibile. Vi
 
 ## Assi, delta e controlli tattili
 
-Nella vista semplice, **MAT, ENV, LIGHT, CAM, FX** controllano materiale, ambiente, luci, camera ed effetti. Il riempimento di ogni icona indica il delta da 0 a 100%. La percentuale esatta compare durante il trascinamento. Un tocco sull’etichetta seleziona la scheda da usare nel pannello avanzato. Sotto ogni etichetta trovi il lucchetto e il ripristino.
+Nella vista semplice, **MAT, ENV, LIGHT, CAM, FX** controllano materiale, ambiente, luci, camera ed effetti. Il riempimento di ogni icona indica il delta da 0 a 100%. La percentuale esatta compare durante il trascinamento. La scritta MAT apre la scelta del materiale. Le altre etichette selezionano la scheda da usare nel pannello avanzato. Sotto ogni etichetta trovi il lucchetto e il ripristino.
+
+## Scegliere una superficie
+
+Tocca una parte del modello per selezionarne il materiale, oppure apri l’elenco dalla scritta **MAT**. Un segno di spunta identifica la superficie attiva. Le frecce spostano il focus, Invio conferma ed Esc chiude l’elenco. Il pulsante con la sfera sopra MAT genera una variante per il materiale scelto. L’orbita e il gesto di zoom con due dita lasciano invariata la selezione.
+
+Le superfici indicate con **Solo avanzate** si selezionano in entrambi i modi. Per modificarle apri Avanzate. La variazione automatica protegge i vetri, le superfici luminose, quelle trasparenti e i materiali senza illuminazione.
+
+Con il mouse il puntatore cambia forma quando riconosce una parte del prodotto, quando ruoti la vista o quando regoli un valore. Il cursore e le etichette restano fuori dagli export.
 
 ## Pannello avanzato
 
@@ -49,7 +57,7 @@ Ogni intestazione riepiloga i valori correnti. Tocca il titolo per aprire o chiu
 
 ## Cronologia e variazioni
 
-La **cronologia** si estende tra i comandi della barra superiore e sfuma ai lati. Il punto luminoso indica lo stato corrente e la linea colorata mostra il tratto percorso. Tocca un punto oppure trascina a sinistra per tornare a uno stato precedente e a destra per recuperare una modifica successiva. Puoi anche usare la rotella, le frecce della tastiera, Page Up, Page Down, Home ed End. La scena si aggiorna al rilascio o dopo 140 ms di pausa della rotella. Esc annulla il gesto. La cronologia conserva fino a 80 modifiche. Sui display più stretti, quando i punti sono molto vicini, la barra ne mostra solo una parte. Tutti gli stati restano raggiungibili. Una nuova modifica dopo un annullamento sostituisce le modifiche successive.
+La cronologia conserva fino a 80 modifiche. I comandi da tastiera per annullare e ripetere una modifica sono disponibili in entrambe le viste. La barra della cronologia è stata rimossa. Cambiare superficie lascia intatte le modifiche recuperabili.
 
 La vista 3D semplice tiene conto dello spazio occupato dalla barra superiore e dai pulsanti in basso. Le impostazioni salvate della camera e la proiezione di registrazione restano indipendenti da questo adattamento.
 
@@ -93,9 +101,9 @@ Centra allinea l’ingombro reale agli assi X/Z; Appoggia porta la parte inferio
 
 L'hover sul modello mostra un mirino e soltanto il nome della superficie, senza il suffisso UV1. Il click (tap su touch) seleziona la superficie e il contesto MAT, conservando la modalità semplificata. MAT mostra il materiale; i canali disponibili sono in Modello → Coordinate UV. Se un materiale è condiviso, le modifiche valgono per tutte le mesh che lo usano. Non è un editor di unwrap o di singole isole UV.
 
-Le finiture usano campioni circolari e i colori campioni a taglio diagonale. Overlay, rugosità, metallo, vernice e rilievo sono raccolti in una griglia. Facce Esterno / Due lati / Interno, modalità alpha Solido / Taglio / Blend, opacità e soglia sono in Modello, riferiti alla superficie selezionata. Ottica ed emissione espandono trasmissione, IOR, spessore ed emissione. Le proprietà non supportate sono disabilitate. Lo sfondo del pannello utilizza una sfocatura con maschera non lineare e un velo scuro. I menu dedicati hanno una superficie propria.
+Le finiture usano campioni circolari e i colori campioni a taglio diagonale. Overlay, rugosità, metallo, vernice e rilievo sono raccolti in una griglia. Facce Esterno / Due lati / Interno, modalità alpha Solido / Taglio / Blend, opacità e soglia sono in Modello, riferiti alla superficie selezionata. Ottica ed emissione espandono trasmissione, IOR, spessore ed emissione. Le proprietà non supportate sono disabilitate. Lo sfondo del pannello utilizza una sfocatura con maschera non lineare e un velo scuro. I menu dedicati e le schede condividono sfondo e margini. La sfumatura verso la scena usa una maschera con dithering. In vista semplice sotto la navbar si applica soltanto la sfocatura progressiva.
 
-Nel modello NSX tutti i materiali risultano già double-sided. Le texture ritagliate di interni, cerchi e decal erano marcate Blend: vengono trattate come ritagli alpha con scrittura della profondità, evitando la sovrapposizione da ordinamento trasparente. I tre materiali di vetro mantengono il blending; i modelli GLB importati conservano la propria configurazione. La selezione attraversa i pixel trasparenti dei ritagli usando il canale UV corrente. Le texture sorgenti vengono lette una volta e memorizzate; il viewport non viene letto. Il confronto visivo finale resta da eseguire con WebGL attivo.
+Nel modello NSX tutti i materiali risultano già double-sided. Le texture ritagliate di interni, cerchi e decal erano marcate Blend: vengono trattate come ritagli alpha con scrittura della profondità, evitando la sovrapposizione da ordinamento trasparente. I tre materiali di vetro mantengono il blending; i modelli GLB importati conservano la propria configurazione. La selezione attraversa i pixel trasparenti dei ritagli usando il canale UV corrente. Le texture sorgenti vengono lette una volta e memorizzate; il viewport non viene letto. La selezione delle superfici della demo è stata verificata con WebGL attivo.
 
 
 **Ispeziona**, nel menu Modello, usa tre toggle esclusivi: Wire (wireframe triangolato), Mix (overlay) e Normali. Spegnere la vista attiva ripristina PBR. Abilita gli assi X/Y/Z e sposta ogni taglio; Piano elimina un lato invertibile, Fascia mantiene un intervallo e permette tre fasce simultanee. Le guide sono facoltative. Sono sezioni aperte, senza superfici di chiusura o modifica della geometria.
@@ -144,7 +152,10 @@ L’accento dell’interfaccia deriva dal colore dell’anello dello stage. La l
 
 - `src/MementoMarks.jsx` definisce le icone degli assi, Sparkle e i chevron. `src/sceneAccent.js` calcola il colore per la UI.
 
-- `src/styles.css` definisce i colori, la tipografia, gli stati di interazione e la barra superiore. `src/HistoryRail.jsx` e `src/historyNavigation.js` gestiscono la cronologia.
+- `src/styles.css` definisce i colori, la tipografia, gli stati di interazione e la barra superiore. `src/history.js` gestisce Annulla e Ripristina.
+- `src/surfaceInput.js` distingue selezione, orbita e zoom. `src/QuickMaterials.jsx` gestisce l’elenco in vista semplice.
+- `src/cursor.js` e `src/cursor.css` definiscono i puntatori vettoriali.
+- `node scripts/feather.mjs` rigenera le maschere del pannello incluse nel progetto.
 - `src/quick-controls.css` e `src/DeltaIcon.jsx` gestiscono i comandi rapidi e il riempimento delle icone.
 - `src/cameraFraming.js` calcola l’area visibile nella modalità semplice.
 

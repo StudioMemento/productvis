@@ -1,0 +1,13 @@
+@media (hover:hover) and (pointer:fine) and (forced-colors:none) {
+  .studio,.studio .viewport canvas{cursor:var(--pointer-rest),default}
+  .studio :is(button:enabled,a[href],select,input[type=color],.color-diamond){cursor:var(--pointer-action),pointer}
+  .studio:has(.mesh-hover) .viewport canvas{cursor:var(--pointer-surface),crosshair}
+  .studio .viewport canvas:is(.is-focusing){cursor:var(--pointer-focus),crosshair}
+  .studio .viewport canvas:active{cursor:var(--pointer-orbit),grabbing}
+  .studio .resize-width,.studio input.line-slider{cursor:var(--pointer-horizontal),ew-resize}
+  .studio .resize-height,.studio button.knob:enabled,.studio button:is(.delta-icon,.vary-local):enabled{cursor:var(--pointer-vertical),ns-resize}
+  .studio button:is(.delta-icon,.vary-local):enabled:not(:active,.adjusting,.is-dragging){cursor:var(--pointer-action),pointer}
+  .studio.side-console.is-resizing *{cursor:var(--pointer-horizontal),ew-resize!important}
+  .studio.bottom-console.is-resizing *,
+  .studio:has(.knob-field.is-dragging,.delta-icon.is-dragging,.vary-local.adjusting) *{cursor:var(--pointer-vertical),ns-resize!important}
+}
