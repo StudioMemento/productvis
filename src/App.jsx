@@ -29,7 +29,7 @@ import {WORKSPACE_TOKENS} from './workspaceLayout.js';
 import { WorkspaceIcon } from './WorkspaceIcon.jsx';
 import { HistoryRail } from './HistoryRail.jsx';
 import { EditHistory, historyShortcut } from './history.js';
-import { IconChevronDown, IconChevronUp, IconSettings, IconCapture } from './icons.jsx';
+import { IconChevronLeft, IconSettings, IconCapture } from './icons.jsx';
 import { isLightBackdrop } from './blurProfile.js';
 import { DEFAULT_STATE, TABS, clone, applyPreset, validateProject, makeProject } from './state.js';
 import { workspaceMenu, restoreWorkspaceMenu, persistWorkspaceMenu, TECHNICAL_MENUS } from './workspaceMenu.js';
@@ -58,8 +58,10 @@ export function App() {
   const [engineReady, setEngineReady] = useState(false);
   const enginePromise = useRef(null);
   const [state, setState] = useState(() => clone(DEFAULT_STATE));
-  const [presentation, setPresentation] = useState(false);
+  // Keep the last editing context, but always start with the scene and quick controls.
+  const [presentation, setPresentation] = useState(true);
   const studioRoot=useRef(null),layout=useWorkspaceResize(studioRoot);
+  const historyBar=useRef(null),quickControls=useRef(null);
   const [status, setStatus] = useState('loading'), [progress, setProgress] = useState(0), [loadingModel, setLoadingModel] = useState(true);
   const [materials, setMaterials] = useState([]), [modelName, setModelName] = useState('Honda NSX · Demo');
   const [toast, setToast] = useState(null), [historyView, setHistoryView] = useState({cursor:0,labels:[]});
@@ -121,7 +123,8 @@ export function App() {
     stateRef.current=next;setState(next);setHistoryView(history.current.view);
     setEffectsCursor(next.effects.phase);setAnimationCursor(next.animation.cursor);
     setFocusPick(false);engine.current?.setFocusMode(false);
-    if(!options.quiet)notify(direction==='undo'?`Annullato · ${actionLabel}`:direction==='redo'?`Ripristinato · ${actionLabel}`:history.current.view.cursor===history.current.view.labels.length?'Presente':history.current.view.labels[history.current.view.cursor-1]||'Inizio');
+    if(options.quiet)setToast(null);
+    else notify(direction==='undo'?`Annullato · ${actionLabel}`:direction==='redo'?`Ripristinato · ${actionLabel}`:history.current.view.cursor===history.current.view.labels.length?'Presente':history.current.view.labels[history.current.view.cursor-1]||'Inizio');
   },[notify]);
   const undo=useCallback(()=>travelHistory('undo'),[travelHistory]);
   const redo=useCallback(()=>travelHistory('redo'),[travelHistory]);
@@ -173,12 +176,31 @@ export function App() {
   useEffect(() => { engine.current?.setState(state); }, [state, engineReady]);
   useEffect(() => { engine.current?.setTab(presentation||!panelOpen||technical?'':activeCategory); }, [activeCategory, engineReady,presentation,panelOpen,technical]);
   useEffect(() => {
-    engine.current?.setPresentation(presentation);
+    const instance=engine.current;
+    if(!instance)return;
+    if(!presentation || recordingRef.current){
+      instance.setPresentation(presentation);
+      return;
+    }
+    // Read the occupied space on layout changes only. Camera file settings stay unchanged.
+    const update=()=>{
+      const root=studioRoot.current.getBoundingClientRect();
+      instance.setPresentation(true,{
+        top:Math.ceil(historyBar.current.getBoundingClientRect().bottom-root.top),
+        bottom:Math.ceil(root.bottom-quickControls.current.getBoundingClientRect().top)
+      });
+    };
+    update();
+    const observer=new ResizeObserver(update);
+    observer.observe(quickControls.current);
+    observer.observe(historyBar.current);
+    return ()=>observer.disconnect();
+  },[presentation,engineReady,layout.height,layout.width]);
+  useEffect(() => {
     if (presentation) {
       closeShader(); setFocusPick(false); engine.current?.setFocusMode(false); setShowCredits(false); setToast(null);
-      visibilityButton.current?.focus({ preventScroll: true });
     }
-  }, [presentation, engineReady, closeShader]);
+  }, [presentation, closeShader]);
   useEffect(() => {
     const keyDown = e => {
       if(e.target.closest?.('[role="dialog"]'))return;
@@ -187,11 +209,14 @@ export function App() {
       if (/INPUT|TEXTAREA|SELECT/.test(e.target.tagName) || e.target.isContentEditable) return;
       const action=historyShortcut(e);if(action){e.preventDefault();action==='redo'?redo():undo();return;}
       if (/^[1-5]$/.test(e.key)) selectCategory(TABS[Number(e.key) - 1]);
-      if (e.key.toLowerCase() === 'h') setPresentation(true);
+      if (e.key.toLowerCase() === 'h' && !presentation) {
+        setPresentation(true);
+        visibilityButton.current?.focus({preventScroll:true});
+      }
       if (e.key === ' ' && e.target.closest('button')) return;
       if (e.key === ' ' && stateRef.current.motion.preset !== 'still') { e.preventDefault(); change(s => ({ ...s, motion: { ...s.motion, playing: !s.motion.playing } }), null, false); }
     }; window.addEventListener('keydown', keyDown); return () => window.removeEventListener('keydown', keyDown);
-  }, [change, selectCategory, undo, redo, closeShader]);
+  }, [change, selectCategory, undo, redo, closeShader, presentation]);
 
   const loadDemoNow = async () => { if(recordingRef.current)return;setLoadingModel(true); setProgress(0); setError(''); try { const instance = await enginePromise.current; if (!instance || instance.disposed) return; const meta = await instance.loadModel('/models/demo.glb', true); if (!meta) return; acceptModel(meta, { type: 'demo', name: 'Honda NSX' }); notify('Modello demo caricato'); } catch (e) { if (e.name !== 'AbortError') { setError(e.message); setLoadingModel(false); } } };
   const importModelNow = async file => {
@@ -231,7 +256,7 @@ export function App() {
   const selectedMaterial = materials.find(m => m.id === state.selectedMaterial);
   const mat = state.materials[state.selectedMaterial] || { color: '#424752', overlay: 0, roughness: .32, metalness: .65, clearcoat: .2, opacity: 1, normalScale: 1, finish: 'original' };
   const gpu = status === 'ready', canUse = materials.length > 0 && !loadingModel && recording===null;
-  const openTechnical=id=>{if(recordingRef.current)return;dispatchMenu({type:'open',id});setHoverTarget(null);setFocusPick(false);engine.current?.setFocusMode(false);};
+  const openTechnical=id=>{if(recordingRef.current||presentation)return;dispatchMenu({type:'open',id});setHoverTarget(null);setFocusPick(false);engine.current?.setFocusMode(false);};
   const updateAnimation=patch=>change(s=>({...s,animation:{...s.animation,...(patch.playing===false?{cursor:engine.current?.animations?.cursor??s.animation.cursor}:{}),...patch}}),'animation');
   const seekAnimation=cursor=>{updateAnimation({cursor,playing:false});setAnimationCursor(cursor);const instance=engine.current;instance?.animations?.seek(cursor*instance.animations.duration);instance?.contactShadow?.invalidate();instance?.invalidate();};
   const exportClip=async settings=>{
@@ -248,7 +273,8 @@ export function App() {
     setFocusPick(false); engine.current?.setFocusMode(false);
     closeShader();
     const names={mat:'Materiale variato',env:'Scena variata',light:'Luci variate',cam:'Camera variata',fx:'Effetti variati'};
-    notify(`${axis?names[axis]:`${activeCount} assi variati`}${!gpu?' · setup aggiornato, anteprima statica':''}`,false,true);
+    if(presentation&&gpu)setToast(null);
+    else notify(`${axis?names[axis]:`${activeCount} assi variati`}${!gpu?' · setup aggiornato, anteprima statica':''}`,false,true);
   };
   const materialEligible=canGenerateMaterial(state,materials);
   const activeCount=Object.entries(generationAmounts(state,null,100)).filter(([id,amount])=>amount>0&&(id!=='mat'||materialEligible)).length;
@@ -309,29 +335,38 @@ export function App() {
     <div className="viewport">{status === 'fallback' && <picture className="fallback-render"><source media="(max-width: 899px)" srcSet="/assets/studio-fallback-mobile.webp" /><img src="/assets/studio-fallback.webp" decoding="async" alt="Riferimento statico del prodotto; non rappresenta la scena 3D corrente" /></picture>}<canvas ref={canvas} aria-label="Prodotto 3D. Trascina per orbitare, pizzica per avvicinare, tocca una superficie per selezionarla." /></div><ProgressiveBlur className="ui-scrim"/>
     <header className="topbar">
       <img className="memento-logo" src="/assets/memento-icon.svg" alt="Memento" width="32" height="38"/>
+      {presentation && recording===null && <button className="quick-import" type="button" aria-label="Carica modello GLB" title="Carica modello GLB" onClick={()=>fileInput.current.click()} disabled={loadingModel}>
+        <IconUpload size={19}/><span>Carica GLB</span>
+      </button>}
     </header>
-    <nav className="technical-rail top-tools" aria-label="Strumenti ProductVis" aria-hidden={recording!==null} inert={recording!==null?true:undefined}>
-      {[["model","Modello e ispezione",<WorkspaceIcon name="model" size={23}/>],["project","Rendering e progetto",<IconSettings size={23}/>],["export","Playblast ed export",<IconCapture size={23}/>]].map(([id,label,icon])=><Tool key={id} id={`menu-trigger-${id}`} label={label} data-tech={id} aria-controls={technical===id&&!presentation?`controls-${id}`:undefined} aria-expanded={technical===id&&!presentation} className={`${technical===id&&!presentation?'active':''} ${id==='project'&&dirty?'is-dirty':''}`} disabled={recording!==null} onClick={()=>openTechnical(id)}>{icon}{id==='project'&&dirty&&<span className="dirty-dot" aria-label="Progetto modificato"/>}</Tool>)}
-      <ViewTools fullscreen={fullscreen} onFullscreen={toggleFullscreen} disabled={recording!==null}/>
-    </nav>
+    <div ref={historyBar} className="studio-history" aria-hidden={recording!==null} inert={recording!==null?true:undefined}>
+      <HistoryRail {...historyView} onUndo={undo} onRedo={redo} onSeek={(index,options)=>travelHistory('seek',index,options)} disabled={recording!==null}/>
+    </div>
+    <button ref={visibilityButton} type="button" className="property-toggle"
+      aria-label={presentation?'Apri controlli avanzati':'Chiudi controlli avanzati'}
+      title={presentation?'Apri controlli avanzati':'Chiudi controlli avanzati'}
+      aria-controls="property-content" aria-expanded={!presentation} onClick={()=>setPresentation(v=>!v)} disabled={recording!==null}>
+      <span>Avanzate</span><IconChevronLeft size={22} weight="regular"/>
+    </button>
     {status === 'fallback' && <div className="gpu-note" role="status"><IconInfoCircle size={17} /><span><strong>Anteprima statica</strong><small>WebGL non disponibile. Il setup cambia, l’immagine no.</small></span><Tool label="Riprova il 3D" onClick={()=>guard('Ricaricare il 3D',()=>{allowUnload.current=true;window.location.reload();})}><IconRefresh size={17} /></Tool></div>}
     {exportPreview&&<div className="export-frame-guide" style={{left:frame.x,top:frame.y,width:frame.width,height:frame.height}} aria-hidden="true"><span>{exportSettings.aspect} · guida video</span></div>}
     {focusPick && <div className="focus-hint"><IconFocus2 size={17} />Tocca il punto di fuoco<Tool label="Annulla fuoco" onClick={() => { setFocusPick(false); engine.current?.setFocusMode(false); }}><IconX size={17} /></Tool></div>}
     {loadingModel && <div className="loading-state" role="status"><IconCube size={26} /><span>Carico il prodotto</span><progress max="100" value={progress} /><small>{progress}%</small></div>}
     {error && <div className="error-state" role="alert"><IconAlertCircle size={24} /><p>{error}</p><button onClick={loadDemo}>Ricarica demo</button><button onClick={() => setError('')}>Chiudi</button></div>}
 
-    <aside className="control-column" id="productvis-controls" aria-label="Controlli ProductVis" aria-hidden={recording!==null} inert={recording!==null?true:undefined}>
-      <div className="console-header">
-      <div className="console-seam">
-        <WorkspaceResizeHandle layout={layout} edge="seam-leading" disabled={presentation||recording!==null}/>
-        <button ref={visibilityButton} type="button" className="property-toggle" aria-label={presentation?'Apri proprietà':'Chiudi proprietà · modalità semplificata'} aria-controls="property-content" aria-expanded={!presentation} onClick={()=>setPresentation(v=>!v)} disabled={recording!==null}>
-          {presentation?<IconChevronUp size={23}/>:<IconChevronDown size={23}/>}
-        </button>
-        <WorkspaceResizeHandle layout={layout} edge="seam-trailing" disabled={presentation||recording!==null}/>
-      </div>
-      <div className="global-generation"><GenerateDial delta={state.randomDelta} onDelta={value=>change(s=>({...s,randomDelta:value}),null,false)} onGenerate={()=>randomize()} disabled={!canUse} locked={recording!==null} activeCount={activeCount}/></div>
+    <aside ref={quickControls} className="control-column" id="productvis-controls" aria-label="Controlli ProductVis" aria-hidden={recording!==null} inert={recording!==null?true:undefined}>
+      <div className="console-header" hidden={presentation} inert={presentation?true:undefined}>
+        <div className="console-seam">
+          <WorkspaceResizeHandle layout={layout} edge="seam-leading" disabled={presentation||recording!==null}/>
+          <nav className="technical-rail top-tools" aria-label="Strumenti ProductVis" aria-hidden={recording!==null} inert={recording!==null?true:undefined}>
+            {[["model","Modello e ispezione",<WorkspaceIcon name="model" size={23}/>],["project","Rendering e progetto",<IconSettings size={23}/>],["export","Playblast ed export",<IconCapture size={23}/>]].map(([id,label,icon])=><Tool key={id} id={`menu-trigger-${id}`} label={label} data-tech={id} aria-controls={technical===id&&!presentation?`controls-${id}`:undefined} aria-expanded={technical===id&&!presentation} className={`${technical===id&&!presentation?'active':''} ${id==='project'&&dirty?'is-dirty':''}`} disabled={recording!==null} onClick={()=>openTechnical(id)}>{icon}{id==='project'&&dirty&&<span className="dirty-dot" aria-label="Progetto modificato"/>}</Tool>)}
+            <ViewTools fullscreen={fullscreen} onFullscreen={toggleFullscreen} disabled={recording!==null}/>
+          </nav>
+          <WorkspaceResizeHandle layout={layout} edge="seam-trailing" disabled={presentation||recording!==null}/>
+        </div>
       </div>
       <div id="property-content" className="property-content" aria-hidden={presentation} inert={presentation?true:undefined}>
+      {!presentation && <>
       <WorkspaceContext key={`context-${technical||activeCategory}`} title={contextTitle} surface={!technical&&activeCategory==='product'?selectedMaterial?.label:null} axis={!technical?currentAxis:null} value={state.axes[currentAxis.id].delta} locked={state.axes[currentAxis.id].locked} onDelta={delta=>setAxis(currentAxis.id,{delta})} disabled={!canUse}/>
       {panelOpen&&<div className="creative-pages">
       <CategoryPager active={activeCategory} scrollPositions={workspaceScroll.current}>
@@ -369,8 +404,9 @@ export function App() {
           <ControlBlock title="Workspace" wide><WorkspaceSizeControls layout={layout} disabled={recording!==null}/><Knob label="Delta globale" min={0} max={100} step={1} format={v=>String(v)} value={state.randomDelta} onChange={value=>change(s=>({...s,randomDelta:value}),null,false)}/><Toggle label="Monitor rendering" icon={IconActivity} checked={state.render.stats} onChange={value=>field('render','stats',value)}/><button className="credits-link" onClick={()=>setShowCredits(true)}><IconInfoCircle size={14}/>Crediti demo</button></ControlBlock>
         </ControlDeck>}
       </TechnicalPanel>}
+      </>}
       </div>
-      <HistoryRail {...historyView} onUndo={undo} onRedo={redo} onSeek={(index,options)=>travelHistory('seek',index,options)} disabled={recording!==null}/>
+      <div className="global-generation"><GenerateDial delta={state.randomDelta} onDelta={value=>change(s=>({...s,randomDelta:value}),null,false)} onGenerate={()=>randomize()} disabled={!canUse} locked={recording!==null} activeCount={activeCount}/></div>
       <CategoryNavigation {...axisNavigation}/>
     </aside>
     {!layout.bottom&&layout.width>=1024&&!presentation&&<AxisDock {...axisNavigation}/>}

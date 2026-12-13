@@ -1,21 +1,16 @@
-/* ProductVis · one compact console: properties, history, five creative axes. */
+/* ProductVis · editor properties and five creative controls. */
 .editorial-console{--panel-gutter:20px;--muted:#b1bac6;--ink:#edf0f3;--amber:#efbb74}
 .editorial-console svg[data-phosphor]{fill:currentColor;stroke:none}
 .capture-mark{position:relative;display:inline-grid;place-items:center;flex:none}
 .capture-mark>svg:last-child{position:absolute}
-.editorial-console .topbar{inset:max(18px,env(safe-area-inset-top)) auto auto max(22px,env(safe-area-inset-left));height:34px;z-index:8}
-.editorial-console .topbar .memento-logo{width:26px;height:31px;max-width:none;opacity:1}
-/* Width is intrinsic: the old full-width technical rail caused the collisions. */
-.editorial-console .technical-rail.top-tools{position:absolute;inset:max(14px,env(safe-area-inset-top)) max(18px,env(safe-area-inset-right)) auto auto;z-index:8;display:flex;align-items:center;gap:6px;width:auto;max-width:calc(100% - 72px);min-height:0;border:0;margin:0;padding:0}
+/* Editing tools live in the header of the disclosed panel. */
+.editorial-console .technical-rail.top-tools{position:relative;inset:auto;display:flex;align-items:center;justify-content:center;gap:clamp(3px,3cqw,20px);width:auto;min-height:44px;border:0;margin:0;padding:0}
 .editorial-console .top-tools>button.icon-button{display:grid;place-items:center;width:44px;height:44px;min-height:44px;padding:0;margin:0;color:var(--muted);border:0;background:none;flex:none}
 .editorial-console .top-tools>button.icon-button>svg{width:22px;height:22px}
 .editorial-console .top-tools>button.active{color:var(--amber)}
 .editorial-console .technical-rail>button::after{display:none}
-.editorial-console .technical-rail.top-tools .global-generation,.editorial-console .top-tools .view-tools{position:relative;inset:auto;transform:none;display:flex;flex-direction:row;gap:0;margin:0;flex:none}
-.editorial-console .top-tools .view-tools>.icon-button,.editorial-console .top-tools .generate-dial,.editorial-console .top-tools .delta-icon{width:44px;height:44px}
-.editorial-console .top-tools .delta-glyph{width:21px;height:21px}
-.editorial-console .top-tools .delta-sparkle{width:23px;height:23px}
-.editorial-console .top-tools .delta-feedback{inset:calc(100% + 2px) 0 auto}
+.editorial-console .top-tools .view-tools{position:relative;inset:auto;transform:none;display:flex;flex-direction:row;gap:0;margin:0;flex:none}
+.editorial-console .top-tools .view-tools>.icon-button{width:44px;height:44px}
 .editorial-console .control-column{inset:76px 0 max(12px,env(safe-area-inset-bottom)) auto;width:var(--workspace-width);height:auto;max-width:none;transform:none;margin:0;padding:0 var(--panel-gutter);overflow:visible;display:flex;flex-direction:column;gap:0}
 .editorial-console .property-content{display:flex;flex-direction:column;min-height:0;flex:1;overflow:hidden}
 .editorial-console .creative-pages,.editorial-console .technical-panel{min-height:0;flex:1;width:100%}
@@ -84,80 +79,46 @@
 .editorial-console .project-actions>button{font-size:12px;min-height:40px}
 .editorial-console .clip-options>button,.editorial-console .playblast-controls,.editorial-console .axis-toggle{border:0}
 .editorial-console .knob-caption .number-entry{max-width:100%;min-width:0}
-/* An undecorated resize band and one visible disclosure arrow. */
-.editorial-console .console-header{position:relative;display:flex;align-items:center;width:100%;height:40px;flex:none;margin:0 0 4px}
-.editorial-console .console-seam{position:relative;display:flex;align-items:center;justify-content:center;width:100%;height:40px;gap:0}
-.editorial-console .console-seam .workspace-resize{position:relative;inset:auto;transform:none;background:none;border:0;border-radius:0;flex:1;width:auto;height:40px;min-width:24px;padding:0;z-index:5}
+/* The disclosure button is independent of panel resizing. */
+.editorial-console .console-header{position:relative;flex:none;margin:0 0 6px}
+.editorial-console .console-header[hidden]{display:none}
+.editorial-console .console-seam{display:flex;align-items:center;justify-content:center;width:100%;height:44px}
+.editorial-console .console-seam .workspace-resize{position:relative;inset:auto;transform:none;background:none;border:0;border-radius:0;flex:1;width:auto;height:44px;min-width:24px;padding:0}
 .editorial-console .console-seam .workspace-resize::before,.editorial-console .console-seam .workspace-resize::after{display:none}
-.editorial-console .workspace-resize:hover{background:none}
-.editorial-console .property-toggle{position:relative;z-index:7;display:grid;place-items:center;flex:none;width:40px;height:40px;padding:0;color:var(--ink);background:none}
-.editorial-console .property-toggle:hover{color:var(--amber)}
-.editorial-console .console-header .global-generation{position:absolute;inset:0 0 auto auto;transform:none;display:flex;align-items:center;justify-content:center;width:40px;height:40px;margin:0;z-index:8}
-.editorial-console .console-header .generate-dial,.editorial-console .console-header .delta-icon{width:36px;height:36px}
-.editorial-console .console-header .delta-glyph{width:21px;height:21px}
-.editorial-console .console-header .delta-help{left:auto;right:0;transform:none}
-.editorial-console .console-header .seam-trailing{margin-right:40px}
-.editorial-console .console-header .seam-leading{margin-left:40px}
-/* Fixed center is the current state. Existing edits are ticks, unused slots dots. */
-.editorial-console .history-rail{position:relative;inset:auto;transform:none;z-index:5;width:100%;height:40px;flex:none;display:flex;align-items:center;gap:4px;color:var(--ink);margin:0 0 4px}
-.editorial-console .history-rail>.icon-button{width:40px;height:40px;flex:none;color:var(--muted)}
-.editorial-console .history-rail button:disabled{opacity:.2}
-.history-track{position:relative;flex:1;min-width:0;height:40px;overflow:hidden;cursor:ew-resize;touch-action:none;user-select:none;mask-image:linear-gradient(90deg,transparent,#000 12%,#000 88%,transparent)}
+/* The centered pivot is fixed as the user drags the history underneath. */
+.editorial-console .history-rail{position:relative;inset:auto;transform:none;z-index:5;width:100%;flex:none;display:flex;align-items:center;color:var(--ink)}
+.editorial-console .history-rail>.icon-button{flex:none}
+.history-track{position:relative;flex:1;min-width:0;overflow:hidden;cursor:ew-resize;touch-action:none;user-select:none;mask-image:linear-gradient(90deg,transparent,#000 12%,#000 88%,transparent)}
 .history-track[aria-disabled="true"]{cursor:default}
 .history-ticks{position:absolute;left:50%;top:0;height:100%;display:flex;align-items:center;width:0;transform:translate3d(var(--history-offset,0px),0,0);transition:transform 160ms cubic-bezier(.2,.8,.2,1);will-change:transform;pointer-events:none}
 .history-track.is-dragging .history-ticks{transition:none}
 .history-slot{position:absolute;top:0;display:grid;place-items:center;width:var(--history-step,24px);height:100%;transform:translateX(-50%)}
 .history-slot>i{display:block;width:1.5px;height:12px;border-radius:2px;background:var(--ink);opacity:.65}
-.history-slot.future>i{height:10px;opacity:.35}
 .history-slot.current>i{visibility:hidden}
-.history-slot.empty>i{width:2.5px;height:2.5px;opacity:.25}
-.history-pivot{position:absolute;left:calc(50% - 1.5px);top:8px;width:3px;height:24px;border-radius:3px;background:var(--amber);pointer-events:none;box-shadow:0 0 0 4px rgb(239 187 116 / .04)}
-.history-track.is-dragging .history-pivot{box-shadow:0 0 0 5px rgb(239 187 116 / .1)}
+.history-pivot{position:absolute;border-radius:3px;pointer-events:none}
 .history-track:focus-visible{outline:1px solid var(--amber);outline-offset:-1px;border-radius:8px}
-/* Each axis owns its delta icon, context label, lock, open cue and reset. */
+/* Five variation controls with a label, lock and reset. */
 .editorial-console .axis-tabs{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));flex:none;width:100%;min-height:86px;margin:0;padding:0;border:0;gap:0}
 .editorial-console .axis-tab{display:flex;flex-direction:column;min-width:0;align-items:center;gap:0}
-.editorial-console .axis-tab>.axis-name{position:relative;min-height:20px;width:100%;display:flex;align-items:center;justify-content:center;padding:0;font-size:10px;font-weight:500;letter-spacing:.035em;color:var(--muted)}
+.editorial-console .axis-tab>.axis-name{position:relative;min-height:20px;width:100%;display:flex;align-items:center;justify-content:center;padding:0;font-size:12px;font-weight:550;letter-spacing:.035em;color:var(--muted)}
 .editorial-console .axis-tab.active>.axis-name{color:var(--ink);font-weight:650}
 .editorial-console .tab-actions{display:flex;align-items:center;justify-content:center;width:100%;max-width:64px;gap:0}
-.editorial-console .tab-actions>.icon-button{width:var(--secondary-target);max-width:var(--secondary-target);min-width:var(--secondary-target);height:26px;flex:none;color:var(--muted);padding:0}
+.editorial-console .tab-actions>.icon-button{width:clamp(24px,9cqw,30px);height:28px;flex:none;color:var(--muted);padding:0}
 .editorial-console .tab-actions>[aria-pressed="true"]{color:var(--amber)}
-.editorial-console .panel-cue{width:4px;height:4px;flex:none;border-radius:4px;background:var(--muted);opacity:.55;margin:0 2px;transition:width .18s,margin .18s,background .18s}
-.editorial-console .panel-cue[data-open="true"]{width:8px;margin:0 2px;background:var(--amber);opacity:1}
 .editorial-console .axis-tab:not(.active):not(.locked) .tab-actions>.icon-button{opacity:.8}
 .editorial-console .axis-tab:hover .tab-actions>.icon-button,.editorial-console .axis-tab:focus-within .tab-actions>.icon-button{opacity:1}
 .editorial-console.side-console .axis-dock{position:absolute;left:calc(var(--player-width)/2);right:auto;bottom:max(14px,env(safe-area-inset-bottom));transform:translateX(-50%);display:block;width:min(390px,calc(var(--player-width) - 40px));min-width:0;max-width:none;gap:0}
 .editorial-console .delta-icon{position:relative;display:grid;place-items:center;touch-action:none;user-select:none;width:var(--axis-target);height:var(--axis-target);flex:none;color:var(--muted);cursor:ns-resize;padding:0;border:0;border-radius:18px;background:none;isolation:isolate}
 .editorial-console .delta-squircle{position:absolute;inset:0;width:100%;height:100%;fill:none;stroke-linecap:round;pointer-events:none}
-.delta-track{stroke:currentColor;stroke-width:1.1;opacity:.2;transition:opacity .18s,fill .18s}
-.delta-progress{stroke:var(--amber);stroke-width:1.4;opacity:.5}
-.editorial-console .delta-glyph{width:21px;height:21px;transition:opacity .16s,transform .2s;pointer-events:none}
-.editorial-console .axis-tab.selected-context .delta-glyph{color:var(--ink)}
-.editorial-console .axis-tab.active .delta-track{opacity:.35;fill:rgb(255 255 255 / .035)}
-.editorial-console .delta-icon:hover .delta-track,.editorial-console .delta-icon:focus-visible .delta-track{opacity:.5;fill:rgb(255 255 255 / .035)}
-.editorial-console .delta-sparkle{position:absolute;left:auto;top:4px;right:3px;transform:scale(.8);width:12px;height:12px;opacity:0;color:var(--amber);transition:opacity .15s,transform .2s;pointer-events:none}
-.editorial-console .delta-icon:hover:not(.is-dragging):not(.generation-blocked) .delta-glyph{transform:scale(1.04)}
-.editorial-console .delta-icon:hover:not(.is-dragging):not(.generation-blocked) .delta-sparkle,.editorial-console .delta-icon:active:not(.is-dragging):not(.generation-blocked) .delta-sparkle{opacity:1;transform:scale(1)}
-.delta-feedback{position:absolute;inset:auto 0 calc(100% + 3px);font-size:10px;text-align:center;opacity:0;pointer-events:none;font-variant-numeric:tabular-nums;color:var(--amber)}
-.delta-icon.is-dragging .delta-feedback,.delta-icon:focus-visible .delta-feedback{opacity:1}
-.delta-icon.is-locked .delta-progress{stroke:var(--muted)}
-.editorial-console .delta-icon.is-flashing .delta-glyph{color:var(--amber);transform:scale(1.08)}
-.editorial-console .delta-icon.is-flashing .delta-sparkle{opacity:1;transform:scale(1)}
 .editorial-console .gpu-note{top:76px;left:20px;transform:none;width:auto;max-width:calc(var(--player-width) - 40px);font-size:12px}
 .editorial-console .performance-hud{top:114px}
 .editorial-console .toast{top:68px;bottom:auto;left:50%;transform:translateX(-50%);font-size:11px;max-width:calc(100% - 32px)}
-/* The chevron alone leaves simplified mode; navigation remains usable. */
-.editorial-console.is-presenting .control-column{visibility:visible;opacity:1;pointer-events:auto;inset:auto auto max(8px,env(safe-area-inset-bottom)) 50%;transform:translateX(-50%);width:min(480px,100%);height:auto;padding:0 var(--panel-gutter)}
+/* The editor is inert and out of the layout until requested. */
 .editorial-console.is-presenting .property-content{display:none}
-.editorial-console.is-presenting .top-tools{visibility:visible}
 .editorial-console.is-presenting .ui-scrim{opacity:0;pointer-events:none}
 .editorial-console.is-recording .control-column,.editorial-console.is-recording .top-tools,.editorial-console.is-recording .axis-dock{visibility:hidden;pointer-events:none}
 /* Mobile has one nav in the dock. No separate player copy is mounted. */
 .editorial-console.bottom-console{--panel-gutter:16px;--blend-reach:130px}
-.editorial-console.bottom-console .topbar{left:max(16px,env(safe-area-inset-left));top:max(16px,env(safe-area-inset-top))}
-.editorial-console.bottom-console .topbar .memento-logo{width:22px;height:27px}
-.editorial-console.bottom-console .top-tools{right:max(12px,env(safe-area-inset-right));top:max(12px,env(safe-area-inset-top));gap:2px}
-.editorial-console.bottom-console .top-tools>button.icon-button,.editorial-console.bottom-console .top-tools .view-tools>.icon-button,.editorial-console.bottom-console .top-tools .generate-dial,.editorial-console.bottom-console .top-tools .delta-icon{width:44px;height:44px;min-height:44px}
 .editorial-console.bottom-console .control-column{inset:auto 0 0;width:100%;height:var(--console-size);padding:0 max(var(--panel-gutter),env(safe-area-inset-right)) max(6px,env(safe-area-inset-bottom)) max(var(--panel-gutter),env(safe-area-inset-left));transform:none}
 .editorial-console.bottom-console .axis-tab .delta-icon{width:var(--axis-target);height:var(--axis-target);border-radius:16px}
 .editorial-console.bottom-console .axis-tabs{min-height:86px}
@@ -165,7 +126,6 @@
 .editorial-console.bottom-console .category-heading h2,.editorial-console.bottom-console .technical-heading h2{font-size:25px}
 .editorial-console.bottom-console .control-block{margin-bottom:16px}
 .editorial-console.bottom-console .surface-context{margin-bottom:10px}
-.editorial-console.bottom-console.is-presenting .control-column{inset:auto 0 0;height:auto;width:100%;max-width:none;transform:none}
 .editorial-console.bottom-console .gpu-note{top:66px;left:16px;max-width:calc(100% - 32px);font-size:11px}
 @container workspace (max-width:390px){
   .editorial-console .variant-grid{grid-template-columns:repeat(3,minmax(0,1fr))}
@@ -173,9 +133,6 @@
   .editorial-console .color-matrix{grid-template-columns:repeat(6,minmax(0,1fr))}
   .editorial-console .control-block .knob-grid[data-count="4"],.editorial-console .control-block .knob-grid[data-count="5"]{--knob-columns:3;grid-template-columns:repeat(3,minmax(0,1fr))}
   .editorial-console .control-block .knob-grid>.knob-field:nth-child(n){grid-column:auto}
-  .editorial-console .tab-actions>.icon-button{max-width:24px}
-  .editorial-console .panel-cue{margin-inline:2px}
-  .editorial-console .panel-cue[data-open="true"]{width:8px;margin-inline:2px}
 }
 @container workspace (min-width:600px){
   .editorial-console .variant-grid{grid-template-columns:repeat(6,minmax(0,1fr))}
@@ -184,18 +141,15 @@
 }
 @media(max-width:360px){
   .editorial-console.bottom-console{--panel-gutter:12px}
-  .editorial-console.bottom-console .topbar{left:12px}
-  .editorial-console.bottom-console .top-tools{right:8px;gap:0}
   .editorial-console .axis-tab>.axis-name{font-size:11px;letter-spacing:.02em}
 }
 @media(max-height:550px) and (min-aspect-ratio:115/100){
   .editorial-console.side-console .control-column{top:60px;bottom:6px;padding-inline:16px}
   .editorial-console .axis-tabs{min-height:86px}
   .editorial-console .axis-tab .delta-icon{width:40px;height:40px;border-radius:14px}
-  .editorial-console .history-rail{margin-block:0;height:36px}
   .editorial-console.is-presenting .control-column{top:auto}
 }
-@media(prefers-reduced-motion:reduce){.delta-glyph,.delta-sparkle,.delta-track,.panel-cue{transition:none!important}}
+
 
 /* Console contracts: these own typography, targets and disclosure states. */
 .editorial-console .workspace-context{position:relative;z-index:3;flex:none;padding:0 0 7px;color:var(--ink)}
@@ -223,15 +177,11 @@
 .number-error{font-size:10px;line-height:1.4;color:#efa67c;text-align:center;max-width:100%}
 .control-reason{font-size:10px;line-height:1.35;text-align:center;color:var(--muted)}
 .editorial-console .delta-icon:focus-visible,.editorial-console .axis-name:focus-visible,.editorial-console button:focus-visible{outline:2px solid var(--ink);outline-offset:3px}
-.editorial-console .delta-icon.is-locked .delta-progress{stroke-dasharray:2 4;opacity:.4}
 .editorial-console .axis-tab.selected-context>.axis-name{color:var(--ink);font-weight:650}
-.editorial-console .axis-tab.active .delta-track{fill:rgb(255 255 255 / .07);opacity:.55}
-.editorial-console .axis-dock .delta-progress{opacity:.25}.editorial-console .axis-dock .axis-tabs{min-height:86px}
-.editorial-console .axis-dock .axis-tab>.axis-name{font-size:10px}
+.editorial-console .axis-dock .axis-tabs{min-height:86px}
+.editorial-console .axis-dock .axis-tab>.axis-name{font-size:12px}
 .delta-help{position:absolute;z-index:12;left:50%;bottom:calc(100% + 10px);transform:translateX(-50%);width:150px;max-width:42vw;background:#171d25;color:#edf0f3;padding:8px 10px;border-radius:7px;font-size:11px;line-height:1.5;pointer-events:none;opacity:0;visibility:hidden;text-align:center;box-shadow:0 8px 28px #0004}
-.delta-icon:focus-visible .delta-help,.delta-icon:hover .delta-help,.delta-help.has-feedback{opacity:1;visibility:visible}
 .axis-tab:first-child .delta-help{left:0;transform:none}.axis-tab:last-child .delta-help{left:auto;right:0;transform:none}
-.top-tools .delta-help{bottom:auto;top:calc(100% + 8px)}
 .editorial-console .gpu-note{align-items:center;gap:8px;max-width:min(420px,calc(var(--player-width) - 40px));line-height:1.5;color:#d5dce4}
 .gpu-note strong{display:block;font-size:12px;font-weight:550}.gpu-note small{display:block;font-size:11px;line-height:1.5}.gpu-note .icon-button{flex:none;width:36px;height:36px}
 .editorial-console .availability-note,.editorial-console .interaction-hint{display:block;font-size:11px;line-height:1.55;color:var(--muted);margin:6px 0}
@@ -250,7 +200,7 @@
 .editorial-console.is-presenting .workspace-context{display:none}
 .editorial-console.console-on-light .number-entry{background:#edf0f3;color:#1b2532}.editorial-console.console-on-light .number-actions button{color:#243347;background:#0000000a}
 .editorial-console.is-fallback{--ink:#edf0f3;--muted:#b1bac6;--amber:#efbb74}.editorial-console.is-fallback .memento-logo{filter:none}
-@media(max-width:360px){.editorial-console.bottom-console{--panel-gutter:12px!important}.editorial-console.bottom-console .context-surface{max-width:38%}.editorial-console.bottom-console .top-tools{max-width:calc(100% - 64px)}}
+@media(max-width:360px){.editorial-console.bottom-console{--panel-gutter:12px!important}.editorial-console.bottom-console .context-surface{max-width:38%}}
 @media(max-height:550px) and (min-aspect-ratio:115/100){.editorial-console .context-title{font-size:17px}.editorial-console .workspace-context{padding-bottom:6px}.editorial-console .section-index{margin-top:0}.editorial-console .gpu-note small{max-width:240px}}
 @media(prefers-reduced-motion:reduce){.editorial-console *{scroll-behavior:auto!important}}
 

@@ -7,5 +7,6 @@ import "./mesh-workspace.css";
 import "./dropdown-workspace.css";
 import "./axis-workspace.css";
 import "./editorial-workspace.css";
+import "./quick-controls.css";
 
 createRoot(document.getElementById("root")).render(<App />);

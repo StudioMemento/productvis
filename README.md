@@ -1,8 +1,10 @@
-# ProductVis · Preset Studio
+# ProductVis · V005
 
-Prototipo interattivo React + Three.js della direzione approvata: prodotto a tutto viewport, UI flottante, icone Phosphor, cinque assi in squircle e controlli essenziali su blur progressivo del fondale senza bordi.
+ProductVis si apre in modalità semplice. Puoi provare la scena demo o caricare un modello con **Carica GLB**. Su telefono il comando è l’icona di caricamento accanto al logo. Puoi anche trascinare un file GLB o un progetto `.pvis` sulla scena.
 
-**Revisione Rain / noise / controlli:** Rain senza skyline, knob concentrici, variazione del cemento in world space e history con drag a destra per Undo / a sinistra per Redo, senza popup. 161 test e 22 programmi shader compilati/linkati. Stato, evidenze, limiti e roadmap in `ProductVis-Stato-e-Roadmap.md`. I documenti `ATMOSPHERE_CONSOLE.md`, `WATER_CLOUD.md` e `AMBER_HALO.md` conservano le revisioni precedenti. Configurazione Vercel in `DEPLOY_VERCEL.md`.
+Tocca **Sparkle** sopra LIGHT per variare insieme tutti gli elementi sbloccati. Tocca una delle cinque icone per cambiare solo quell’elemento. Trascina l’icona verso l’alto per aumentare l’intensità della variazione e verso il basso per ridurla.
+
+Il chevron in alto a destra apre e chiude i controlli avanzati. Tornando alla vista semplice conservi la scheda, la scena e le regolazioni. Il progetto include le funzioni delle revisioni precedenti, documentate nelle rispettive note storiche.
 
 ## Avvio
 
@@ -31,13 +33,13 @@ Le immagini di riserva WebP si caricano solo quando WebGL non è disponibile. Vi
 
 ## Assi, delta e controlli tattili
 
-**MAT, ENV, LIGHT, CAM, FX** sono cinque assi indipendenti. Memento sta in alto a sinistra; in alto a destra Modello, Progetto, Esporta e Fullscreen, in questo ordine. Il generatore globale sta nella fascia del chevron, allineato al comando destro della history. Un solo blocco di proprietà, con uno scroll verticale, è seguito dalla history tattile e dalla navbar. Una sola navbar sui telefoni; su desktop orizzontale da 1024 px è disponibile anche la copia nel player.
+**MAT, ENV, LIGHT, CAM, FX** controllano materiale, ambiente, luci, camera ed effetti. Il riempimento di ogni icona indica il delta da 0 a 100%. La percentuale esatta compare durante il trascinamento. Un tocco sull’etichetta seleziona la scheda da usare nel pannello avanzato. Sotto ogni etichetta trovi il lucchetto e il ripristino.
 
-Ogni asse ha un’icona Phosphor in uno squircle: il bordo ambra indica il **delta 0–100**, senza riempire il pittogramma. Drag verticale regola il delta; tap seleziona il contesto e genera solo quell’asse; tap sul nome apre solo il contesto. Il valore compare durante la regolazione o il focus da tastiera. Sotto, lucchetto, dot/pill del pannello e reset: la pill ambra indica esclusivamente il pannello aperto.
+Nel **pannello avanzato** trovi Modello, Progetto, Esporta e Schermo intero. Trascina ai lati di questi comandi per ridimensionare il pannello oppure usa Progetto → Workspace. Quando il pannello è aperto, sui desktop orizzontali da 1024 px è disponibile anche la seconda barra nel player.
 
-Chevron down attiva la modalità semplificata. Solo chevron up riapre le proprietà; selezioni, generazioni, undo/redo, picking ed Escape non la sbloccano. La fascia ai lati del chevron resta trascinabile e raggiungibile da tastiera per ridimensionare il pannello; linee e maniglie grafiche sono rimosse. Le dimensioni si regolano anche da Progetto → Workspace. Il canvas continua sotto il blur reale sfumato, senza fondale colorato o bordi dei gruppi.
+La **cronologia** è centrata in alto. Le tacche a sinistra indicano gli stati precedenti, quelle a destra gli stati recuperabili. Trascina verso destra per tornare indietro e verso sinistra per avanzare. Puoi anche toccare una tacca, usare le frecce o azionare la rotella. La scena cambia al rilascio o dopo 140 ms di pausa della rotella. Escape annulla il gesto. La cronologia conserva fino a 80 modifiche. Una nuova modifica dopo Annulla cancella le modifiche successive.
 
-La **history** ha un perno centrale fisso. A sinistra le tacche degli stati precedenti, a destra eventuali stati ripristinabili; gli slot vuoti sono punti centrati. Swipe/drag a destra torna indietro, a sinistra ripete, bloccandosi al presente. Il contatore flottante è rimosso; posizione e descrizione restano accessibili. Le frecce Undo/Redo mantengono il significato precedente/successivo. Il righello si muove in continuo; la scena viene ripristinata una sola volta al rilascio, oppure dopo 140 ms di pausa della rotella. Tap su una tacca seleziona lo stato; tap su uno slot vuoto non fa avanzare. Escape o annullamento del gesto ripristinano la posizione iniziale. Massimo 80 modifiche, un passo per gesto; una nuova modifica dopo Undo elimina il ramo redo.
+La vista 3D semplice tiene conto dello spazio occupato dalla barra superiore e dai pulsanti in basso. Le impostazioni salvate della camera e la proiezione di registrazione restano indipendenti da questo adattamento.
 
 Il delta locale parte da 100, il globale da 35. Sparkle usa `delta effettivo = delta globale × delta asse / 100` sui soli assi sbloccati. Il tap locale usa esclusivamente il delta dell’asse. Zero, tutti gli assi bloccati o nessuna superficie idonea producono un vero no-op. I lucchetti proteggono dalle generazioni; i controlli manuali rimangono disponibili. Delta e lock sono salvati nel `.pvis`, ma restano fuori dalla history.
 
@@ -57,7 +59,7 @@ Knob: drag verticale, frecce, Home/End; Shift per regolazioni fini e numero modi
 
 I numeri si editano nell’unità visibile: 25% si scrive 25, la virgola e il punto decimale sono accettati. Un valore fuori intervallo mostra un errore senza applicarsi. Invio conferma una volta; Escape annulla e restituisce il focus. Anche i drag lunghi restano una sola modifica; un gesto annullato o tornato al valore iniziale conserva il ramo redo.
 
-Il contesto resta visibile durante lo scroll; gli indici saltano ai gruppi di CAM, FX e Modello. Il delta locale ha un’alternativa numerica nel titolo; delta globale e dimensione del pannello hanno controlli a tap in Progetto. L’orbita conserva pannello e scroll. Il picking apre MAT solo se le proprietà sono già aperte.
+Il titolo della scheda resta visibile durante lo scorrimento. Il delta locale ha un’alternativa numerica nel titolo; delta globale e dimensione del pannello hanno controlli a tap in Progetto. L’orbita conserva pannello e scroll. Il picking apre MAT solo se le proprietà sono già aperte.
 
 Il progetto segnala le modifiche rispetto all’ultima apertura o copia. Demo, importazione GLB, apertura .pvis e ricaricamento del 3D chiedono come gestire il lavoro modificato. **Salva copia** crea il file e avvia il download; l’app non può attestare che sia stato conservato sul dispositivo. Il salvataggio non cancella la history.
 
@@ -119,6 +121,9 @@ Le dimensioni e la logica di cattura/ripristino sono testate; codec effettivo, q
 - Le nuove scene sono composizioni procedurali stilizzate; non sono ambienti fotorealistici o asset esterni.
 
 ## Struttura
+
+- `src/quick-controls.css`, `src/DeltaIcon.jsx` e `src/HistoryRail.jsx` gestiscono la barra superiore, gli indicatori di livello e le interazioni rapide.
+- `src/cameraFraming.js` calcola l’area visibile nella modalità semplice.
 
 - `src/App.jsx`: interfaccia, storia delle modifiche, file e controlli.
 - `src/state.js`: preset, formato progetto e validazione.

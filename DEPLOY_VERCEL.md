@@ -44,27 +44,15 @@ npm run preview
 
 Apri l’indirizzo HTTP indicato da Vite. Il doppio clic su `index.html` non esegue correttamente moduli e modello.
 
-## Revisione inclusa · Rain, noise e controlli
+## Verifica della V005
 
-- Rain senza skyline/cubi; Densità, Altezza e Spazio regolano le gocce.
-- Knob riallineati; cemento con noise in world space e due campioni decorrelati per lookup.
-- History: drag a destra annulla, a sinistra ripete; rotella invertita e popup contatore rimosso.
-- Stato e lavoro residuo in `ProductVis-Stato-e-Roadmap.md`.
+1. Apri la pagina e controlla che la scena sia in modalità semplice. La cronologia è in alto e Sparkle è sopra LIGHT.
+2. Tocca Sparkle una volta e verifica che la cronologia avanzi di una posizione. Trascina un’icona in verticale per cambiare il delta senza aggiungere una variante.
+3. Blocca un elemento, genera una variante e controlla che il blocco sia rispettato. Prova Annulla e Ripeti.
+4. Apri i controlli avanzati con il chevron in alto a destra. Seleziona un’altra scheda e richiudi il pannello dallo stesso punto. Riaprilo e verifica la scheda selezionata.
+5. Ricarica la pagina. La vista iniziale torna semplice anche se prima della ricarica erano visibili i controlli avanzati.
 
-- Mappe cemento 1024² desktop / 512² touch, densità lineare quadruplicata; Aurora e Dust con flusso regolabile.
-- Toolbar Modello → Progetto → Esporta → Fullscreen; delta globale in basso nella fascia del chevron, navbar compatta e Carica modello subito visibile. History continua: drag applicato al rilascio, rotella con aggancio. Dettagli in `ATMOSPHERE_CONSOLE.md`.
-- Pavimento e cielo si raccordano con una transizione lunga; bordo dei riflessi attenuato. Nuovi stage Water e Cloud con shader animati, parametri ENV, salvataggio, Undo e generazione indipendente. Dettagli in `WATER_CLOUD.md`.
-
-- Primo stage della nuova direzione lookdev: cemento con mappe procedurali, anello emissivo incassato, riflesso rugoso, foschia e probe di illuminazione. Parametri dedicati in ENV, rig Halo Studio in LIGHT. Dettagli in `AMBER_HALO.md`.
-
-- Icone Phosphor Light in strumenti, preset e assi. Cinque squircle con delta sul perimetro, drag verticale e tap per generare.
-- Perno centrale della history, tacche per gli stati e punti per gli slot vuoti. Trascinamento a destra annulla; a sinistra ripete e si blocca al presente.
-- Proprietà, history e navbar in un solo blocco. Una navbar su mobile; chevron up per uscire dalla modalità semplificata.
-- Mesh per modello/ispezione/clip; ingranaggio per rendering/progetto; rec-square per PNG/playblast. Stage: Amber Halo, Water, Cloud, Aurora, Dust, Void, Cube, Studio, Rain, Ring, Velocity Lines.
-- Editing nell’unità visibile con validazione, focus recuperato e annullamento dei gesti. Pannello minimo 336 px, contesto essenziale e gruppi sempre aperti.
-- Progetto modificato riconoscibile, protezione delle sostituzioni e Salva copia. Riepilogo di export e guida del formato video nel player.
-
-161 test automatici verificano logica, markup, gesti, budget e compatibilità dei progetti. Compilazione/linking di 22 programmi shader verificati con GLES software. Nuova UI controllata a 390 × 844 e 320 × 640: knob concentrici, contatore assente e history nel nuovo verso. Amber Halo e Rain della nuova build sono stati osservati con WebGL attivo nel browser collegato, senza errori nei log controllati; la preview mobile usa il fallback statico. Tutti gli stage su device diversi, touch fisico, FPS sostenuti e file PNG/video richiedono ancora il collaudo completo. Il playblast è in tempo reale; alpha disponibile per PNG.
+La scena interattiva richiede WebGL 2. Quando il browser non lo rende disponibile, l’app segnala il passaggio a un’immagine statica.
 
 Crediti del modello demo in `licenses/MODEL.md`: CC BY-NC-SA 4.0. Phosphor in `licenses/PHOSPHOR.txt`.
 

@@ -18,7 +18,10 @@ const html=(Component,props={})=>renderToStaticMarkup(React.createElement(Compon
 const count=(s,re)=>(s.match(re)||[]).length;
 function restored(id){
   const before=Object.getOwnPropertyDescriptor(globalThis,'localStorage');
-  try{Object.defineProperty(globalThis,'localStorage',{configurable:true,value:{getItem:()=>JSON.stringify({category:'camera',open:id})}});return html(App);}
+  try{Object.defineProperty(globalThis,'localStorage',{configurable:true,value:{getItem:()=>JSON.stringify({category:'camera',open:id})}});const {render,arrow}=interactiveStudio();
+    const first=render();
+    assert.equal(arrow(first).props['aria-expanded'],false);
+    arrow(first).props.onClick();return renderToStaticMarkup(render());}
   finally{if(before)Object.defineProperty(globalThis,'localStorage',before);else delete globalThis.localStorage;}
 }
 function atViewport(width,height,render=()=>html(App)){
@@ -26,19 +29,26 @@ function atViewport(width,height,render=()=>html(App)){
   globalThis.innerWidth=width;globalThis.innerHeight=height;
   try{return render();}finally{if(previous.width===undefined)delete globalThis.innerWidth;else globalThis.innerWidth=previous.width;if(previous.height===undefined)delete globalThis.innerHeight;else globalThis.innerHeight=previous.height;}
 }
-test('mobile has one five-axis nav below history, desktop may duplicate it in the player',()=>{
+test('simple mode has a single toolbar on all screens and header history above the main action',()=>{
   const s=atViewport(390,844);
   assert.deepEqual(TECHNICAL_MENUS,['model','project','export']);
   assert.equal(count(s,/data-tech=/g),3);assert.equal(count(s,/data-category=/g),5);
   assert.equal(count(s,/role="slider"/g),7);
   assert.ok(s.includes('/assets/memento-icon.svg'));
   assert.equal(count(s,/aria-label="Cronologia modifiche"/g),1);
-  assert.ok(s.includes('Chiudi proprietà'));assert.ok(s.includes('aria-controls="property-content"'));
-  assert.ok(s.indexOf('id="property-content"')<s.indexOf('class="history-rail"'));
+  assert.ok(s.includes('Apri controlli avanzati'));assert.ok(s.includes('aria-controls="property-content"'));
+  assert.ok(s.indexOf('class="history-rail"')<s.indexOf('id="productvis-controls"'));
+  assert.ok(s.indexOf('class="property-toggle"')<s.indexOf('id="productvis-controls"'));
+  assert.ok(s.indexOf('class="global-generation"')<s.indexOf('id="productvis-navigation"'));
+  assert.ok(s.includes('class="quick-import"'));
+  assert.ok(s.includes('class="console-header" hidden="" inert=""'));
+  assert.ok(!s.includes('id="controls-product"'));
   assert.ok(s.indexOf('class="history-rail"')<s.indexOf('id="productvis-navigation"'));
   assert.equal(count(s,/role="separator"/g),2);
   assert.equal(count(atViewport(844,390),/data-category=/g),5);
-  const desktop=atViewport(1440,900);assert.equal(count(desktop,/data-category=/g),10);
+  assert.equal(count(atViewport(1440,900),/data-category=/g),5);
+  const desktop=atViewport(1440,900,()=>restored('product'));
+  assert.equal(count(desktop,/data-category=/g),10);
   const ids=[...desktop.matchAll(/\bid="([^"]+)"/g)].map(m=>m[1]);assert.equal(new Set(ids).size,ids.length);
 });
 test('every current and migrated destination mounts exactly one property region',()=>{
@@ -80,22 +90,23 @@ test('camera and all product effects remain available inside the paired property
   assert.equal(count(fx,/<button[^>]*aria-label="Shader /g),18);
   for(const [,label] of Object.values(EFFECT_GROUPS).flat())assert.ok(fx.includes(label));
 });
-test('each axis combines delta, context label, lock, open cue and reset',()=>{
+test('lock and reset are adjacent, with expanded state on the label instead of a dot',()=>{
   const axes=clone(DEFAULT_STATE.axes);axes.mat={locked:true,delta:0};
   const nav=html(CategoryNavigation,{active:'product',opened:true,axes,onChange(){}});
   assert.ok(nav.includes('Sblocca asse MAT'));assert.ok(nav.includes('Ripristina asse MAT'));
   const delta=nav.match(/<button[^>]*role="slider"[^>]*>/)[0];assert.ok(!delta.includes('disabled'));assert.ok(delta.includes('aria-valuenow="0"'));
   assert.ok(!nav.match(/<button[^>]*aria-label="Ripristina asse MAT"[^>]*>/)[0].includes('disabled'));
   assert.ok(html(CategoryNavigation,{axes,controlsDisabled:true}).match(/<button[^>]*aria-label="Ripristina asse MAT"[^>]*>/)[0].includes('disabled'));
-  assert.equal(count(nav,/data-open="true"/g),1);assert.equal(count(nav,/data-open="false"/g),4);
-  assert.equal(count(html(CategoryNavigation,{active:'product',opened:false,axes}),/data-open="true"/g),0);
+  assert.ok(!nav.includes('panel-cue'));
+  assert.equal(count(nav,/aria-expanded="true"/g),1);assert.equal(count(nav,/aria-expanded="false"/g),4);
+  assert.equal(count(html(CategoryNavigation,{active:'product',opened:false,axes}),/aria-expanded="true"/g),0);
 });
 test('each integrated axis routes delta and generation independently; its label only opens context',()=>{
   const calls=[],tree=CategoryNavigation({axes:DEFAULT_STATE.axes,materialEligible:true,onDelta:(...a)=>calls.push(['delta',...a]),onGenerate:id=>calls.push(['generate',id]),onChange:tab=>calls.push(['context',tab]),onLock:id=>calls.push(['lock',id]),onReset:id=>calls.push(['reset',id])});
   tree.props.children.forEach((child,i)=>{
     const [icon,label,actions]=child.props.children;
     icon.props.onChange(23);icon.props.onGenerate();icon.props.onContext();label.props.onClick();
-    actions.props.children[0].props.onClick();actions.props.children[2].props.onClick();
+    actions.props.children[0].props.onClick();actions.props.children[1].props.onClick();
     assert.equal(icon.props.kind,AXES[i].id);
   });
   assert.deepEqual(calls,AXES.flatMap(a=>[['delta',a.id,23],['generate',a.id],['context',a.tab],['context',a.tab],['lock',a.id],['reset',a.id]]));
@@ -136,13 +147,23 @@ test('tap generates once, vertical drag only changes delta, cancellation restore
     return {p,event,values,generations,contexts};
   };
   const tap=run();tap.p.onPointerDown(tap.event);tap.p.onPointerUp(tap.event);tap.p.onClick({detail:1});assert.equal(tap.generations.length,1);assert.equal(tap.values.length,0);
+  const touch=run();
+  touch.p.onPointerDown(touch.event);touch.p.onPointerUp(touch.event);
+  touch.p.onClick({detail:0,nativeEvent:{pointerType:'touch'}});
+  assert.equal(touch.generations.length,1,'one touch is one variation');
+  touch.p.onClick({detail:0,nativeEvent:{pointerType:''}});
+  assert.equal(touch.generations.length,2,'a following keyboard activation is still handled');
   const drag=run();drag.p.onPointerDown(drag.event);drag.p.onPointerMove({...drag.event,clientY:60});drag.p.onPointerUp(drag.event);drag.p.onClick({detail:1});assert.deepEqual(drag.values,[80]);assert.equal(drag.generations.length,0);
+  const swipe=run();swipe.p.onPointerDown(swipe.event);swipe.p.onPointerMove({...swipe.event,clientY:60});swipe.p.onPointerUp(swipe.event);
+  swipe.p.onClick({detail:0,nativeEvent:{pointerType:'touch'}});
+  assert.equal(swipe.generations.length,0,'touch drag only sets the fill');
   const cancel=run();cancel.p.onPointerDown(cancel.event);cancel.p.onPointerMove({...cancel.event,clientY:150});cancel.p.onPointerCancel(cancel.event);assert.equal(cancel.values.at(-1),50);assert.equal(cancel.generations.length,0);
   const lock=run({blocked:true,locked:true});lock.p.onPointerDown(lock.event);lock.p.onPointerUp(lock.event);assert.equal(lock.generations.length,0);
   lock.p.onKeyDown({key:'ArrowUp',preventDefault(){}});assert.deepEqual(lock.values,[51]);
 });
 
-test('simplified mode remains closed through context selection and history; only its chevron reopens it',()=>{
+// Use the same disclosure action a user takes, including after a saved tab is restored.
+function interactiveStudio(){
   const slots=[];let index=0;
   const useState=initial=>{
     const i=index++;if(!(i in slots))slots[i]=typeof initial==='function'?initial():initial;
@@ -153,7 +174,7 @@ test('simplified mode remains closed through context selection and history; only
   }};
   const app={exports:{}};
   new Function('require','module','exports',bundle.outputFiles[0].text)(name=>name==='react'?runtime:require(name),app,app.exports);
-  const render=()=>{index=0;return atViewport(390,844,()=>app.exports.App());};
+  const render=()=>{index=0;return app.exports.App();};
   const find=(node,predicate)=>{
     if(!node||typeof node!=='object')return undefined;
     if(predicate(node))return node;
@@ -162,23 +183,39 @@ test('simplified mode remains closed through context selection and history; only
   const arrow=tree=>find(tree,n=>n.props?.className==='property-toggle');
   const nav=tree=>find(tree,n=>n.type===app.exports.CategoryNavigation);
   const content=tree=>find(tree,n=>n.props?.id==='property-content');
-  let tree=render();assert.equal(content(tree).props['aria-hidden'],false);
-  arrow(tree).props.onClick();tree=render();
-  assert.equal(content(tree).props.inert,true);assert.equal(arrow(tree).props['aria-label'],'Apri proprietà');
-  assert.ok(find(tree,n=>n.type==='main').props.className.includes('is-presenting'));assert.equal(nav(tree).props.opened,false);
+  return {app,render,find,arrow,nav,content};
+}
+
+test('starts simple and only the fixed disclosure opens the advanced controls',()=>{
+  const {app,render,find,arrow,nav,content}=interactiveStudio();
+  let tree=render();
+  const toggle=arrow(tree);
+  assert.equal(content(tree).props['aria-hidden'],true);
+  assert.equal(content(tree).props.inert,true);
+  assert.equal(toggle.props['aria-label'],'Apri controlli avanzati');
+  assert.equal(toggle.props['aria-expanded'],false);
+  assert.ok(find(tree,n=>n.type==='main').props.className.includes('is-presenting'));
+  assert.equal(nav(tree).props.opened,false);
   for(const axis of AXES){
     nav(tree).props.onChange(axis.tab);tree=render();
-    assert.equal(nav(tree).props.active,axis.tab);assert.equal(nav(tree).props.opened,false);assert.equal(content(tree).props.inert,true);
+    assert.equal(nav(tree).props.active,axis.tab);assert.equal(nav(tree).props.opened,false);
+    assert.equal(content(tree).props.inert,true);
   }
+  const rail=find(tree,n=>n.type===app.exports.HistoryRail);rail.props.onUndo();rail.props.onRedo();
+  tree=render();assert.equal(content(tree).props.inert,true);
+  arrow(tree).props.onClick();tree=render();
+  assert.equal(content(tree).props.inert,undefined);
+  assert.equal(arrow(tree).props['aria-expanded'],true);
+  assert.equal(arrow(tree).props['aria-label'],'Chiudi controlli avanzati');
+  assert.equal(arrow(tree).props.ref,toggle.props.ref);
+  assert.equal(nav(tree).props.active,'motion');assert.equal(nav(tree).props.opened,true);
   find(tree,n=>n.props?.['data-tech']==='project').props.onClick();tree=render();
-  assert.equal(content(tree).props.inert,true);assert.equal(nav(tree).props.opened,false);
-  const rail=find(tree,n=>n.type===app.exports.HistoryRail);rail.props.onUndo();rail.props.onRedo();tree=render();
+  assert.equal(find(tree,n=>n.props?.['data-tech']==='project').props['aria-expanded'],true);
+  arrow(tree).props.onClick();tree=render();
   assert.equal(content(tree).props.inert,true);
   arrow(tree).props.onClick();tree=render();
-  assert.equal(content(tree).props.inert,undefined);assert.ok(!find(tree,n=>n.type==='main').props.className.includes('is-presenting'));
   assert.equal(find(tree,n=>n.props?.['data-tech']==='project').props['aria-expanded'],true);
 });
-
 
 test('history keeps the active slot central and never represents an empty future as an edit',()=>{
   for(const [cursor,total] of [[0,0],[0,5],[2,5],[5,5],[79,80],[80,80]]){
@@ -231,12 +268,15 @@ test('history keyboard navigation obeys both endpoints and does not seek for unr
   for(const key of ['ArrowLeft','Home','PageDown'])h.p.onKeyDown({...h.event,key});assert.deepEqual(h.calls,[4,0,0]);
   const start=historyGesture(0);for(const key of ['ArrowLeft','Home','PageDown'])start.p.onKeyDown({...start.event,key});assert.deepEqual(start.calls,[]);
 });
-test('all five axis glyphs use Phosphor and the squircle perimeter reflects delta endpoints',()=>{
-  for(const kind of ['mat','env','light','cam','fx'])for(const value of [0,35,100]){
+test('all five axes and the global button fill bottom up with exact endpoints',()=>{
+  for(const kind of ['mat','env','light','cam','fx','global'])for(const value of [0,1,35,50,99,100]){
     const s=html(mod.exports.DeltaIcon,{kind,label:kind,value});
     assert.ok(s.includes('class="delta-squircle"'));assert.ok(s.includes('data-phosphor=""'));
-    assert.ok(s.includes('stroke-dasharray="'+value+' 100"'));
-    assert.ok(s.includes('aria-valuenow="'+value+'"'));assert.ok(!s.includes('<clipPath'));
+    assert.ok(s.includes('aria-valuenow="'+value+'"'));
+    assert.ok(s.includes('y="'+(53-value/2)+'" height="'+value/2+'"'));
+    assert.ok(s.includes('<clipPath'));
+    assert.equal(s.includes('class="delta-edge"'),value>0&&value<100);
+    assert.ok(!s.includes('delta-progress'));
   }
 });
 
@@ -249,4 +289,13 @@ test('compact console keeps four top tools, the global delta below, and an undec
   assert.ok(s.indexOf('class="console-header"')<s.indexOf('class="global-generation"'));
   assert.ok(!s.includes('resize-grip'));assert.ok(!s.includes('section-index'));
   assert.ok(s.includes('Carica modello'));assert.ok(!s.includes('Modello · spazio'));
+});
+
+test('delta travel can reach zero with little space below the controls and supports fine adjustments',()=>{
+  for(const travel of [32,56,84,100/.75]){
+    const drag=(distance,fine=false)=>mod.exports.deltaFromDrag(100,distance,fine,travel);
+    assert.equal(drag(-travel),0);assert.equal(drag(-travel/2),50);
+    assert.equal(drag(-travel,true),80);assert.equal(drag(-travel*2),0);
+    assert.equal(drag(travel),100);
+  }
 });

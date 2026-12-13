@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import * as THREE from 'three';
-import { perspectiveFit } from '../src/cameraFraming.js';
+import { perspectiveFit, quickViewFrame } from '../src/cameraFraming.js';
 import { workspaceInsets } from '../src/workspaceLayout.js';
 const v=(x,y,z)=>new THREE.Vector3(x,y,z);
 
@@ -42,4 +42,22 @@ test('projected corners fit the unobscured viewport across aspect ratios and cin
       }
     }
   }
+});
+
+test('simple view centers the product between the history bar and the generator, independent of editor size',()=>{
+  for (const [width,height,top,bottom] of [[320,568,50,166],[390,844,54,192],[844,390,50,146],[1440,900,60,209],[1920,1080,60,209]]) {
+    const {offsetY,heightFraction}=quickViewFrame(height,{top,bottom});
+    assert.equal(height/2-offsetY,(height-bottom+top)/2);
+    assert.ok(heightFraction>0 && heightFraction<=1);
+    const bounds=new THREE.Box3(v(-1,.025,-2.35),v(1,1.325,2.35)),target=bounds.getCenter(v(0,0,0));
+    const camera=new THREE.PerspectiveCamera(35,width/height,.05,200),direction=v(1,.32,1).normalize();
+    const distance=perspectiveFit(bounds,target,direction,THREE.MathUtils.degToRad(camera.fov),camera.aspect,1,heightFraction);
+    camera.position.copy(direction).multiplyScalar(distance).add(target);camera.lookAt(target);
+    camera.setViewOffset(width,height,0,offsetY,width,height);camera.updateMatrixWorld();
+    for(const x of [bounds.min.x,bounds.max.x])for(const y of [bounds.min.y,bounds.max.y])for(const z of [bounds.min.z,bounds.max.z]){
+      const screenY=(1-v(x,y,z).project(camera).y)*height/2;
+      assert.ok(screenY>=top-1e-6&&screenY<=height-bottom+1e-6);
+    }
+  }
+  assert.deepEqual(quickViewFrame(640),{offsetY:0,heightFraction:1});
 });

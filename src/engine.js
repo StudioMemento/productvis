@@ -23,7 +23,7 @@ import { DEFAULT_STATE, clone, clamp, friendlyMaterialName } from './state.js';
 import { motionSample } from './motion.js';
 import { createRenderLoop } from './renderLoop.js';
 import { renderPixelRatio } from './renderBudget.js';
-import { perspectiveFit } from './cameraFraming.js';
+import { perspectiveFit, quickViewFrame } from './cameraFraming.js';
 import { CUSTOM_SCENES, createEnvironmentStage } from './environmentStage.js';
 import { canRecordVideo, recordCanvas, videoSettings } from './playblast.js';
 import {exportFrame} from './exportFrame.js';
@@ -534,8 +534,10 @@ export class StudioEngine {
     this.camera.aspect = frame?frame.width/frame.height:w/h; this.camera.setFocalLength(s.focal);
     const right = frame||this.presentation ? 0 : Math.min(w * .6, this.workspaceInsets?.right || 0);
     const bottom = frame||this.presentation ? 0 : Math.min(h * .65, this.workspaceInsets?.bottom || 0);
+    // Controls only affect viewing. The film gate and playblast use the original projection.
+    const quick=this.presentation&&!frame&&!this.recording?quickViewFrame(h,this.quickInsets):null;
     if(frame)this.camera.setViewOffset(frame.width,frame.height,-frame.x,-frame.y,w,h);
-    else this.camera.setViewOffset(w, h, right / 2, bottom / 2, w, h);
+    else this.camera.setViewOffset(w, h, right / 2, quick?.offsetY ?? bottom / 2, w, h);
     this.camera.updateProjectionMatrix();
     const bounds = this.model ? worldBounds(this.model) : null;
     const size = bounds ? bounds.getSize(V()) : this.modelSize;
@@ -548,7 +550,7 @@ export class StudioEngine {
     if(s.targetPoint)target.fromArray(s.targetPoint);
     const direction = V(Math.sin(D(s.azimuth))*Math.cos(D(s.elevation)),Math.sin(D(s.elevation)),Math.cos(D(s.azimuth))*Math.cos(D(s.elevation)));
     const framingBounds = bounds?.clone() || new THREE.Box3().setFromCenterAndSize(center,size);
-    let fit = perspectiveFit(framingBounds,target,direction,fov,this.camera.aspect,(w-right)/w,(h-bottom)/h);
+    let fit = perspectiveFit(framingBounds,target,direction,fov,this.camera.aspect,(w-right)/w,quick?.heightFraction ?? (h-bottom)/h);
     if ((frame||this.config.motion.playing) && ['turntable','orbit'].includes(this.config.motion.preset)) {
       // Preserve room for the length revealed by rotation after the initial shot.
       fit = Math.max(fit,Math.max(size.x,size.z)/(2*Math.tan(fov/2)*this.camera.aspect*.8*(w-right)/w));
@@ -624,7 +626,17 @@ export class StudioEngine {
     if(this.recording)return;
     this.frameCamera(this.config.camera);this.clearOrbitInertia();this.transition=true;this.invalidate();
   }
-  setPresentation(value) { if(this.presentation===value)return;this.presentation = value; this.events.onHover?.(null); if(this.recording)return;this.frameCamera(this.config.camera);this.clearOrbitInertia();this.transition = true; this.invalidate(); }
+  setPresentation(value,insets=null) {
+    if(this.presentation===value&&this.quickInsets?.top===insets?.top&&this.quickInsets?.bottom===insets?.bottom)return;
+    this.presentation=value;
+    this.quickInsets=insets;
+    this.events.onHover?.(null);
+    if(this.recording)return;
+    this.frameCamera(this.config.camera);
+    this.clearOrbitInertia();
+    this.transition=true;
+    this.invalidate();
+  }
   setFocusMode(value) { this.focusMode = value; this.canvas.style.cursor = value ? 'crosshair' : 'grab'; }
 
   setSelected(id, visible) {

@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
-import { IconChevronLeft, IconChevronRight } from './icons.jsx';
+import { ArrowUUpLeftIcon as Undo } from '@phosphor-icons/react/dist/csr/ArrowUUpLeft';
+import { ArrowUUpRightIcon as Redo } from '@phosphor-icons/react/dist/csr/ArrowUUpRight';
 import { Tool } from './Controls.jsx';
 import { HISTORY_STEP, historyPosition, historyWheelDistance, historyKey } from './historyNavigation.js';
 
@@ -23,7 +24,7 @@ export function HistoryRail({cursor,labels,onUndo,onRedo,onSeek,disabled}){
       setPosition(wheel.current.position);setDragging(true);clearTimeout(timer.current);
       timer.current=setTimeout(()=>{
         const index=Math.round(wheel.current.position);wheel.current=null;setPosition(index);setDragging(false);
-        if(index!==live.current.cursor)live.current.onSeek(index);
+        if(index!==live.current.cursor)live.current.onSeek(index,{quiet:true});
       },140);
     };
     element.addEventListener('wheel',scroll,{passive:false});
@@ -38,10 +39,10 @@ export function HistoryRail({cursor,labels,onUndo,onRedo,onSeek,disabled}){
       else {const rect=event.currentTarget.getBoundingClientRect();const hit=g.start+Math.round((event.clientX-rect.left-rect.width/2)/HISTORY_STEP);if(hit>=0&&hit<=total)index=hit;}
     }
     setPosition(index);
-    if(index!==cursor)onSeek(index);
+    if(index!==cursor)onSeek(index,{quiet:true});
   };
   return <div className="history-rail" role="group" aria-label="Cronologia modifiche">
-    <Tool label="Annulla · Ctrl Z" disabled={disabled||cursor===0} onClick={onUndo}><IconChevronLeft size={16}/></Tool>
+    <Tool label="Annulla · Ctrl Z" disabled={disabled||cursor===0} onClick={onUndo}><Undo size={18} aria-hidden="true"/></Tool>
     <div ref={track} className={`history-track ${dragging?'is-dragging':''}`} role="slider" tabIndex={unavailable?-1:0} aria-label="Posizione cronologia" aria-description="Trascina a destra per tornare indietro, a sinistra per avanzare. Rilascia per applicare. Frecce sinistra/destra: precedente/successivo." aria-valuemin={0} aria-valuemax={total} aria-valuenow={selected} aria-valuetext={`${selected} di ${total} · ${selected?labels[selected-1]:'Inizio'}${selected===total?' · Presente':''}`} aria-orientation="horizontal" aria-disabled={!!unavailable} data-at-present={selected===total} style={{'--history-offset':`${-position*HISTORY_STEP}px`,'--history-step':`${HISTORY_STEP}px`}}
       onPointerDown={event=>{
         if(unavailable||event.button!==0||gesture.current)return;
@@ -61,11 +62,11 @@ export function HistoryRail({cursor,labels,onUndo,onRedo,onSeek,disabled}){
           if(gesture.current)finish({pointerId:gesture.current.id},true);else {setPosition(cursor);setDragging(false);}return;
         }
         if(gesture.current)return;
-        const next=historyKey(event.key,cursor,total);if(next===null)return;event.preventDefault();clearTimeout(timer.current);wheel.current=null;setDragging(false);setPosition(next);if(next!==cursor)onSeek(next);
+        const next=historyKey(event.key,cursor,total);if(next===null)return;event.preventDefault();clearTimeout(timer.current);wheel.current=null;setDragging(false);setPosition(next);if(next!==cursor)onSeek(next,{quiet:true});
       }}>
       <div className="history-ticks" aria-hidden="true">{Array.from({length:total+17},(_,i)=>i-8).map(index=><span key={index} className={`history-slot ${index<0||index>total?'empty':index===selected?'current':index<selected?'past':'future'}`} data-index={index} style={{left:`${index*HISTORY_STEP}px`}}><i/></span>)}</div>
       <i className="history-pivot" aria-hidden="true"/>
     </div>
-    <Tool label="Ripeti · Ctrl Shift Z / Ctrl Y" disabled={disabled||cursor===total} onClick={onRedo}><IconChevronRight size={16}/></Tool>
+    <Tool label="Ripeti · Ctrl Shift Z / Ctrl Y" disabled={disabled||cursor===total} onClick={onRedo}><Redo size={18} aria-hidden="true"/></Tool>
   </div>;
 }

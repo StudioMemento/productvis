@@ -237,11 +237,10 @@
 .open-console .toast{top:106px;font-size:11px}
 .open-console .performance-hud{left:20px;top:70px}
 .open-console .gpu-note{top:136px}
-.open-console.is-presenting .axis-dock,.open-console.is-presenting .global-generation{left:50%}
+.open-console.is-presenting .axis-dock{left:50%}
 .open-console.is-recording .axis-dock,.open-console.is-recording .global-generation,.open-console.is-recording .view-tools{visibility:hidden}
 /* The same measured orientation drives CSS and the renderer. */
 .open-console.bottom-console{--blur-direction:180deg;--blend-reach:140px;--panel-gutter:16px}
-.open-console.bottom-console .topbar{left:max(16px,env(safe-area-inset-left));top:max(18px,env(safe-area-inset-top))}
 .open-console.bottom-console .memento-logo{width:95px}
 .open-console.bottom-console .control-column{
   inset:auto 0 calc(var(--dock-size) + env(safe-area-inset-bottom));
@@ -257,7 +256,6 @@
 .open-console.bottom-console .axis-dock{width:calc(100% - 24px);max-width:352px;bottom:calc(34px + env(safe-area-inset-bottom));gap:3px}
 .open-console.bottom-console .axis-dock .toolbar-blur{display:none}
 .open-console.bottom-console .view-tools{left:max(12px,env(safe-area-inset-left));bottom:env(safe-area-inset-bottom);flex-direction:row;gap:4px}
-.open-console.bottom-console .global-generation{top:max(10px,env(safe-area-inset-top))}
 .open-console.bottom-console.is-presenting .axis-dock .toolbar-blur{display:block}
 .open-console.compact-player .axis-dock{left:calc(var(--player-width)/2 + 22px);width:min(320px,calc(var(--player-width) - 56px));gap:0}
 .open-console.compact-player .memento-logo{width:95px}

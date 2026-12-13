@@ -11,11 +11,10 @@ export function CategoryNavigation({active,opened,onChange,axes=defaultAxes(),on
   }}>
     {AXES.map(axis=><div key={axis.id} className={`axis-tab ${active===axis.tab?'selected-context':''} ${opened&&active===axis.tab?'active':''} ${axes[axis.id].locked?'locked':''}`}>
       <DeltaIcon kind={axis.id} label={axis.label} value={axes[axis.id].delta} onChange={value=>onDelta?.(axis.id,value)} onGenerate={()=>onGenerate?.(axis.id)} onContext={()=>onChange?.(axis.tab)} disabled={disabled} locked={axes[axis.id].locked} blocked={controlsDisabled||axes[axis.id].locked||axes[axis.id].delta===0||(axis.id==='mat'&&!materialEligible)} blockedReason={controlsDisabled?'Attendi il modello':axes[axis.id].locked?`${axis.label} bloccato · sblocca il lucchetto`:axes[axis.id].delta===0?'Delta a zero · aumentalo per variare':axis.id==='mat'&&!materialEligible?'Scegli una superficie opaca modificabile':''}/>
-      <button type="button" className="axis-name" id={`${prefix}-tab-${axis.tab}`} data-category={axis.tab} disabled={disabled} aria-controls={opened&&active===axis.tab?`controls-${axis.tab}`:undefined} aria-expanded={!!opened&&active===axis.tab} onClick={()=>onChange?.(axis.tab)}><span>{axis.label}</span></button>
+      <button type="button" className="axis-name" id={`${prefix}-tab-${axis.tab}`} data-category={axis.tab} title={axis.name} aria-label={axis.name} aria-current={active===axis.tab&&!opened?'true':undefined} disabled={disabled} aria-controls={opened&&active===axis.tab?`controls-${axis.tab}`:undefined} aria-expanded={!!opened&&active===axis.tab} onClick={()=>onChange?.(axis.tab)}><span>{axis.label}</span></button>
       <div className="tab-actions">
-        <Tool label={`${axes[axis.id].locked?'Sblocca':'Blocca'} asse ${axis.label}`} aria-pressed={axes[axis.id].locked} disabled={disabled||controlsDisabled} onClick={()=>onLock?.(axis.id)}><WorkspaceIcon name={axes[axis.id].locked?'lock':'unlock'} size={13}/></Tool>
-        <i className="panel-cue" data-open={!!opened&&active===axis.tab} aria-hidden="true"/>
-        <Tool label={`Ripristina asse ${axis.label}`} disabled={disabled||controlsDisabled||(axis.id==='mat'&&!materialResettable)} onClick={()=>onReset?.(axis.id)}><WorkspaceIcon name="reset" size={14}/></Tool>
+        <Tool label={`${axes[axis.id].locked?'Sblocca':'Blocca'} asse ${axis.label}`} aria-pressed={axes[axis.id].locked} disabled={disabled||controlsDisabled} onClick={()=>onLock?.(axis.id)}><WorkspaceIcon name={axes[axis.id].locked?'lock':'unlock'} size={16}/></Tool>
+        <Tool label={`Ripristina asse ${axis.label}`} disabled={disabled||controlsDisabled||(axis.id==='mat'&&!materialResettable)} onClick={()=>onReset?.(axis.id)}><WorkspaceIcon name="reset" size={16}/></Tool>
       </div>
     </div>)}
   </nav>;
