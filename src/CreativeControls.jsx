@@ -4,6 +4,7 @@ import { ControlBlock, ControlDeck, PropertyPair } from './ControlBlocks.jsx';
 import { CompositionSymbol } from './PresetSymbol.jsx';
 import { CUSTOM_SCENES } from './state.js';
 import { STAGE_BY_ID } from './stageCatalog.js';
+import {HDRIS,resolveHDR} from './hdrCatalog.js';
 import { StageLibrary } from './StageLibrary.jsx';
 
 export function ColorControl({label,value,onChange,disabled}) {
@@ -63,9 +64,22 @@ export function SceneControls({state,field,knob,disabled,onChooseStage,onDirecti
 }
 const LIGHT_NOTES={softbox:'Key ampia · ombre morbide',rim:'Profilo luminoso · separazione dal fondale',split:'Key laterale · fill contenuto',top:'Luce dall’alto · volumi definiti',warm:'Toni caldi · fill morbido',bicolor:'Key e rim a contrasto cromatico',overcast:'Luce diffusa · contrasto contenuto',neon:'Accenti colore · ambiente scuro',sunset:'Key bassa e calda · fill freddo',moon:'Rim freddo · ambiente contenuto',showroom:'Sorgenti ampie · riflessi leggibili',noir:'Key direzionale · fill minimo'};
 export function LightingControls({state,field,knob,presets,disabled}) {
-  const s=state.lighting;
+  const s=state.lighting,hdr=resolveHDR(state.scene.preset,s.hdri);
   return <PropertyPair><div className="property-bank visual-bank">
-    <ControlBlock title="Schema luce">{presets('lighting')}</ControlBlock></div><div className="property-bank parameter-bank">
+    <ControlBlock title="Schema luce">{presets('lighting')}</ControlBlock>
+    <ControlBlock title="HDRI · Poly Haven" wide>
+      <div className="hdr-picker"><div className="illuminants" role="group" aria-label="Mappa HDRI">
+        {[{id:'auto',name:'Automatica'},...HDRIS,{id:'off',name:'Solo luci'}].map(map=>
+          <button type="button" key={map.id} title={map.name} disabled={disabled} aria-pressed={map.id===s.hdri} onClick={()=>field('lighting','hdri',map.id)}>
+            {map.name.replace(' (Pure Sky)','').replace('Monochrome Studio 02','Monochrome 02').replace('Kloofendal Overcast','Kloofendal').replace('Industrial Sunset 02','Industrial 02')}
+          </button>)}
+      </div>
+      {hdr&&<strong className="illuminant-name">{hdr.name}</strong>}
+      {hdr&&<div className="hdr-note"><span>{hdr.author}</span><a target="_blank" rel="noreferrer" href={'https://polyhaven.com/a/'+hdr.id}>Poly Haven · CC0 ↗</a></div>}
+      <KnobGrid>{knob('lighting','hdrPower','Luce HDRI',{min:0,max:2,step:.02,disabled:disabled||!hdr})}
+      </KnobGrid>
+      </div>
+    </ControlBlock></div><div className="property-bank parameter-bank">
     <ControlBlock title="Sorgenti" wide><KnobGrid>{knob('lighting','key','Key',{max:10,step:.1,format:v=>v.toFixed(1)})}{knob('lighting','fill','Fill',{max:10,step:.1,format:v=>v.toFixed(1)})}{knob('lighting','rim','Rim',{max:10,step:.1,format:v=>v.toFixed(1)})}</KnobGrid></ControlBlock>
     <ControlBlock title="Disegno luce" wide><KnobGrid>{knob('lighting','intensity','Potenza',{max:2})}{knob('lighting','rotation','Direzione',{min:-180,max:180,step:1,unit:'°',format:v=>`${Math.round(v)}°`})}{knob('lighting','elevation','Altezza',{min:5,max:85,step:1,unit:'°',format:v=>`${Math.round(v)}°`})}{knob('lighting','softness','Morbidezza',{max:100,step:1,unit:'%',inputScale:1,format:v=>`${Math.round(v)}%`})}</KnobGrid></ControlBlock>
     <ControlBlock title="Colore · ambiente" wide>

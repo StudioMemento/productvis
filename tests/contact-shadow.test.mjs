@@ -19,7 +19,7 @@ function fixture(coarse=false) {
 test('contact follows the actual plane and vanishes in void, alpha, diagnostics, cuts or a lifted product',()=>{
   const state=clone(DEFAULT_STATE);
   for(const preset of ['cubes','ring','studio','cinema','particles']){state.scene.preset=preset;assert.equal(contactShadowPolicy(state,bounds).visible,true);}
-  assert.equal(supportHeight('ring'),.018);assert.equal(supportHeight('cubes'),0);
+  assert.equal(supportHeight('ring'),-.01);assert.equal(supportHeight('cubes'),0);
   state.scene.preset='void';assert.equal(contactShadowPolicy(state,bounds).visible,false);
   state.scene.preset='cubes';state.render.alpha=true;assert.equal(contactShadowPolicy(state,bounds).visible,false);
   state.render.alpha=false;state.inspection.view='wire';assert.equal(contactShadowPolicy(state,bounds).visible,false);
@@ -33,7 +33,7 @@ test('contact is cached at rest, throttled during product motion and aligned to 
   const f=fixture(true),state=clone(DEFAULT_STATE),{shadow,renderer}=f;
   state.scene.preset='cubes';
   shadow.update(renderer,state,0);assert.equal(f.calls(),3);assert.equal(shadow.target.width,256);
-  assert.equal(shadow.plane.visible,true);assert.equal(shadow.plane.position.y,.012);
+  assert.equal(shadow.plane.visible,true);assert.equal(shadow.plane.position.y,.0009);
   shadow.update(renderer,state,16);assert.equal(f.calls(),3,'camera-only frames reuse the contact map');
   shadow.update(renderer,state,20,true);assert.equal(f.calls(),3);
   f.mesh.rotation.y=.3;shadow.update(renderer,state,100,true);assert.equal(f.calls(),6);

@@ -1,6 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import * as THREE from 'three';
+import {OBB} from 'three/addons/math/OBB.js';
 import { CONCEPT_STAGES, STAGES, RETIRED_STAGES } from '../src/stageCatalog.js';
 import { createConceptStage } from '../src/conceptStages.js';
 import { DEFAULT_STATE, clone, applyPreset, makeProject, validateProject } from '../src/state.js';
@@ -40,12 +41,16 @@ test('solid stage modules keep the central product volume clear at all supported
   const transform=new THREE.Matrix4(),bounds=new THREE.Box3();
   for(const spec of CONCEPT_STAGES)for(const scale of [.55,1.5]){
     const stage=createConceptStage({...DEFAULT_STATE.scene,...spec.theme,preset:spec.id,density:1,scale,height:2,spread:.6});
+    // Evaluate the overhead clearance for the full-height test product.
+    stage.update({...DEFAULT_STATE.scene,...spec.theme,preset:spec.id,density:1,scale,height:2,spread:.6},0,{productHeight:4.7});
     stage.group.updateMatrixWorld(true);
     stage.group.traverse(o=>{if(!o.isMesh||o.material.transparent||o.userData.isBackdrop)return;o.geometry.computeBoundingBox();
       for(let i=0;i<(o.isInstancedMesh?o.count:1);i++){
         if(o.isInstancedMesh){o.getMatrixAt(i,transform);transform.premultiply(o.matrixWorld);}else transform.copy(o.matrixWorld);
         bounds.copy(o.geometry.boundingBox).applyMatrix4(transform);
-        assert.equal(bounds.intersectsBox(occupied),false,`${spec.id}: product corridor intersects ${o.name||o.geometry.type}`);
+        // An axis-aligned envelope of a rotated tunnel wall can include the entire tunnel.
+        const intersects=bounds.intersectsBox(occupied)&&new OBB().fromBox3(o.geometry.boundingBox).applyMatrix4(transform).intersectsBox3(occupied);
+        assert.equal(intersects,false,`${spec.id}: product corridor intersects ${o.name||o.geometry.type}`);
       }
     });dispose(stage);
   }

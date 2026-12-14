@@ -35,7 +35,7 @@ test('placement is separate from animation and centering/grounding use rotated, 
   applyModelTransform(f.placement,centered);
   let bounds=worldBounds(f.model);close(bounds.getCenter(v()).x,0);close(bounds.getCenter(v()).z,0);
   const grounded=placementAction(centered,bounds,'ground',.018);
-  applyModelTransform(f.placement,grounded);bounds=worldBounds(f.model);close(bounds.min.y,.043);
+  applyModelTransform(f.placement,grounded);bounds=worldBounds(f.model);close(bounds.min.y,.018);
   assert.equal(grounded.rx,t.rx);assert.equal(grounded.scale,t.scale);assert.equal(f.product.rotation.y,.6);
   assert.deepEqual(f.model.geometry.attributes.position.array,geometry);
   applyModelTransform(f.placement,DEFAULT_TRANSFORM);f.product.rotation.set(0,0,0);

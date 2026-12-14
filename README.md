@@ -1,4 +1,4 @@
-# ProductVis · V012
+# ProductVis · V013
 
 ProductVis si apre in modalità semplice. Puoi provare la scena demo o caricare un modello con **Carica GLB**. Su telefono il comando è l’icona di caricamento in alto a sinistra. Puoi anche trascinare un file GLB o un progetto `.pvis` sulla scena.
 
@@ -6,24 +6,32 @@ Tocca **Sparkle** sopra **LIGHT** per variare insieme tutti gli elementi sblocca
 
 Il chevron in alto a destra apre e chiude i controlli avanzati. Tornando alla vista semplice conservi la scheda, la scena e le regolazioni. Il progetto include le funzioni delle revisioni precedenti, documentate nelle rispettive note storiche.
 
-## Prima scena in V012
+## Prima scena in V013
 
-Nella cartella **examples** trovi cinque progetti .pvis pronti da trascinare nella scena. Le prove Carbon, Rosso, Duotone, Ignition ed Eclipse usano la NSX inclusa e il movimento Arco. Puoi cambiare il modello mantenendo il set.
+La cartella **examples** contiene sette progetti .pvis. I primi cinque usano il modello demo. Gli altri due contengono il vaso di Poly Haven e la moto di Kenney con le loro texture e possono essere riaperti offline. Scegli **Progetto → Apri .pvis** oppure trascina un file nella scena.
 
 1. Apri **Avanzate → ENV** e scegli **Eclipse**. Con **Applica luce e camera** richiami gli abbinamenti dello stage. Se vuoi conservare un’impostazione, blocca LIGHT o CAM prima di applicare il suggerimento.
 2. In **ENV → Atmosfera** regola nebbia, riflesso e rugosità. In **Effetti dello stage** trovi la foschia e gli elementi in movimento. Prova **Rain Veil** per la pioggia, **Ignition** per le scintille o **Flux** per le scie.
 3. Per il dettaglio posteriore passa a **Rosso** e scegli **CAM → Firma posteriore**. Per una ripresa in movimento seleziona **CAM → Movimento → Arco**. Ampiezza regola la rotazione e Corsa la variazione di distanza. Puoi cambiare il punto di fuoco con un doppio clic sulla superficie.
 4. In **Esporta → Frame PNG** scegli il rapporto e la risoluzione. Attiva le guide per controllare i margini. Ottieni 3840 × 2160 in orizzontale, 2160 × 3840 in verticale o 2160 × 2160 nel quadrato scegliendo 2160p.
 
-**Carbon**, **Polar**, **Rosso** e **Duotone** usano fondali generati dal motore. Gli altri 20 nuovi stage usano le tavole di STAGE.zip come fondali con una leggera parallasse. Il modello, le luci, il piano riflettente e gli effetti atmosferici sono calcolati in tempo reale. Con le inquadrature alte, il piano procedurale sostituisce progressivamente la foto. Per un’orbita ampia o per esportare una vista zenitale conviene partire da uno dei quattro studi.
+## Set, luci e contatto
+
+I 20 ambienti cinematografici e i quattro studi usano geometrie 3D con superfici e cielo procedurali. Le immagini delle schede in ENV sono render del set per la sola interfaccia. La fotocamera resta libera e le strutture più vicine vengono aperte sul lato della ripresa durante l’orbita. Per riprodurre le viste della galleria scegli **Applica luce e camera**.
+
+In **LIGHT → HDRI · Poly Haven**, **Automatica** abbina una delle dieci illuminazioni al set cinematografico. Puoi scegliere una mappa, regolarne la potenza, ruotare il gruppo luci con **Direzione** o tornare a **Solo luci**. Le mappe sono locali e illuminano i materiali attraverso la sonda di riflessione. I file RGBE del browser sono filtrati a 512 × 256 in spazio lineare. Fonti e autori si trovano in [licenses/HDRI.md](licenses/HDRI.md).
+
+Il contatto prende il vertice più basso dopo rotazioni e scala. In **Modello**, l’altezza Y rappresenta lo scostamento intenzionale dalla quota dello stage. Azzera Y per rimettere a terra un prodotto sollevato. L’opzione **Fluida** rinuncia al riflesso planare. Auto e Alta usano una riflessione satinata filtrata su più livelli, con controllo di intensità e rugosità in ENV.
 
 ## Modelli online
 
 Apri **Libreria 3D** dal cubo vicino a **Carica GLB** o dal menu **Modello**. Cerca ad esempio “occhiali”, seleziona **Sunglasses** e premi **Usa modello**. La scena conserva ambiente e illuminazione e adatta l’inquadratura al nuovo soggetto.
 
-Le anteprime dei 23 modelli sono incluse nel pacchetto. Il browser richiede il GLB selezionato al repository [Khronos glTF Sample Assets](https://github.com/KhronosGroup/glTF-Sample-Assets) solo al momento dell’importazione. Serve una connessione a raw.githubusercontent.com. Il catalogo è una selezione fissa con revisione, dimensione e hash SHA-256 nel codice. Non servono account o chiavi API. Tutti i GLB locali vengono elaborati sul dispositivo.
+Le 44 anteprime sono incluse nel pacchetto. Il selettore della fonte include 23 modelli della raccolta [Khronos](https://github.com/KhronosGroup/glTF-Sample-Assets), 16 da [Poly Haven](https://polyhaven.com/models) e 5 da [Kenney](https://github.com/KenneyNL/Starter-Kit-Racing). È una selezione curata. Le schede riportano fonti, licenze e autori. Prima dell’uso di un modello CC BY conserva i crediti. I dettagli sono in [licenses/ONLINE.md](licenses/ONLINE.md) e [licenses/EXTRA.md](licenses/EXTRA.md).
 
-Con **Progetto → Salva copia** il GLB importato viene incorporato nel file .pvis insieme alle impostazioni. Riapri la copia nella versione HTML autonoma per continuare offline con tutti i fondali. Per le attribuzioni consulta la scheda del modello e [licenses/ONLINE.md](licenses/ONLINE.md). La NSX di Ddiaz Design conserva la licenza [CC BY-NC-SA 4.0](licenses/MODEL.md).
+Scegli un oggetto e premi **Usa modello**. Per un nuovo download serve Internet. Il browser verifica le dimensioni, confronta SHA-256 quando disponibile e incorpora le texture esterne in un GLB. In caso di problemi di rete rimane disponibile il modello precedente.
+
+Con **Progetto → Salva copia** il GLB importato viene incorporato nel file .pvis insieme alle impostazioni. Riapri la copia nella versione HTML autonoma per continuare offline con tutti gli stage. Per le attribuzioni consulta la scheda del modello e [licenses/ONLINE.md](licenses/ONLINE.md). La NSX di Ddiaz Design conserva la licenza [CC BY-NC-SA 4.0](licenses/MODEL.md).
 
 ## Avvio
 
@@ -36,7 +44,7 @@ npm run dev -- --host 0.0.0.0
 
 Aprire l'indirizzo indicato da Vite in un browser con WebGL 2 disponibile. I file del prodotto vengono elaborati localmente dal browser; il prototipo non richiede account o backend.
 
-Per generare l’anteprima da aprire con un doppio clic, esegui `npm run build:offline`. Il file `dist/ProductVis-V012.html` incorpora il modello demo, i font, le immagini e i decodificatori. Per visualizzare la scena interattiva serve un browser con WebGL 2 e supporto a DecompressionStream.
+Per generare l’anteprima da aprire con un doppio clic, esegui `npm run build:offline`. Il file `dist/ProductVis-V013.html` incorpora il modello demo, i font, le miniature, gli HDRI e i decodificatori. Per visualizzare la scena interattiva serve un browser con WebGL 2 e supporto a DecompressionStream.
 
 La cartella `dist/client` contiene anche la build statica. Va servita via HTTP: l'apertura diretta di `index.html` come file locale non carica correttamente moduli e modello.
 
@@ -158,13 +166,12 @@ Per entrambe le modalità tieni visibile la scheda e disattiva lo sfondo alpha. 
 
 ## Limiti dichiarati
 
-- WebGL 2 è necessario per il render, il picking e l'esportazione PNG. In sua assenza compare esplicitamente una **anteprima statica**: cambiarne i controlli modifica lo stato ma non l'immagine. I simboli rimangono statici, anche con WebGL attivo.
-- Shader, luce, DOF, riflessi, orientamento/inquadratura del modello e fluidità su GPU reali restano da verificare. Il renderer non è un path tracer; apertura e morbidezza sono regolazioni di una simulazione in tempo reale.
-- La configurazione agisce sui materiali GLB. Un canale UV è una mappatura, non identifica automaticamente parti o isole selezionabili. Maschere indipendenti per isola UV e decal richiedono un'estensione dedicata.
-- Importazione GLB con risorse incorporate fino a 120 MB; progetto fino a 180 MB. Clip, skin e morph GLB sono supportati; KTX2/Basis e asset che dipendono da file esterni non sono il target di questa versione.
-- Salvataggio e apertura del formato sono coperti dai test di roundtrip; avvio del download verificato nella UI. Il test eseguito in Chromium copre anche il salvataggio e la riapertura di una copia con GLB incorporato.
-- Undo riguarda lo stato del setup, non la sostituzione del modello. Non sono presenti autosalvataggio cloud, collaborazione o backend.
-- I fondali fotografici hanno prospettiva fissa e parallasse limitata. Il dettaglio è quello della sorgente, circa 1672 × 941 px. Il soggetto 3D viene calcolato alla risoluzione di uscita.
+- Con WebGL 2 attivo puoi orbitare, selezionare un materiale ed esportare il frame. Se WebGL 2 non è disponibile il browser mostra solo l’anteprima statica.
+- Il motore usa rasterizzazione in tempo reale. Profondità di campo, nebbia e riflessi si adattano alle impostazioni di qualità. Le verifiche browser sono state eseguite su Chromium con WebGL software e viewport desktop e mobile. La fluidità su GPU e smartphone fisici può variare.
+- Per i file locali usa GLB con risorse incorporate fino a 120 MB. Per i progetti .pvis il limite è 180 MB. Le texture KTX2 e le dipendenze esterne dei file locali richiedono una conversione preventiva.
+- Le finiture si applicano ai materiali. Le isole UV separate richiedono una maschera dedicata.
+- Per importare nuovi modelli dalla raccolta serve accesso alla rete. Le origini esterne possono cambiare un file. In tal caso la verifica di integrità può bloccarlo finché il catalogo viene aggiornato. Salva il progetto per riutilizzare i modelli già scaricati.
+- Annulla agisce sul setup. Salva una copia prima di sostituire il modello.
 
 ## Linguaggio visivo Memento
 

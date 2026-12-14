@@ -1,101 +1,66 @@
 import { haloBudget, haloSettings } from './stages/amberHaloSettings.js';
-import { HORIZON_GLSL } from './stages/horizon.js';
+import { LinearMipmapLinearFilter } from 'three';
 
 export function configureFloorReflection(reflector, engine) {
   const material = reflector.material;
   material.transparent = true; material.depthWrite = false;
+  // A small depth-only bias prevents grazing view precision loss, without
+  // changing either the contact height or the mirrored camera.
+  material.polygonOffset=true;material.polygonOffsetFactor=-.65;material.polygonOffsetUnits=-6;
   Object.assign(material.uniforms, {
     pvReflection: { value: .27 }, pvHalo: { value: 0 }, pvDetail: { value: null },
     pvRoughness: { value: .4 }, pvWetness: { value: .55 }, pvMicro: { value: .7 }, pvFog: { value: .015 },
-    pvIslandRadius: { value: 0 }, pvCinema:{ value:0 }, pvDeck:{value:0}, pvFrame:{value:[1,1]}, pvScale:{value:1},
+    pvIslandRadius: { value: 0 }, pvCinema:{ value:0 },
   });
   Object.assign(material.uniforms,engine.horizon?.uniforms||{});
   material.vertexShader = material.vertexShader.replace('varying vec4 vUv;', 'varying vec4 vUv; varying vec3 pvWorld; varying vec2 pvPlaneUv;');
   material.vertexShader = material.vertexShader.replace('vUv = textureMatrix * vec4( position, 1.0 );', 'vUv = textureMatrix * vec4( position, 1.0 ); pvWorld = (modelMatrix * vec4(position, 1.0)).xyz; pvPlaneUv=uv;');
-  // Project the specular pass through the same gate as the backplate.
-  // The face of a raised plinth must occlude the mirrored product.
-  material.vertexShader = 'uniform vec2 pvFrame; uniform float pvScale; varying vec4 deckCoords;\n'+material.vertexShader.replace(
-    'gl_Position = projectionMatrix * modelViewMatrix * vec4( position, 1.0 );',
-    `gl_Position = projectionMatrix * modelViewMatrix * vec4( position, 1.0 );
-    vec4 projected=projectionMatrix*viewMatrix*vec4(0.,0.,0.,1.);
-    vec2 axis=-projectionMatrix[2].xy;
-    vec2 shift=clamp((projected.xy/max(.01,projected.w)-axis)*pvFrame,vec2(-.65),vec2(.65));
-    float fw=projectionMatrix[1][1]/projectionMatrix[0][0]*pvFrame.y/pvFrame.x/1.7777778;
-    float zoom=max(clamp(.895/max(.9,fw),.13,1.02),.475/fw)/max(.84,pvScale);
-    float tilt=smoothstep(.24,.56,viewMatrix[1][2]);
-    float yaw=atan(viewMatrix[0][2],viewMatrix[2][2]);
-    vec2 tile=(gl_Position.xy-gl_Position.w*axis)*pvFrame-.91*gl_Position.w*shift;
-    vec2 xy=tile*.5*zoom*vec2(fw,1.);
-    xy+=gl_Position.w*vec2(sin(yaw-.59)*(.035+.045*max(0.,1.-fw)),.022-.036-.21*tilt);
-    deckCoords=vec4(xy,gl_Position.w,tilt);`);
-  material.fragmentShader=HORIZON_GLSL+'\n'+material.fragmentShader;
-  material.fragmentShader = material.fragmentShader.replace('uniform vec3 color;', `uniform vec3 color;
-    uniform float pvReflection, pvHalo, pvRoughness, pvWetness, pvMicro, pvFog;
-    uniform sampler2D pvDetail; uniform float pvIslandRadius,pvCinema,pvDeck; varying vec4 deckCoords; varying vec3 pvWorld; varying vec2 pvPlaneUv;`);
-  material.fragmentShader = material.fragmentShader.replace('vec4 base = texture2DProj( tDiffuse, vUv );', `
-    vec2 uv = vUv.xy / max(vUv.w, .0001);
-    float blur = .002, haloMask = 1.0;
-    if(pvCinema>.5){
-      vec3 micro=texture2D(pvDetail,pvWorld.xz*.281).rgb;
-      float r=pvRoughness*pvRoughness;
-      uv+=(micro.gb-.5)*vec2(.007,.027)*r;
-      blur=.00038+r*(.024+.016*micro.r);
-    }
-    if(pvHalo > .5) {
-      vec4 detail = texture2D(pvDetail, pvWorld.xz * .125);
-      uv += (detail.rg * 2.0 - 1.0) * .008 * pvMicro;
-      blur = mix(.002, .022, pvRoughness) * (1.0 - pvWetness * .45);
-      float grazing = 1.0 - abs(normalize(cameraPosition - pvWorld).y);
-      haloMask = (.28 + .72 * pow(grazing, 4.0)) * mix(.3, 1.0, pvWetness) * mix(.5, 1.0, detail.a);
-      haloMask *= exp(-pow(length(cameraPosition - pvWorld) * pvFog, 2.0));
-    }
-    vec4 base;
-    if(pvCinema>.5){
-      base=vec4(0.);
-      for(int i=0;i<13;i++){
-        float f=float(i),theta=2.3999632*f;
-        vec2 area=vec2(.39*cos(theta),sin(theta))*sqrt(f/12.);
-        base+=texture2D(tDiffuse,uv+area*blur)/13.;
+  // The footprint of a satin reflector widens with distance. Integrate along
+  // the projected floor using filtered mip levels instead of jittered point taps.
+  const texture=reflector.getRenderTarget().texture;
+  texture.generateMipmaps=true;
+  texture.minFilter=LinearMipmapLinearFilter;
+  material.fragmentShader=`
+    uniform sampler2D tDiffuse,pvDetail;
+    uniform float pvReflection,pvHalo,pvRoughness,pvWetness,pvMicro,pvFog,pvIslandRadius,pvCinema;
+    varying vec4 vUv; varying vec3 pvWorld; varying vec2 pvPlaneUv;
+    void main(){
+      vec2 uv=vUv.xy/max(.0001,vUv.w);
+      float r=length(pvWorld.xz);
+      float edge=1.-smoothstep(.42,.5,max(abs(pvPlaneUv.x-.5),abs(pvPlaneUv.y-.5)));
+      if(pvIslandRadius>0.)edge=1.-smoothstep(pvIslandRadius-.035,pvIslandRadius,r);
+      if(edge<=.0001)discard;
+      float grazing=1.-abs(normalize(cameraPosition-pvWorld).y);
+      float rough=clamp(pvRoughness,0.,1.);
+      float sheen=(.39+.42*grazing*grazing)*(.81-.61*rough);
+      sheen*=1.-.33*smoothstep(.88,3.62,r);
+      float falloff=1.-smoothstep(8.,36.,r);
+      float blur = .0027+.011*rough;
+      if(pvHalo>.5||pvCinema>.5){
+        vec4 micro=texture2D(pvDetail,pvWorld.xz*.147);
+        vec2 warp=texture2D(pvDetail,pvWorld.zx*.42).rg;
+        uv+=vec2(micro.r-.5,warp.x-.5)*vec2(.003,.011)*rough;
+        blur*=.92+micro.r*.18;
+        if(pvHalo>.5){
+          uv+=(micro.rg-.5)*.009*pvMicro;
+          sheen*=mix(.32,1.,pvWetness)*mix(.5,1.,micro.a)*exp(-pow(length(cameraPosition-pvWorld)*pvFog,2.));
+        }
       }
-    } else if(pvHalo > .5) {
-      base = texture2D(tDiffuse, uv) * .28;
-      base += texture2D(tDiffuse, uv + vec2(blur, blur)) * .12;
-      base += texture2D(tDiffuse, uv + vec2(-blur, blur)) * .12;
-      base += texture2D(tDiffuse, uv + vec2(blur, -blur)) * .12;
-      base += texture2D(tDiffuse, uv - vec2(blur, blur)) * .12;
-      base += texture2D(tDiffuse, uv + vec2(0.0, blur * 2.0)) * .12;
-      base += texture2D(tDiffuse, uv - vec2(0.0, blur * 2.0)) * .12;
-    } else {
-      base = texture2D(tDiffuse, uv) * .4;
-      base += texture2D(tDiffuse, uv + vec2(.0015, .002)) * .15;
-      base += texture2D(tDiffuse, uv + vec2(-.0015, .002)) * .15;
-      base += texture2D(tDiffuse, uv + vec2(.002, -.002)) * .15;
-      base += texture2D(tDiffuse, uv + vec2(-.002, -.002)) * .15;
-    }`);
-  material.fragmentShader = material.fragmentShader.replace('gl_FragColor = vec4( blendOverlay( base.rgb, color ), 1.0 );', `
-    float edgeMask=1.0-pvSmoother(.42,.5,max(abs(pvPlaneUv.x-.5),abs(pvPlaneUv.y-.5)));
-    if(pvIslandRadius>0.0)edgeMask=1.0-pvSmoother(pvIslandRadius-.12,pvIslandRadius,length(pvWorld.xz));
-    float horizonMask=1.0-pvSmoother(15.0,40.0,length(pvWorld.xz));
-    gl_FragColor = pvHalo > .5 ? vec4(base.rgb, pvReflection * haloMask) : vec4(blendOverlay(base.rgb, color), pvReflection);
-    if(pvCinema>.5){
-      float g=1.-abs(normalize(cameraPosition-pvWorld).y);
-      float fresnel=(.43+.58*pow(g,3.))*(1.-.78*pvRoughness);
-      float stretch=length(pvWorld.xz);
-      float depthFalloff=1.-.96*smoothstep(1.65,5.75,stretch);
-      if(pvDeck>.5){
-        bool tide=pvDeck>1.5;
-        vec2 pos=deckCoords.xy/max(.001,deckCoords.z)+vec2(.5,tide?.476:.518);
-        vec2 centre=tide?vec2(.502,.42):vec2(.504,.448);
-        vec2 radius=tide?vec2(.4,.071):vec2(.432,.086);
-        float extent=length((pos-centre)/radius);
-        float onTop=1.-smoothstep(.88,1.,extent);
-        depthFalloff*=mix(onTop,1.,deckCoords.w);
+      float dist=smoothstep(.9,5.6,r);
+      float resolution=float(textureSize(tDiffuse,0).x);
+      float lod=max(.8,log2(resolution/896.)+1.68+rough*2.1+dist*1.04);
+      vec2 axis=vec2(0.,blur*(.62+dist*.85));
+      vec3 mirror=textureLod(tDiffuse,uv,lod).rgb*.32;
+      for(int i=1;i<=3;i++){
+        float w=i==1?.215:(i==2?.098:.027);
+        vec2 d=float(i)*axis;
+        mirror+=w*(textureLod(tDiffuse,uv+d,lod).rgb+textureLod(tDiffuse,uv-d,lod).rgb);
       }
-      vec3 silver=base.rgb/max(base.a,.001);
-      silver=silver/(1.+silver*.8);
-      gl_FragColor=vec4(silver,clamp(depthFalloff*base.a*pvReflection*fresnel,0.,.92));
-    }
-    gl_FragColor.a*=edgeMask*horizonMask;`);
+      mirror=mirror/(1.+mirror*.38);
+      gl_FragColor=vec4(mirror,pvReflection*sheen*falloff*edge);
+      #include <tonemapping_fragment>
+      #include <colorspace_fragment>
+    }`;
   const renderReflection = reflector.onBeforeRender;
   // Three's mirrored camera reverses horizontal handedness. A lens shift
   // must be mirrored too, including the offset of the side inspector.
@@ -119,12 +84,10 @@ export function configureFloorReflection(reflector, engine) {
     if (!engine.customStage?.usesCachedReflection) return projectMirror(args);
     const now = performance.now(), budget = haloBudget(engine.config.quality, engine.coarse);
     if (!engine.recording && (!engine.haloReflectionDirty || now - (engine.haloReflectionTime ?? -Infinity) < budget.reflectionInterval)) return;
-    const atmosphere = engine.customStage.atmosphere, visible = atmosphere?.visible;
-    if(atmosphere)atmosphere.visible = false;
-    const cinema=engine.customStage.isCinema, bg=engine.scene.background, stageVisible=engine.stage.visible;
-    if(cinema){engine.stage.visible=false;engine.scene.background=null;}
-    try { projectMirror(args); }
-    finally { if(cinema){engine.stage.visible=stageVisible;engine.scene.background=bg;} if(atmosphere)atmosphere.visible = visible; }
+    const hidden=[engine.customStage.atmosphere,engine.customStage.banks,engine.customStage.receiver,engine.contactShadow?.plane].filter(o=>o?.visible);
+    for(const o of hidden)o.visible=false;
+    try{projectMirror(args);}
+    finally{for(const o of hidden)o.visible=true;}
     engine.haloReflectionDirty = false; engine.haloReflectionTime = now;
   };
 }
@@ -134,9 +97,6 @@ export function updateHaloReflection(reflector, stage, config, coarse, fog) {
   const halo = !!stage?.isAmberHalo, uniforms = reflector.material.uniforms;
   uniforms.pvHalo.value = halo ? 1 : 0;
   uniforms.pvCinema.value = stage?.isCinema?1:0;
-  uniforms.pvDeck.value = config.scene.preset==='set-eclipse'?2:config.scene.preset==='set-island'?1:0;
-  uniforms.pvFrame.value = stage?.isCinema?stage.backdrop.material.uniforms.framing.value:[1,1];
-  uniforms.pvScale.value = config.scene.scale || 1;
   uniforms.pvRoughness.value=config.scene.floorRoughness;
   uniforms.pvDetail.value = halo||stage?.isCinema ? stage.maps.normalMap : null;
   uniforms.pvIslandRadius.value=stage?.reflectionRadius||0;

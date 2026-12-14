@@ -24,7 +24,12 @@ test('procedural sets stay bounded, seeded and independent of image assets',()=>
     const s={...applyPreset(clone(DEFAULT_STATE),'scene',preset).scene,density:1};
     const a=createEnvironmentStage(s),b=createEnvironmentStage(s);
     assert.equal(a.group.children.length,b.group.children.length);assert.ok(a.group.children.length<90);
-    let vertices=0;a.group.traverse(o=>{vertices+=o.geometry?.attributes.position.count||0;assert.ok(!o.material?.map||o.material.map.isDataTexture);if(o.isInstancedMesh)assert.ok(o.count<=56);});
+    let vertices=0;a.group.traverse(o=>{vertices+=o.geometry?.attributes.position.count||0;assert.ok(!o.material?.map||o.material.map.isDataTexture);if(o.isInstancedMesh){
+        const faces=(o.geometry.index?.count||o.geometry.attributes.position.count)/3;
+        // Repeated planes and cuboids share one draw per finish.
+        if(a.isCinema)assert.ok(o.count<=800&&o.count*faces<4700);
+        else assert.ok(o.count<=56);
+      }});
     assert.ok(vertices<15000,`${preset}: geometry budget`);
     assert.deepEqual(a.group.children.map(o=>o.position.toArray()),b.group.children.map(o=>o.position.toArray()));
     assert.deepEqual(a.group.children.filter(o=>o.isInstancedMesh).map(o=>Array.from(o.instanceMatrix.array)),b.group.children.filter(o=>o.isInstancedMesh).map(o=>Array.from(o.instanceMatrix.array)));

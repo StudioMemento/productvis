@@ -16,17 +16,17 @@ function webp(path){
   assert.ok(buf.length>300);
 }
 
-test('Cinema sets resolve to distinct plates or independent sweeps with valid lighting and framing',()=>{
+test('Cinema sets resolve to distinct spatial rigs or independent sweeps with valid lighting and framing',()=>{
   assert.equal(new Set(STAGES.map(set=>set.id)).size,35);
-  assert.equal(CINEMA_SETS.filter(s=>!s.plate).length,4);
-  assert.equal(new Set(CINEMA_SETS.map(s=>s.plate)).size,21);
+  assert.equal(CINEMA_SETS.filter(s=>!s.variant).length,4);
+  assert.equal(new Set(CINEMA_SETS.map(s=>s.variant)).size,21);
   for(const s of CINEMA_SETS){
     assert.ok(LIGHT_RIGS[s.lighting] && FILM_ANGLES[s.camera]);
     const setup=applyPreset(DEFAULT_STATE,'scene',s.id);
     assert.deepEqual(setup.camera,DEFAULT_STATE.camera);
     assert.deepEqual(setup.lighting,DEFAULT_STATE.lighting);
     assert.equal(validateProject(makeProject(setup,{type:'demo'})).state.scene.preset,s.id);
-    if(s.plate) for(const version of ['small','full']) webp('sets/'+version+'/'+s.plate);
+    if(s.variant) webp('sets/small/'+s.variant);
   }
 });
 
@@ -79,11 +79,18 @@ test('Full HD and UHD use the chosen aspect and tiles cover the target once',()=
 });
 
 test('Each online GLB has credit, preview, fixed revision, validation and Italian search',()=>{
-  assert.equal(MODELS.length,23);
+  assert.equal(MODELS.length,44);
   assert.equal(new Set(MODELS.map(m=>m.id)).size,MODELS.length);
   for(const m of MODELS){
-    assert.match(m.src,/^https:\/\/raw\.githubusercontent\.com\/KhronosGroup\/glTF-Sample-Assets\/[a-f0-9]{40}\//);
-    assert.match(m.sha256,/^[a-f0-9]{64}$/);
+    const parts=m.parts||[m];
+    assert.equal(parts.reduce((n,p)=>n+p.bytes,0),m.bytes);
+    for(const part of parts){
+      const url=new URL(part.src);
+      assert.equal(url.protocol,'https:');
+      if(m.provider==='Poly Haven')assert.equal(url.host,'dl.polyhaven.org');
+      else{assert.equal(url.host,'raw.githubusercontent.com');assert.match(url.pathname,/\/[a-f0-9]{40}\//);}
+      assert.match(part.sha256,/^[a-f0-9]{64}$/);
+    }
     assert.ok(m.bytes>12&&m.author&&['CC0','CC BY 4.0'].includes(m.license));
     webp('previews/'+m.id);
   }
@@ -92,7 +99,7 @@ test('Each online GLB has credit, preview, fixed revision, validation and Italia
 });
 
 test('Reject requests for an unknown GLB, cancellation, truncated downloads and incorrect checksums',async()=>{
-  const m=MODELS.reduce((a,b)=>a.bytes<b.bytes?a:b);
+  const m=MODELS.filter(m=>!m.parts).reduce((a,b)=>a.bytes<b.bytes?a:b);
   const controller=new AbortController();controller.abort();
   const request=async()=>{throw Error('Network should not run')};
   await assert.rejects(fetchModel('https://example.com',{request}),/fuori catalogo/);

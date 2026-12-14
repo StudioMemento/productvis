@@ -11,7 +11,7 @@ const template = await read('index.html');
 const title = template.match(/<title>([^<]+)<\/title>/)[1];
 const version = title.match(/V\d+/)[0];
 const {output} = await build({
-  configFile: false, base: '/', plugins:[react()],
+  configFile: false, base: '/', assetsInclude:['**/*.hdr'], plugins:[react()],
   build: {
     target: 'es2022', write: false, copyPublicDir: false, modulePreload: false,
     cssCodeSplit: false, assetsInlineLimit: 2_000_000,
@@ -36,10 +36,10 @@ for(const [name,url] of Object.entries({
   css=css.replaceAll('/assets/'+name,url);
 }
 js=js.replaceAll(/(["'])\/models\/demo\.glb\1/g,'__pvModelURL');
-if(!js.includes('__pvModelURL') || /\/(assets|models)\/[\w-]+\./.test(js+css)){
+if(!js.includes('__pvModelURL') || /(?:^|["'\x60(=\s])\/(?:assets|models)\/[\w-]+\./.test(js+css)){
   throw Error('Local paths remain in the offline build.');
 }
-const credits=await Promise.all(['licenses/MODEL.md','licenses/ONLINE.md','licenses/MEDIABUNNY.txt','licenses/PHOSPHOR.txt','licenses/INTER.txt',
+const credits=await Promise.all(['licenses/MODEL.md','licenses/ONLINE.md','licenses/EXTRA.md','licenses/HDRI.md','licenses/MEDIABUNNY.txt','licenses/PHOSPHOR.txt','licenses/INTER.txt',
   'licenses/MICHROMA.txt','licenses/THREE.txt','node_modules/react/LICENSE','node_modules/react-dom/LICENSE'].map(read));
 const model=gzipSync(await readFile('public/models/demo.glb'),{level:9}).toString('base64');
 const escapeScript=s=>s.replace(/<\/script/gi,'<\\/script');

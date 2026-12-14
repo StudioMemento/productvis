@@ -1,3 +1,4 @@
+import {resolveHDR} from './hdrCatalog.js';
 import {PRESETS} from './state.js';
 import {EFFECT_GROUPS} from './objectEffectsState.js';
 const percent=value=>Math.round(value*100)+'%';
@@ -27,7 +28,7 @@ export function panelSummary(page,state,mat,material,model,clips,settings,layout
       Composizione:s.preset==='cubes'?'Layout '+(s.composition+1):'Densità '+percent(s.density)
     };
     case 'lighting':return {
-      'Schema luce':preset('lighting'),Sorgenti:[l.key,l.fill,l.rim].map(v=>fixed(v)).join('  ·  '),
+      'HDRI · Poly Haven':resolveHDR(s.preset,l.hdri)?.name||'Luci del set','Schema luce':preset('lighting'),Sorgenti:[l.key,l.fill,l.rim].map(v=>fixed(v)).join('  ·  '),
       'Disegno luce':'Potenza '+percent(l.intensity),
       'Colore · ambiente':l.keyColor?<Paint colors={[l.keyColor,l.fillColor,l.rimColor]}/>:Math.round(l.temperature)+' K'
     };

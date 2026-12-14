@@ -16,7 +16,7 @@ import { GradeShader } from './GradeShader.js';
 import { effectiveSamples, postPolicy, bloomStrength } from './lookdev.js';
 import { ContactShadow, supportHeight } from './contactShadow.js';
 import { DEFAULT_TRANSFORM } from './modelTransform.js';
-import { applyModelTransform, worldBounds, placementAction, keepModelHeight } from './modelPlacement.js';
+import { applyModelTransform, worldBounds, placementAction, keepModelHeight, lowestVertex } from './modelPlacement.js';
 import { sectionPlanes, visibleIntersection, topologyOverlay } from './inspection.js';
 import { PerformanceMonitor } from './performanceMonitor.js';
 import { visibleSurfaceHit } from './surfacePicking.js';
@@ -111,6 +111,7 @@ export class StudioEngine {
     this.environment = this.environmentTarget.texture;
     this.scene.environment = this.environment; this.scene.environmentIntensity = .65;
     this.stageEnvironment = new StageEnvironment(this.renderer, this.scene, this.environment, this.coarse);
+    this.stageEnvironment.onUpdate=error=>{if(error)this.events.onError?.(error);this.haloReflectionDirty=true;this.invalidate();};
     room.dispose(); pmrem.dispose();
     this.controls = new OrbitControls(this.camera, this.canvas);
     this.controls.target.copy(this.target); this.controls.enableDamping = true; this.controls.dampingFactor = .08;
@@ -138,10 +139,12 @@ export class StudioEngine {
     this.bokeh.render=(...args)=>{
       const stage=this.customStage;
       if(!stage?.isCinema)return renderDepth(...args);
-      const visible=stage.atmosphere.visible;
-      stage.backdrop.visible=false;stage.atmosphere.visible=false;
+      // Keep aerosol shells and cutaway walls out of the depth override.
+      // Their depth shader would fill the camera corridor with solid walls.
+      const hidden=[stage.backdrop,stage.atmosphere,stage.banks,stage.rig,stage.cove,this.reflector].filter(item=>item?.visible);
+      for(const item of hidden)item.visible=false;
       try{return renderDepth(...args);}
-      finally{stage.backdrop.visible=true;stage.atmosphere.visible=visible;}
+      finally{for(const item of hidden)item.visible=true;}
     };
     this.bloom = new UnrealBloomPass(new THREE.Vector2(800, 600), .06, .3, 1.6);
     this.grade = new ShaderPass(GradeShader);
@@ -168,7 +171,7 @@ export class StudioEngine {
     this.floor = new THREE.Mesh(new THREE.PlaneGeometry(160, 160), this.floorMaterial);
     this.floor.rotation.x = -Math.PI / 2; this.floor.position.y = -.012; this.floor.receiveShadow = true; this.scene.add(this.floor);
     if (this.renderer) {
-      this.reflector = new Reflector(new THREE.PlaneGeometry(90, 90), { textureWidth: 512, textureHeight: 512, color: 0x363a40, multisample: 0, clipBias: .003 });
+      this.reflector = new Reflector(new THREE.PlaneGeometry(90, 90, 16, 16), { textureWidth: 512, textureHeight: 512, color: 0x363a40, multisample: 0, clipBias: .003 });
       this.reflector.rotation.x = -Math.PI / 2; this.reflector.position.y = -.008;
       configureFloorReflection(this.reflector, this);
       this.scene.add(this.reflector);
@@ -233,7 +236,7 @@ export class StudioEngine {
     bounds = new THREE.Box3().setFromObject(object); size = bounds.getSize(new THREE.Vector3());
     if (isDemo && size.x > size.z) { wrapper.rotation.y = Math.PI / 2; wrapper.updateMatrixWorld(true); }
     bounds = new THREE.Box3().setFromObject(wrapper); const center = bounds.getCenter(new THREE.Vector3());
-    wrapper.position.set(-center.x, -bounds.min.y + .025, -center.z); wrapper.updateMatrixWorld(true);
+    wrapper.position.set(-center.x, -lowestVertex(wrapper), -center.z); wrapper.updateMatrixWorld(true);
     this.animations?.dispose();
     if (this.model) { this.effects?.dispose(); this.releaseInspection(); this.product.remove(this.model); this.disposeObject(this.model); }
     this.animations = new ModelAnimation(object,gltf.animations);
@@ -328,9 +331,9 @@ export class StudioEngine {
     }
     const sceneKey = CINEMA[config.scene.preset] || ['amber-halo','water','cloud','aurora','dust','rain'].includes(config.scene.preset) ? config.scene.preset : JSON.stringify([config.scene.preset, config.scene.composition, config.scene.scale, config.scene.seed,config.scene.density,config.scene.height,config.scene.spread]);
     if (sceneKey !== this.sceneKey) { this.buildStage(config.scene); this.sceneKey = sceneKey; }
-    this.stageEnvironment?.setStage(this.customStage, config.scene);
+    this.stageEnvironment?.setStage(this.customStage, config.scene,config.lighting);
     this.haloReflectionDirty = true;
-    this.scene.environmentRotation.y=this.customStage?.isCinema?D(config.lighting.rotation):0;
+    this.scene.environmentRotation.y=(this.customStage?.isCinema||this.stageEnvironment?.asset)?D(config.lighting.rotation):0;
     if (force || previous.lighting !== config.lighting) this.applyLights(config.lighting);
     const bg = config.scene.preset === 'cubes' ? '#101722' : config.scene.preset === 'void' ? '#07090c' : config.scene.preset === 'studio' ? '#303741' : '#131820';
     this.backgroundColor.set(config.scene.background||bg); this.sceneFog.color.copy(this.backgroundColor);
@@ -349,7 +352,7 @@ export class StudioEngine {
       this.reflector.visible = !config.render.alpha && config.inspection.view === 'pbr' && !['void','road','water'].includes(config.scene.preset) && config.scene.reflection > .015 && config.quality !== 'fluid';
       const surfaceScale = config.scene.preset === 'cubes' ? (PLINTH_SIZE - .14) / 90 : (this.customStage?.reflectionSpan||90)/90;
       this.reflector.scale.set(surfaceScale, surfaceScale, 1);
-      this.reflector.position.y = this.customStage?.reflectionY ?? (config.scene.preset === 'cubes' ? .007 : -.008);
+      this.reflector.position.y = this.customStage?.reflectionY ?? ((supportHeight(config.scene.preset)??0)+.00035);
       this.reflector.material.uniforms.pvReflection.value = config.scene.reflection;
       updateHaloReflection(this.reflector, this.customStage, config, this.coarse, this.sceneFog.density);
     }
@@ -386,7 +389,7 @@ export class StudioEngine {
     if (this.renderer) this.renderer.toneMappingExposure = Math.pow(2, config.camera.exposure) * 1.05;
     if (this.bokeh) {
       const blur = clamp((16 - config.camera.aperture) / 14.6, 0, 1);
-      this.bokeh.uniforms.aperture.value = blur * (CLOSEUPS.includes(config.camera.preset)?.013:.0014) * (config.camera.bokeh??.5);
+      this.bokeh.uniforms.aperture.value = blur * (CLOSEUPS.includes(config.camera.preset)?.013:.00093) * (config.camera.bokeh??.5);
       this.bokeh.uniforms.maxblur.value = blur * (CLOSEUPS.includes(config.camera.preset)?.034:.014) * (config.camera.bokeh??.5);
       this.bokeh.enabled = postPolicy(config).dof;
     }
@@ -400,8 +403,12 @@ export class StudioEngine {
     const cameraKey = this.cameraSignature(config.camera);
     const cameraChanged = this.cameraKey !== cameraKey || immediate;
     const resetMotion = force || config.motion.preset !== previous.motion.preset || config.motion.axis !== previous.motion.axis || (cameraChanged && config.motion.playing);
-    if (resetMotion || config.motion.preset === 'still') { this.product.rotation.set(0, 0, 0); this.product.position.set(0, 0, 0); }
-    if (this.model && (placementChanged || resetMotion)) this.motionGroundY = worldBounds(this.model).min.y;
+    if (resetMotion) { this.product.rotation.set(0, 0, 0); this.product.position.set(0, 0, 0); }
+    if (this.model && (placementChanged || resetMotion || previous.scene.preset!==config.scene.preset || previous.animation?.cursor!==config.animation?.cursor)) {
+      this.motionGroundY=(supportHeight(config.scene.preset)??0)+(config.transform?.y||0);
+      keepModelHeight(this.product,this.model,this.motionGroundY);
+      if(this.contactShadow){this.contactShadow.supportY=this.motionGroundY;this.contactShadow.invalidate();}
+    }
     if (cameraChanged) { this.frameCamera(config.camera); this.clearOrbitInertia(); this.settling=false; this.transition = true; this.cameraKey = cameraKey; }
     if (immediate) { this.camera.position.copy(this.desiredPosition); this.target.copy(this.desiredTarget); this.controls?.target.copy(this.target); this.camera.lookAt(this.target); this.transition = false; }
     if (resetMotion) {
@@ -444,7 +451,7 @@ export class StudioEngine {
     const post = this.config.post, policy = postPolicy(this.config);
     const autoResolve=this.customStage?.isCinema && this.config.render.msaa==='auto' && !this.config.render.alpha &&
       this.config.quality!=='fluid' && this.config.inspection.view==='pbr';
-    this.outputPass.uniforms.pvSmooth.value=autoResolve?(this.coarse?1:.76):0;
+    this.outputPass.uniforms.pvSmooth.value=autoResolve?(this.coarse?.88:.58):0;
     this.bloom.enabled = policy.bloom; this.bloom.strength = bloomStrength(post); this.bloom.radius = post.radius; this.bloom.threshold = post.threshold;
     this.bokeh.enabled = policy.dof;
     this.grade.enabled = policy.grade && (post.contrast !== 1 || post.saturation !== 1 || post.vignette !== 0);
@@ -542,7 +549,7 @@ export class StudioEngine {
   }
 
   stageContext() {
-    return { lighting: this.config.lighting, inspection: this.config.inspection, quality: this.config.quality,alpha:this.config.render.alpha,
+    return { productHeight: this.modelSize.y*(this.config.transform?.scale||1), lighting: this.config.lighting, inspection: this.config.inspection, quality: this.config.quality,alpha:this.config.render.alpha,
       reducedMotion: this.motionPreference?.matches, recording: !!this.recording };
   }
 
@@ -621,6 +628,7 @@ export class StudioEngine {
 
   modelPlacementAction(action) {
     if (!this.model) return null;
+    if(action==='ground')return {...this.config.transform,y:0};
     return placementAction(this.config.transform, worldBounds(this.model), action, supportHeight(this.config.scene.preset) ?? 0);
   }
 
@@ -738,7 +746,7 @@ export class StudioEngine {
       if (motion.preset === 'turntable') {
         this.product.rotation[motion.axis] = (this.motionBaseAngle || 0) + sample.angle;
         if (this.model && (motion.axis !== 'y' || this.placement?.rotation.x || this.placement?.rotation.z)) {
-          keepModelHeight(this.product, this.model, this.motionGroundY ?? .025);
+          keepModelHeight(this.product, this.model, this.motionGroundY ?? 0);
         }
       }
       if (['orbit','idle','arc'].includes(motion.preset)) {
@@ -755,6 +763,7 @@ export class StudioEngine {
       if (sample.ended&&!this.recording) this.events.onMotionEnd?.();
     }
     const animation=this.animations?.update(this.recording?0:delta);
+    if(animation?.moving&&this.model)keepModelHeight(this.product,this.model,this.motionGroundY??0);
     if(animation?.ended&&!this.recording)this.events?.onAnimationEnd?.(this.animations.cursor);
     if(animation?.moving&&!this.recording&&time-(this.lastAnimationReport||0)>100){this.lastAnimationReport=time;this.events?.onAnimationTime?.(this.animations.cursor);}
     const drifting = this.stage.visible && this.particles?.visible && this.particles.material.opacity > 0;
@@ -786,7 +795,7 @@ export class StudioEngine {
   }
 
   rewindMotion() {
-    this.motionTime=0;this.motionBaseAngle=0;this.product.rotation.set(0,0,0);this.product.position.set(0,0,0);
+    this.motionTime=0;this.motionBaseAngle=0;this.product.rotation.set(0,0,0);this.product.position.set(0,0,0);if(this.model)keepModelHeight(this.product,this.model,this.motionGroundY??0);
     if(['orbit','dolly','idle','arc'].includes(this.config.motion.preset)&&this.motionPosition){
       this.camera.position.copy(this.motionPosition);this.controls.target.copy(this.motionTarget);this.camera.lookAt(this.controls.target);
     }
@@ -796,7 +805,7 @@ export class StudioEngine {
   async captureVideo(options) {
     if(!this.renderer||!this.ready||this.contextUnavailable||this.recording)throw new Error('Il render 3D non è pronto.');
     if(this.config.render.alpha)throw new Error('Disattiva Alpha per il video; PNG conserva la trasparenza.');
-    await this.customStage?.ready;
+    await Promise.all([this.customStage?.ready,this.stageEnvironment?.ready]);
     const {width,height,fps}=videoSettings(options);
     const saved={config:this.config,camera:this.camera.clone(),target:this.controls.target.clone(),size:{...this.size},dpr:this.renderer.getPixelRatio(),presentation:this.presentation,
       position:this.product.position.clone(),quaternion:this.product.quaternion.clone(),desiredPosition:this.desiredPosition.clone(),desiredTarget:this.desiredTarget.clone(),
@@ -807,9 +816,9 @@ export class StudioEngine {
       this.clearOrbitInertia();this.manual=false;this.settling=false;this.presentation=true;this.sectionHelpers.visible=false;
       this.config={...saved.config,motion:{...saved.config.motion,playing:saved.config.motion.preset!=='still',cursor:0},render:{...saved.config.render,fps,adaptive:false}};
       this.size={width,height};this.renderer.setPixelRatio(1);this.renderer.setSize(width,height,false);this.composer.setPixelRatio(1);this.composer.setSize(width,height);
-      this.product.rotation.set(0,0,0);this.product.position.set(0,0,0);
+      this.product.rotation.set(0,0,0);this.product.position.set(0,0,0);if(this.model)keepModelHeight(this.product,this.model,this.motionGroundY??0);
       this.frameCamera(this.config.camera);this.camera.position.copy(this.desiredPosition);this.controls.target.copy(this.desiredTarget);this.camera.lookAt(this.controls.target);
-      this.motionPosition=this.camera.position.clone();this.motionTarget=this.controls.target.clone();this.motionTime=0;this.motionBaseAngle=0;this.product.rotation.set(0,0,0);this.product.position.set(0,0,0);
+      this.motionPosition=this.camera.position.clone();this.motionTarget=this.controls.target.clone();this.motionTime=0;this.motionBaseAngle=0;this.product.rotation.set(0,0,0);this.product.position.set(0,0,0);if(this.model)keepModelHeight(this.product,this.model,this.motionGroundY??0);
       this.transition=false;this.motionFramePending=false;this.environmentTime=0;this.setSelected('',false);this.contactShadow?.invalidate();
       this.effects?.trails?.clear();
       const base=performance.now();
@@ -842,7 +851,7 @@ export class StudioEngine {
 
   async capture(output) {
     if (!this.renderer || !this.ready || this.contextUnavailable) throw new Error('L’esportazione richiede il render 3D attivo.');
-    await this.customStage?.ready;
+    await Promise.all([this.customStage?.ready,this.stageEnvironment?.ready]);
     if(output?.width&&output?.height){
       if(this.recording||this.disposed)throw Error('È già in corso una registrazione.');
       return renderStill(this,output);

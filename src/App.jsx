@@ -294,7 +294,10 @@ export function App() {
     if(!spec)return s;
     let next=s;
     if(!s.axes.light.locked)next=applyPreset(next,'lighting',spec.lighting);
-    if(!s.axes.cam.locked)next=applyPreset(next,'camera',spec.camera);
+    if(!s.axes.cam.locked){
+      next=applyPreset(next,'camera',spec.camera);
+      if(spec.shot)next.camera={...next.camera,...spec.shot};
+    }
     return next;
   },null,true,'Luce e camera');
   const currentAsset=findModel(modelRef.current.sourceId);
@@ -526,7 +529,7 @@ export function App() {
     {toast && <div className={`toast ${toast.bad ? 'bad' : ''}`} role="status">{toast.bad ? <IconAlertCircle size={18}/> : <IconCheck size={18}/>}<span>{toast.message}</span>{toast.recover&&<button onClick={undo}>Annulla</button>}</div>}
     {draggingFile && <div className="file-drop"><IconUpload size={36}/><span>Rilascia GLB o progetto</span></div>}
     {catalog&&<ModelLibrary current={currentAsset} onUse={useOnline} onClose={()=>setCatalog(false)}/>}
-    {showCredits && <Modal label="Crediti modello" onClose={()=>setShowCredits(false)}><Tool label="Chiudi crediti" onClick={()=>setShowCredits(false)}><IconX size={20}/></Tool>{currentAsset?<><h2>Modello online</h2><OnlineCredits item={currentAsset}/><p>Modello originale di Khronos glTF Sample Assets. La scena e le finiture sono modificabili in ProductVis.</p></>:<><h2>Honda NSX · Demo</h2><p>2015 Rocket Bunny Racing Honda NSX</p><a href="https://sketchfab.com/ddiaz-design" target="_blank" rel="noreferrer">Ddiaz Design</a><a href="https://creativecommons.org/licenses/by-nc-sa/4.0/" target="_blank" rel="noreferrer">CC BY-NC-SA 4.0</a></>}<small>{modelName} · {materials.length} superfici</small></Modal>}
+    {showCredits && <Modal label="Crediti modello" onClose={()=>setShowCredits(false)}><Tool label="Chiudi crediti" onClick={()=>setShowCredits(false)}><IconX size={20}/></Tool>{currentAsset?<><h2>Modello online</h2><OnlineCredits item={currentAsset}/><p>Modello importato da {currentAsset.provider}. La scena e le finiture sono modificabili in ProductVis.</p></>:<><h2>Honda NSX · Demo</h2><p>2015 Rocket Bunny Racing Honda NSX</p><a href="https://sketchfab.com/ddiaz-design" target="_blank" rel="noreferrer">Ddiaz Design</a><a href="https://creativecommons.org/licenses/by-nc-sa/4.0/" target="_blank" rel="noreferrer">CC BY-NC-SA 4.0</a></>}<small>{modelName} · {materials.length} superfici</small></Modal>}
     {pendingAction&&<Modal label="Conserva le modifiche" onClose={()=>{if(!savingCopy)setPendingAction(null);}}><h2>Conserva il tuo setup</h2><p>{pendingAction.label} sostituirà il lavoro corrente. Puoi prima scaricare una copia .pvis.</p><div className="dialog-actions"><button data-initial-focus disabled={savingCopy} onClick={()=>setPendingAction(null)}>Annulla</button><button disabled={savingCopy} onClick={()=>{const action=pendingAction;setPendingAction(null);action.run();}}>Continua senza copia</button><button className="primary" disabled={savingCopy} onClick={async()=>{const action=pendingAction;if(await saveProject()){setPendingAction(null);action.run();}}}>{savingCopy?'Preparo la copia…':'Salva copia e continua'}</button></div></Modal>}
     <input ref={fileInput} type="file" accept=".glb,model/gltf-binary" hidden onChange={e=>importModel(e.target.files[0])}/><input ref={projectInput} type="file" accept=".pvis,.json,application/json" hidden onChange={e=>openProject(e.target.files[0])}/>
     <StudioCursor root={studioRoot}/>

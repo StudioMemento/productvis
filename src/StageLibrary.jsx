@@ -2,8 +2,8 @@ import { STAGES } from './stageCatalog.js';
 import { StageIllustration } from './StageIllustration.jsx';
 import { VariantGrid } from './VariantGrid.jsx';
 function StagePreview({stage}){
-  if(!stage.plate)return <StageIllustration id={stage.id}/>;
-  const src=typeof document==='undefined'?stage.id:new URL(`./sets/small/${stage.plate}.webp`,import.meta.url).href;
+  if(!stage.variant)return <StageIllustration id={stage.id}/>;
+  const src=typeof document==='undefined'?stage.id:new URL(`./sets/small/${stage.variant}.webp`,import.meta.url).href;
   return <img loading="lazy" decoding="async" alt="" src={src} draggable={false}/>;
 }
 export function StageLibrary({selected,onChoose,disabled}){

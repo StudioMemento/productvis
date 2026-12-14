@@ -6,7 +6,7 @@ import { PLINTH_SIZE } from './cubeStage.js';
 import { effectsAlterCoverage } from './objectEffectsState.js';
 
 const SHADOW_LAYER = 30;
-export const supportHeight = preset => preset === 'void' ? null : preset === 'ring' ? .018 : preset === 'cubes' ? 0 : -.012;
+export const supportHeight = preset => preset === 'void' ? null : preset === 'ring' ? -.01 : preset === 'cubes' ? 0 : -.012;
 export function contactShadowPolicy(state, bounds) {
   const ground = supportHeight(state.scene.preset);
   const gap = ground == null || !bounds ? Infinity : bounds.min.y - ground;
@@ -29,7 +29,7 @@ export class ContactShadow {
     this.vertical = new THREE.ShaderMaterial({...VerticalBlurShader,uniforms:THREE.UniformsUtils.clone(VerticalBlurShader.uniforms),depthTest:false,depthWrite:false});
     this.quad = new FullScreenQuad(this.horizontal);
     this.plane = new THREE.Mesh(new THREE.PlaneGeometry(1,1),new THREE.MeshBasicMaterial({map:this.target.texture,color:0x000000,transparent:true,opacity:.82,depthWrite:false,toneMapped:false,fog:false}));
-    this.plane.name = 'Contact shadow'; this.plane.rotation.x = -Math.PI/2; this.plane.visible = false;
+    this.plane.name = 'Contact shadow'; this.plane.renderOrder=2; this.plane.rotation.x = -Math.PI/2; this.plane.visible = false;
     this.plinthPlanes = [new THREE.Vector3(1,0,0),new THREE.Vector3(-1,0,0),new THREE.Vector3(0,0,1),new THREE.Vector3(0,0,-1)].map(normal=>new THREE.Plane(normal,PLINTH_SIZE/2-.02));
     // The underside camera sees +Z upward; the receiving plane's V points -Z.
     this.target.texture.repeat.y = -1; this.target.texture.offset.y = 1;
@@ -69,6 +69,7 @@ export class ContactShadow {
     if (movingProduct) this.dirty = true;
     if (!this.dirty && !force) return;
     this.model.updateWorldMatrix(true,true); this.bounds.setFromObject(this.model);
+    if(Number.isFinite(this.supportY))this.bounds.min.y=this.supportY;
     const policy = contactShadowPolicy(state,this.bounds);
     this.plane.visible = policy.visible; this.plane.material.opacity = policy.opacity;
     this.plane.material.clippingPlanes = state.scene.preset === 'cubes' ? this.plinthPlanes : null;
@@ -78,7 +79,7 @@ export class ContactShadow {
     this.camera.left = -width/2; this.camera.right = width/2; this.camera.top = depth/2; this.camera.bottom = -depth/2;
     this.camera.far = Math.max(.35,Math.min(1.25,size.y*.6))+.04;
     this.camera.position.set(center.x,policy.ground-.04,center.z); this.camera.lookAt(center.x,policy.ground+1,center.z); this.camera.updateProjectionMatrix();
-    this.plane.position.set(center.x,policy.ground+.012,center.z); this.plane.scale.set(width,depth,1);
+    this.plane.position.set(center.x,policy.ground+.0009,center.z); this.plane.scale.set(width,depth,1);
     const previousTarget = renderer.getRenderTarget(), color = renderer.getClearColor(new THREE.Color()), alpha = renderer.getClearAlpha();
     const background = this.scene.background, shadows = renderer.shadowMap.enabled, autoClear = renderer.autoClear;
     const originals = this.meshes.map(mesh=>mesh.material);
@@ -87,10 +88,10 @@ export class ContactShadow {
       this.meshes.forEach(mesh=>{const source=mesh.userData.pvBaseMaterials || mesh.material;mesh.material=Array.isArray(source)?source.map(mat=>this.depthMaterial(mat)):this.depthMaterial(source);});
       renderer.setRenderTarget(this.target); renderer.clear(); renderer.render(this.scene,this.camera);
       this.horizontal.uniforms.tDiffuse.value = this.target.texture;
-      this.horizontal.uniforms.h.value = .016/width;
+      this.horizontal.uniforms.h.value = .010/width;
       this.quad.material = this.horizontal; renderer.setRenderTarget(this.blurTarget); this.quad.render(renderer);
       this.vertical.uniforms.tDiffuse.value = this.blurTarget.texture;
-      this.vertical.uniforms.v.value = .016/depth;
+      this.vertical.uniforms.v.value = .010/depth;
       this.quad.material = this.vertical; renderer.setRenderTarget(this.target); this.quad.render(renderer);
       this.dirty = false; this.lastRender = time;
     } finally {

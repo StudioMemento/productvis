@@ -6,7 +6,7 @@ import { CINEMA } from '../cinemaCatalog.js';
 export function lightTent(s) {
   const spec = CINEMA[s.preset], ink = new T.Color(s.background), a = new T.Color(s.ringColor);
   const scene = new T.Scene(), tint = new T.Color(spec.fill);
-  const duo = spec.plate === 0 && spec.id === 'duo-studio';
+  const duo = spec.variant === 0 && spec.id === 'duo-studio';
   const warm = spec.id === 'rosso-studio';
   const neutral = new T.Color(0xf5f8ff);
   scene.background = ink.clone().multiplyScalar(.14).addScalar(.024);

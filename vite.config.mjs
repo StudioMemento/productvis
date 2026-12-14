@@ -15,5 +15,5 @@ export default defineConfig({
       clientFiles: ["./src/main.jsx"],
     },
   },
-  plugins: [react()],
+  assetsInclude:['**/*.hdr'], plugins: [react()],
 });

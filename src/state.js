@@ -1,3 +1,4 @@
+import {HDRIS} from './hdrCatalog.js';
 import { DEFAULT_POST, DEFAULT_RENDER, DEFAULT_INSPECTION, DEFAULT_SECTION, validateLookdev } from './lookdev.js';
 import { DEFAULT_TRANSFORM, validateTransform } from './modelTransform.js';
 import { STAGES, RETIRED_STAGES } from './stageCatalog.js';
@@ -85,7 +86,7 @@ export const SWATCHES = [
 export const DEFAULT_STATE = {
   name: 'Studio 01',
   scene: { ...HALO_DEFAULTS, preset: 'carbon-studio', composition: 1, scale: 1, seed: 12, density:.5,height:1,spread:1,weather:.5,glitch:.25,...SCENE_THEMES['carbon-studio'] },
-  lighting: { preset: 'strip', intensity: 1, rotation: 0, ...LIGHT_RIGS.strip },
+  lighting: { preset: 'strip', hdri:'auto',hdrPower:.72,intensity: 1, rotation: 0, ...LIGHT_RIGS.strip },
   camera: { preset: 'campaign', ...CAMERA_ANGLES.campaign, aperture: 8, exposure: -.15, autoFocus: true, focus: 6, focusPoint: null, targetPoint:null, orbitRadius:null, bokeh:.35, shotDelta:25 },
   motion: { preset: 'still', playing: false, speed: 1, direction: 1, loop: true, axis: 'y', amplitude: 360, travel: .3, duration:12, cursor:0, easing:'smooth' },
   animation: { ...DEFAULT_ANIMATION },
@@ -126,7 +127,7 @@ export function validateProject(input) {
   if(RETIRED_STAGES[s.scene?.preset])s.scene={...s.scene,...SCENE_THEMES[RETIRED_STAGES[s.scene.preset]],preset:RETIRED_STAGES[s.scene.preset]};
   const ranges = {
     scene: { ...HALO_RANGES, ...NATURE_RANGES, composition: [0, 2], scale: [.55, 1.5], seed: [0, 100000], fog: [0, 1], particles: [0, 1], floorRoughness: [0, 1], reflection: [0, .8],density:[0,1],height:[.3,2],spread:[.6,1.8],weather:[0,1],glitch:[0,1],speed:[0,2] },
-    lighting: { intensity: [0, 2], rotation: [-180, 180], key: [0, 10], fill: [0, 10], rim: [0, 10], temperature: [2000, 9000], softness: [0, 100],elevation:[5,85],ambient:[0,1.5],environment:[0,2] },
+    lighting: { hdrPower:[0,2],intensity: [0, 2], rotation: [-180, 180], key: [0, 10], fill: [0, 10], rim: [0, 10], temperature: [2000, 9000], softness: [0, 100],elevation:[5,85],ambient:[0,1.5],environment:[0,2] },
     camera: { azimuth: [-180, 180], elevation: [1, 85], distance: [.25, 2.5], focal: [18, 150], aperture: [1.4, 16], exposure: [-2, 2], focus: [.2, 50],bokeh:[0,1],shotDelta:[0,100] },
     motion: { speed: [.25, 3], amplitude: [1, 360], travel: [.05, .6],duration:[3,30],cursor:[0,1] },
   };
@@ -140,6 +141,7 @@ export function validateProject(input) {
   if (isColor(s.scene.ringColor)) result.scene.ringColor = s.scene.ringColor;
   for(const key of ['background','groundColor']) result.scene[key]=isColor(s.scene[key])?s.scene[key]:SCENE_THEMES[result.scene.preset][key];
   for(const key of ['keyColor','fillColor','rimColor']) if(isColor(s.lighting[key])||s.lighting[key]==='') result.lighting[key]=s.lighting[key];
+  if(['off','auto',...HDRIS.map(h=>h.id)].includes(s.lighting.hdri))result.lighting.hdri=s.lighting.hdri;
   if (['warm', 'neutral', 'cool'].includes(s.lighting.tint)) result.lighting.tint = s.lighting.tint;
   result.camera.autoFocus = s.camera.autoFocus !== false;
   if (Array.isArray(s.camera.focusPoint) && s.camera.focusPoint.length === 3 && s.camera.focusPoint.every(Number.isFinite)) result.camera.focusPoint = s.camera.focusPoint.map(x => clamp(x, -100, 100));
