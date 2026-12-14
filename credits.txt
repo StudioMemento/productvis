@@ -19,7 +19,6 @@ I GLB sono richiesti su selezione e rimangono inalterati nel progetto. Miniature
 - AntiqueCamera  https://github.com/KhronosGroup/glTF-Sample-Assets/tree/e124e8d8d7330a5372bc2b4d00d39a4a9d7997ea/Models/AntiqueCamera · © Maximillan Kamps · UX3D, 2018 · CC0  https://creativecommons.org/publicdomain/zero/1.0/
 - SunglassesKhronos  https://github.com/KhronosGroup/glTF-Sample-Assets/tree/e124e8d8d7330a5372bc2b4d00d39a4a9d7997ea/Models/SunglassesKhronos · © Eric Chadwick · DGG, 2024 · CC BY 4.0  https://creativecommons.org/licenses/by/4.0/
 - BoomBox  https://github.com/KhronosGroup/glTF-Sample-Assets/tree/e124e8d8d7330a5372bc2b4d00d39a4a9d7997ea/Models/BoomBox · © Microsoft, 2017 · CC0  https://creativecommons.org/publicdomain/zero/1.0/
-- ToyCar  https://github.com/KhronosGroup/glTF-Sample-Assets/tree/e124e8d8d7330a5372bc2b4d00d39a4a9d7997ea/Models/ToyCar · © Guido Odendahl, Eric Chadwick, 2020 · CC0  https://creativecommons.org/publicdomain/zero/1.0/
 - WaterBottle  https://github.com/KhronosGroup/glTF-Sample-Assets/tree/e124e8d8d7330a5372bc2b4d00d39a4a9d7997ea/Models/WaterBottle · © Microsoft, 2017 · CC0  https://creativecommons.org/publicdomain/zero/1.0/
 - Lantern  https://github.com/KhronosGroup/glTF-Sample-Assets/tree/e124e8d8d7330a5372bc2b4d00d39a4a9d7997ea/Models/Lantern · © sbtron · Microsoft, 2017 / Frank Galligan, 2018 · CC0  https://creativecommons.org/publicdomain/zero/1.0/
 - IridescenceLamp  https://github.com/KhronosGroup/glTF-Sample-Assets/tree/e124e8d8d7330a5372bc2b4d00d39a4a9d7997ea/Models/IridescenceLamp · © Eric Chadwick · Wayfair, 2022 · CC BY 4.0  https://creativecommons.org/licenses/by/4.0/
@@ -30,18 +29,26 @@ I GLB sono richiesti su selezione e rimangono inalterati nel progetto. Miniature
 - SheenChair  https://github.com/KhronosGroup/glTF-Sample-Assets/tree/e124e8d8d7330a5372bc2b4d00d39a4a9d7997ea/Models/SheenChair · © Eric Chadwick · Wayfair, 2020 · CC0  https://creativecommons.org/publicdomain/zero/1.0/
 - SheenWoodLeatherSofa  https://github.com/KhronosGroup/glTF-Sample-Assets/tree/e124e8d8d7330a5372bc2b4d00d39a4a9d7997ea/Models/SheenWoodLeatherSofa · © Eric Chadwick · DGG, 2024 / Fran Calvente, 2021 (CC0) · CC BY 4.0  https://creativecommons.org/licenses/by/4.0/
 - SpecularSilkPouf  https://github.com/KhronosGroup/glTF-Sample-Assets/tree/e124e8d8d7330a5372bc2b4d00d39a4a9d7997ea/Models/SpecularSilkPouf · © Eric Chadwick · Wayfair, 2023 · CC BY 4.0  https://creativecommons.org/licenses/by/4.0/
-- ClearcoatWicker  https://github.com/KhronosGroup/glTF-Sample-Assets/tree/e124e8d8d7330a5372bc2b4d00d39a4a9d7997ea/Models/ClearcoatWicker · © Eric Chadwick, 2023 · CC0  https://creativecommons.org/publicdomain/zero/1.0/
 - GlassVaseFlowers  https://github.com/KhronosGroup/glTF-Sample-Assets/tree/e124e8d8d7330a5372bc2b4d00d39a4a9d7997ea/Models/GlassVaseFlowers · © Eric Chadwick, Rico Cilliers, 2023 · CC0  https://creativecommons.org/publicdomain/zero/1.0/
 - DiffuseTransmissionTeacup  https://github.com/KhronosGroup/glTF-Sample-Assets/tree/e124e8d8d7330a5372bc2b4d00d39a4a9d7997ea/Models/DiffuseTransmissionTeacup · © Poly Haven, Eric Chadwick, 2023 · CC0  https://creativecommons.org/publicdomain/zero/1.0/
-- IridescenceAbalone  https://github.com/KhronosGroup/glTF-Sample-Assets/tree/e124e8d8d7330a5372bc2b4d00d39a4a9d7997ea/Models/IridescenceAbalone · © Abby Crawford, 2015 / Eric Chadwick, 2023 · CC BY 4.0  https://creativecommons.org/licenses/by/4.0/
-- Avocado  https://github.com/KhronosGroup/glTF-Sample-Assets/tree/e124e8d8d7330a5372bc2b4d00d39a4a9d7997ea/Models/Avocado · © Microsoft, 2017 · CC0  https://creativecommons.org/publicdomain/zero/1.0/
-- IridescentDishWithOlives  https://github.com/KhronosGroup/glTF-Sample-Assets/tree/e124e8d8d7330a5372bc2b4d00d39a4a9d7997ea/Models/IridescentDishWithOlives · © Eric Chadwick · Wayfair, 2020 · CC BY 4.0  https://creativecommons.org/licenses/by/4.0/
 
 
-Librerie aggiuntive
+Prodotti inclusi e modelli su richiesta
 
-Poly Haven  https://polyhaven.com/license e Kenney  https://github.com/KenneyNL/Starter-Kit-Racing/blob/main/README.md distribuiscono questi modelli in CC0 1.0  https://creativecommons.org/publicdomain/zero/1.0/. Le miniature sono render delle geometrie scaricate. I file vengono riuniti nel browser in un singolo GLB con le sue texture.
+Forma e Meridian sono modelli originali Memento Design Studio.
 
+I prodotti Grab3D e Poly Haven elencati di seguito sono distribuiti con licenza CC0 1.0 (https://creativecommons.org/publicdomain/zero/1.0/). Le miniature sono render delle geometrie. Le risorse Poly Haven vengono riunite nel browser in un solo GLB.
+
+- Sneaker low  https://grab3d.com/models/props/sneaker/ · Grab3D · Grab3D
+- Cuffie over-ear  https://grab3d.com/models/electronics/headphones/ · Grab3D · Grab3D
+- Stringate  https://grab3d.com/models/props/shoe/ · Grab3D · Grab3D
+- Scarponi trail  https://grab3d.com/models/props/hiking-boots/ · Grab3D · Grab3D
+- Zaino trekking  https://grab3d.com/models/props/backpack/ · Grab3D · Grab3D
+- Poltrona club  https://polyhaven.com/a/ArmChair_01 · Poly Haven · Kirill Sannikov
+- Sedia Gallinera  https://polyhaven.com/a/gallinera_chair · Poly Haven · Ulan Cabanilla
+- Stereo portatile  https://polyhaven.com/a/portable_cassette_player · Poly Haven · Mateusz Sadek
+- Orologio da parete  https://polyhaven.com/a/wall_clock · Poly Haven · PierreB3D
+- Tavolino moderno  https://polyhaven.com/a/modern_coffee_table_02 · Poly Haven · Amin
 - Reflex  https://polyhaven.com/a/Camera_01 · Poly Haven · Rajil Jose Macatangay
 - Sveglia  https://polyhaven.com/a/alarm_clock_01 · Poly Haven · Yann Kervran, James Ray Cock
 - Binocolo  https://polyhaven.com/a/binoculars · Poly Haven · Derek Wight
@@ -52,20 +59,8 @@ Poly Haven  https://polyhaven.com/license e Kenney  https://github.com/KenneyNL/
 - Valigia vintage  https://polyhaven.com/a/vintage_suitcase · Poly Haven · Maximilian Schuster
 - Cinepresa  https://polyhaven.com/a/vintage_video_camera · Poly Haven · James Ray Cock, Jenelle van Heerden
 - Vaso in ottone  https://polyhaven.com/a/brass_vase_01 · Poly Haven · Rico Cilliers
-- Latta vintage  https://polyhaven.com/a/leather_cleaner_can · Poly Haven · James Ray Cock
-- Cassa in legno  https://polyhaven.com/a/wooden_crate_01 · Poly Haven · James Ray Cock
 - Lampada a olio  https://polyhaven.com/a/vintage_oil_lamp · Poly Haven · Monsta3D
 - Divano  https://polyhaven.com/a/sofa_02 · Poly Haven · Kirill Sannikov
-- Sgabello  https://polyhaven.com/a/metal_stool_01 · Poly Haven · Ulan Cabanilla
-- Mela  https://polyhaven.com/a/food_apple_01 · Poly Haven · Oliver Harries
-- Moto  https://github.com/KenneyNL/Starter-Kit-Racing/tree/2f2e5f2646dda89cb21d4e8539bab60c6e955dc8 · Kenney
-- Monster Truck  https://github.com/KenneyNL/Starter-Kit-Racing/tree/2f2e5f2646dda89cb21d4e8539bab60c6e955dc8 · Kenney
-- Pickup  https://github.com/KenneyNL/Starter-Kit-Racing/tree/2f2e5f2646dda89cb21d4e8539bab60c6e955dc8 · Kenney
-- Rally Truck  https://github.com/KenneyNL/Starter-Kit-Racing/tree/2f2e5f2646dda89cb21d4e8539bab60c6e955dc8 · Kenney
-- Off-road  https://github.com/KenneyNL/Starter-Kit-Racing/tree/2f2e5f2646dda89cb21d4e8539bab60c6e955dc8 · Kenney
-
-- Gamepad  https://polyhaven.com/a/gamepad · Poly Haven · Josh Dean
-- Console  https://polyhaven.com/a/gaming_console · Poly Haven · Sean Buckley
 - Boombox vintage  https://polyhaven.com/a/boombox · Poly Haven · Thomas Paul Mouilleron
 - Orologio digitale  https://polyhaven.com/a/digital_wrist_watch · Poly Haven · Adrian C
 - Orologio da tasca  https://polyhaven.com/a/pocket_watch · Poly Haven · PierreB3D
@@ -80,14 +75,14 @@ Poly Haven  https://polyhaven.com/license e Kenney  https://github.com/KenneyNL/
 - Thermos  https://polyhaven.com/a/modified_thermos · Poly Haven · Alex Weber
 - Torcia  https://polyhaven.com/a/vintage_flashlight · Poly Haven · Omar M. El-Safy
 - Proiettore 8 mm  https://polyhaven.com/a/filmstrip_projector_8mm · Poly Haven · PeterM
-- Pallone da calcio  https://polyhaven.com/a/football · Poly Haven · Amal Kumar
-- Football americano  https://polyhaven.com/a/american_football · Poly Haven · Riley Queen
-- Palla da baseball  https://polyhaven.com/a/baseball_01 · Poly Haven · Rico Cilliers
-- Croissant  https://polyhaven.com/a/croissant · Poly Haven · Greg Zaal, Dario Barresi
-- Lime  https://polyhaven.com/a/food_lime_01 · Poly Haven · Oliver Harries
-- Melagrana  https://polyhaven.com/a/food_pomegranate_01 · Poly Haven · Oliver Harries
 - Servizio da tè  https://polyhaven.com/a/tea_set_01 · Poly Haven · James Ray Cock, Rico Cilliers, Jurita Burger
 - Busto in marmo  https://polyhaven.com/a/marble_bust_01 · Poly Haven · Rico Cilliers
+- Divano in tessuto  https://polyhaven.com/a/sofa_03 · Poly Haven · Fran Calvente
+- Sedia da pranzo  https://polyhaven.com/a/dining_chair_02 · Poly Haven · James Ray Cock
+- Tavolino basso  https://polyhaven.com/a/modern_coffee_table_01 · Poly Haven · Amin
+- Madia  https://polyhaven.com/a/modern_wooden_cabinet · Poly Haven · Patrik Pangerl
+- Sgabello imbottito  https://polyhaven.com/a/bar_chair_round_01 · Poly Haven · Dairon Sanchez
+- Lampada industriale  https://polyhaven.com/a/industrial_pipe_lamp · Poly Haven · Mateusz Sadek
 
 
 Poly Haven · HDRI
