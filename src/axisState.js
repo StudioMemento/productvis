@@ -1,10 +1,10 @@
-// Public generation axes are separate from the legacy tab ids (FX used 'motion').
+// Public generation axes are separate from the legacy tab ids (VFX used 'motion').
 export const AXES = Object.freeze([
   {id:'mat',tab:'product',label:'MAT',name:'Materiali',scope:'Superficie selezionata',fields:['materials']},
   {id:'env',tab:'scene',label:'ENV',name:'Ambiente',scope:'Stage e atmosfera',fields:['scene']},
   {id:'light',tab:'lighting',label:'LIGHT',name:'Luci',scope:'Key · fill · rim',fields:['lighting']},
   {id:'cam',tab:'camera',label:'CAM',name:'Camera',scope:'Ripresa e movimento',fields:['camera','motion']},
-  {id:'fx',tab:'motion',label:'FX',name:'Effetti',scope:'Shader e post',fields:['effects','post']},
+  {id:'fx',tab:'motion',label:'VFX',name:'Effetti',scope:'Shader e post',fields:['effects','post']},
 ]);
 export const axisForTab = tab => AXES.find(axis=>axis.tab===tab)||AXES[0];
 export const defaultAxes = () => Object.fromEntries(AXES.map(({id})=>[id,{delta:100,locked:false}]));

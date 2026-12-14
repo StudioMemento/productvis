@@ -41,7 +41,7 @@ export function StudioCursor({root}){
       mode(e.target,!!e.buttons);
       // Local reflection on the same stationary surface as the pointer.
       if(!e.buttons){
-        const tile=e.target.closest('.axis-tab,.inspector-tab,.technical-rail button,.axis-actions>button,.vary-local');
+        const tile=e.target.closest('.inspector-tab,.technical-rail button,.axis-actions>button,.vary-local');
         if(tile){
           const box=tile.getBoundingClientRect();
           tile.style.setProperty('--light-x',(x-box.left)+'px');

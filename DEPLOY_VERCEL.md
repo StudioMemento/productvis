@@ -42,17 +42,17 @@ Puoi verificare in locale il risultato della compilazione con il comando di ante
 npm run preview
 ```
 
-Apri l’indirizzo HTTP indicato da Vite. Il doppio clic su `index.html` non esegue correttamente moduli e modello.
+Apri l’indirizzo HTTP indicato da Vite. Per aprire una copia locale con un doppio clic, esegui `npm run build:offline` e apri `dist/ProductVis-V011.html`. La versione Vercel usa i file separati in `dist/client`.
 
-## Verifica della V010
+## Verifica della V011
 
-1. Apri il progetto in modalità semplice. Il logo è centrato e Sparkle rimane sopra Luci. La scena sfuma dietro la navbar senza un velo colorato.
-2. Tocca una parte opaca sulla scena e verifica la selezione aprendo la freccia sopra Materiali. Scegli una seconda parte e usa l’icona a strati per variare quella superficie. La modalità resta semplice.
+1. Apri il progetto in modalità semplice. I riquadri MAT e VFX si allineano ai due estremi del logo. Sparkle rimane sopra LIGHT. Trascina un’icona e osserva il livello nel riquadro. La scena sfuma dietro la navbar senza un velo colorato.
+2. Tocca una parte opaca sulla scena e verifica la selezione aprendo la freccia sopra MAT. Scegli una seconda parte e usa l’icona a strati per variare quella superficie. La modalità resta semplice.
 3. Prova Annulla e Ripristina da tastiera. Blocca un asse e tocca Sparkle per verificare che la variante rispetti il blocco.
 4. Apri i controlli avanzati con il chevron in alto a destra. Seleziona un’altra scheda e richiudi il pannello dallo stesso punto. Riaprilo e verifica la scheda selezionata.
-5. In Camera trascina Genera in orizzontale. Il riempimento e il valore Δ seguono il dito. Tocca Genera per creare una variante e controlla che blocco e ripristino siano alla sua destra. Trascina una manopola, poi tocca il valore per modificarlo.
-6. Sotto i cinque assi apri Modello → Facce · trasparenza e scegli Taglio. Chiudi con la X per tornare a Camera. Prova anche Progetto ed Esporta.
-7. Cambia stage in Ambiente e verifica che il colore dei controlli segua la tonalità dell’anello.
+5. In CAM trascina Genera in orizzontale. Il riempimento e il valore Δ seguono il dito. Tocca Genera per creare una variante e controlla che blocco e ripristino siano alla sua destra. Trascina una manopola, poi tocca il valore per modificarlo.
+6. Sotto i cinque assi apri Modello → Facce · trasparenza e scegli Taglio. Chiudi con la X per tornare a CAM. Prova anche Progetto ed Esporta.
+7. Cambia stage in ENV e verifica che i controlli mantengano la palette blu anche con Amber Halo e Studio.
 8. Passa con il mouse dalla scena alle manopole e a Genera. Il puntatore resta visibile e cambia forma. Con il touch scompare.
 9. Verifica che la scena resti visibile attraverso il pannello e che il logo risulti nitido sopra la sfocatura.
 10. Ricarica la pagina. La vista iniziale torna semplice anche se prima della ricarica erano visibili i controlli avanzati.

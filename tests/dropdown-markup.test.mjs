@@ -42,7 +42,7 @@ test('simple mode has one toolbar, a material chooser and no history controls',(
   assert.ok(s.includes('class="quick-import"'));
   assert.ok(s.includes('class="console-footer" hidden="" inert=""'));
   assert.ok(!s.includes('id="controls-product"'));
-  assert.ok(s.includes('aria-label="Scegli materiale"'));
+  assert.ok(s.includes('aria-label="MAT · Scegli materiale"'));
   assert.equal(count(s,/role="separator"/g),1);
   assert.equal(count(atViewport(844,390),/data-category=/g),5);
   assert.equal(count(atViewport(1440,900),/data-category=/g),5);
@@ -58,7 +58,7 @@ test('every current and migrated destination mounts exactly one property region'
     assert.ok(s.includes('id="controls-'+region+'"'));
     assert.equal(count(s,/<(?:select|details|summary)\b/g),0);
     const local=TECHNICAL_MENUS.includes(region)?0:1;
-    assert.equal(count(s,/aria-label="Genera (?:MAT|ENV|LIGHT|CAM|FX)"/g),local);
+    assert.equal(count(s,/aria-label="Genera (?:MAT|ENV|LIGHT|CAM|VFX)"/g),local);
     assert.equal(count(s,/aria-label="Valore delta /g),local);
     assert.equal(count(s,/aria-label="Blocca asse /g),local);
     assert.equal(count(s,/aria-label="Ripristina asse /g),local);
@@ -249,7 +249,12 @@ test('all five axes and the global button fill bottom up with exact endpoints',(
     assert.ok(s.includes('class="axis-mark"'));assert.ok(s.includes('data-mark="'+kind+'"'));
     assert.ok(!s.includes('squircle'));
     if(kind==='global')assert.ok(s.includes('spark-satellite')&&s.includes('linearGradient'));
-    else assert.ok(s.includes('clip-rule="evenodd"'));
+    else {
+      assert.ok(s.includes('clip-rule="evenodd"'));
+      assert.ok(s.includes('class="delta-ink"'));
+      assert.ok(s.includes('<rect class="delta-base" width="36" height="36"'));
+      assert.ok(s.includes('<rect class="delta-level" width="36"'));
+    }
     assert.equal(s.includes('class="spark-outline"'),kind==='global');
     assert.ok(s.includes('aria-valuenow="'+value+'"'));
     const height=kind==='global'?32:36;
@@ -293,8 +298,8 @@ test('variation, intensity, lock and reset sit next to the five axes, outside th
   }
 });
 
-test('both layouts keep a single cursor, header blur, five full names and original axis identities',()=>{
-  const names=['Materiali','Ambiente','Luci','Camera','Effetti'];
+test('both layouts keep a single cursor, header blur, five short labels and original axis identities',()=>{
+  const names=['MAT','ENV','LIGHT','CAM','VFX'];
   for(const s of [atViewport(390,844),atViewport(1440,900,()=>restored('camera'))]){
     assert.equal(count(s,/class="studio-cursor"/g),1);
     assert.equal(count(s,/class="progressive-blur (?:ui-scrim|header-haze)"/g),2);
@@ -308,7 +313,7 @@ test('both layouts keep a single cursor, header blur, five full names and origin
   const quick=atViewport(320,568);
   const target=quick.split('class="axis-name choose-material"')[1].split('</button>')[0];
   assert.ok(target.includes('class="material-caret"'));
-  assert.ok(target.indexOf('class="material-caret"')<target.indexOf('<span>Materiali</span>'));
+  assert.ok(target.indexOf('class="material-caret"')<target.indexOf('<span>MAT</span>'));
 });
 
 test('Genera precedes lock and reset and contains the only value editor without a separate range',()=>{
@@ -353,4 +358,40 @@ test('geometric cursor has four separate corners, a cube and a cross instead of 
   assert.ok(!cursor.includes('<circle'));
   assert.equal(count(cursor.split('class="cursor-square"')[1].split('</g>')[0],/<path /g),4);
   assert.ok(cursor.includes('cursor-cube')&&cursor.includes('cursor-cross')&&cursor.includes('cursor-core'));
+});
+
+test('quick plates use the same five sharp silhouettes as the unfilled inspector icons',()=>{
+  const short=atViewport(390,844).split('id="productvis-navigation"')[1].split('</nav>')[0];
+  const full=atViewport(1440,900,()=>restored('motion'));
+  const advanced=full.split('id="productvis-navigation"')[1].split('</nav>')[0];
+  assert.ok(full.includes('class="context-title">VFX</h2>'));
+  const paths=new Set();
+  for(const {id,tab,name,label} of AXES){
+    const symbol=advanced.split('data-mark="'+id+'"')[1].split('</svg>')[0].match(/<path d="([^"]+)"/)[1];
+    paths.add(symbol);
+    assert.ok(!/[AaCcQqSsTt]/.test(symbol),id);
+    const quick=short.split('data-mark="'+id+'"')[1].split('</svg>')[0];
+    const tile=quick.match(/class="delta-ink" d="([^"]+)"/)[1];
+    assert.equal(tile,'M7 0H36V29L29 36H0V7Z');
+    assert.ok(quick.includes('clip-rule="evenodd" d="'+tile+' '+symbol+'"'),id);
+    assert.ok(!advanced.includes('delta-level'));
+    assert.ok(advanced.includes('aria-label="'+label+'" aria-description="'+name+'"'));
+    const chunk=short.split('data-category="'+tab+'"')[1].split('</div></div>')[0];
+    const order=['<span>'+label+'</span>','class="tab-actions"','Blocca asse '+label,'Ripristina asse '+label].map(x=>chunk.indexOf(x));
+    assert.ok(order.every((x,i)=>x>=0&&(!i||x>order[i-1])),label);
+  }
+  assert.equal(paths.size,5);
+});
+
+test('delta drag owns touch movement only on its own surface and detaches on unmount',()=>{
+  for(const [kind,compact] of [['mat',false],['global',false],['cam',true]]){
+    const button=hooked.exports.DeltaIcon({kind,compact,label:kind,value:35});
+    const surface=new EventTarget();
+    const clean=button.props.ref(surface);
+    assert.ok(surface.dispatchEvent(new Event('touchstart',{cancelable:true})));
+    assert.equal(surface.dispatchEvent(new Event('touchmove',{cancelable:true})),false);
+    assert.ok(surface.dispatchEvent(new Event('touchend',{cancelable:true})));
+    clean();
+    assert.ok(surface.dispatchEvent(new Event('touchmove',{cancelable:true})));
+  }
 });

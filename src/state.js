@@ -3,12 +3,12 @@ import { DEFAULT_TRANSFORM, validateTransform } from './modelTransform.js';
 import { STAGES, RETIRED_STAGES } from './stageCatalog.js';
 import { DEFAULT_ANIMATION, validateAnimation } from './animationState.js';
 import { DEFAULT_EFFECTS, validateEffects } from './objectEffectsState.js';
-import { defaultAxes, validateAxes } from './axisState.js';
+import { AXES, defaultAxes, validateAxes } from './axisState.js';
 import { HALO_RANGES, HALO_DEFAULTS } from './stages/amberHaloSettings.js';
 import { NATURE_RANGES } from './stages/natureSettings.js';
-export const TABS = ['product', 'scene', 'lighting', 'camera', 'motion'];
+export const TABS = AXES.map(axis => axis.tab);
 export const CUSTOM_SCENES=['rain','ring','velocity-lines','amber-halo','water','cloud','aurora','dust'];
-export const TAB_LABELS = { product: 'MAT', scene: 'ENV', lighting: 'LIGHT', camera: 'CAM', motion: 'FX', post: 'Post', inspect: 'Ispeziona', render: 'Render', project: 'Modello' };
+export const TAB_LABELS = { ...Object.fromEntries(AXES.map(axis => [axis.tab, axis.label])), post: 'Post', inspect: 'Ispeziona', render: 'Render', project: 'Modello' };
 export const PRESETS = {
   scene: STAGES.map(({id,name})=>({id,name})),
   lighting: [

@@ -1,5 +1,5 @@
-/* A single clipped surface and a one-pixel contour for the two navigation
-   rows. The contour follows the cuts at all widths without scaling strokes. */
+/* The advanced dock retains the original tiles and one-pixel contour.
+   Quick mode uses its own square SVG surface, with no second plate. */
 .studio{
   --contour:polygon(evenodd,7px 0,100% 0,100% calc(100% - 7px),calc(100% - 7px) 100%,0 100%,0 7px,7px 0,
     7.4px 1px,calc(100% - 1px) 1px,calc(100% - 1px) calc(100% - 7.4px),calc(100% - 7.4px) calc(100% - 1px),
@@ -10,24 +10,23 @@
   display:grid;grid-template-columns:minmax(0,1fr) var(--action-h) var(--action-h);
   gap:var(--dock-space);height:var(--action-h);margin-bottom:var(--dock-space)
 }
-.studio :is(.axis-tab,.inspector-tab,.technical-rail .icon-button,.axis-actions>.icon-button){
+.studio :is(.inspector-tab,.technical-rail .icon-button,.axis-actions>.icon-button){
   position:relative;isolation:isolate;border-radius:0;background:none;color:#e3e3e3;
-  --plate:rgb(19 19 20/.61);--sheen:rgb(255 255 255/.07);
+  --plate:rgb(19 19 20/.61);--sheen:rgb(224 236 255/.08);
   --rim:linear-gradient(138deg,#ffffff36, #ffffff10 43%,#ffffff0d 72%,#ffffff24);
   --reflection:radial-gradient(ellipse 96px 70px at var(--light-x,48%) var(--light-y,0%),#ffffff12,transparent);
   text-decoration:none;transition:color .18s var(--ease)
 }
-.studio .axis-tab{--floor:var(--tools-height)}
-.studio :is(.axis-tab,.inspector-tab,.technical-rail .icon-button,.axis-actions>.icon-button)::before,
-.studio :is(.axis-tab,.inspector-tab,.technical-rail .icon-button,.axis-actions>.icon-button)::after{
-  position:absolute;content:"";inset:0 0 var(--floor,0px);pointer-events:none;z-index:-1;
+.studio :is(.inspector-tab,.technical-rail .icon-button,.axis-actions>.icon-button)::before,
+.studio :is(.inspector-tab,.technical-rail .icon-button,.axis-actions>.icon-button)::after{
+  position:absolute;content:"";inset:0;pointer-events:none;z-index:-1;
   transition:background-color .22s var(--ease),opacity .24s var(--ease)
 }
-.studio :is(.axis-tab,.inspector-tab,.technical-rail .icon-button,.axis-actions>.icon-button)::before{
+.studio :is(.inspector-tab,.technical-rail .icon-button,.axis-actions>.icon-button)::before{
   clip-path:var(--cut);
   background:linear-gradient(147deg,var(--sheen),transparent 74%),var(--plate)
 }
-.studio :is(.axis-tab,.inspector-tab,.technical-rail .icon-button,.axis-actions>.icon-button)::after{
+.studio :is(.inspector-tab,.technical-rail .icon-button,.axis-actions>.icon-button)::after{
   clip-path:var(--contour);background:var(--rim)
 }
 .studio .technical-rail .icon-button{--plate:rgb(13 13 14/.48);--sheen:#ffffff08;color:#d4d4d4}
@@ -39,13 +38,13 @@
 .tab-glyph{display:block;width:var(--glyph);height:var(--glyph);transition:transform .26s var(--ease)}
 .tab-lock{position:absolute;right:6px;top:6px;color:var(--accent)}
 .axis-actions>.icon-button svg{transition:transform .28s var(--ease)}
-.studio :is(.axis-tab.selected-context,.axis-tab:has(.choose-material[aria-expanded=true]),.inspector-tab[aria-expanded=true],
+.studio :is(.inspector-tab[aria-expanded=true],
             .technical-rail .icon-button.active,.axis-actions>.icon-button[aria-pressed=true]){
-  color:var(--accent);--plate:rgb(25 24 22/.76);
-  --sheen:color-mix(in srgb,var(--accent) 25%,transparent);
+  color:var(--accent);--plate:color-mix(in srgb,var(--navy) 62%,rgb(12 17 24/.61));
+  --sheen:color-mix(in srgb,var(--deep) 48%,transparent);
   --rim:linear-gradient(134deg,var(--accent),var(--glow) 38%,var(--aura) 72%,var(--accent))
 }
-.studio :is(.axis-tab:has(.axis-name:focus-visible,.delta-icon:focus-visible),.inspector-tab:focus-visible,
+.studio :is(.inspector-tab:focus-visible,
             .technical-rail .icon-button:focus-visible,.axis-actions>.icon-button:focus-visible){
   color:var(--accent);--rim:linear-gradient(130deg,var(--accent),var(--glow) 74%,var(--accent))
 }
@@ -53,15 +52,15 @@
 .inspector-tab:focus-visible>span:last-child{font-weight:650}
 .technical-rail .icon-button:focus-visible .open-tool{color:inherit;opacity:1}
 @media(hover:hover){
-  .studio :is(.axis-tab:has(.delta-icon:hover,.axis-name:hover),.inspector-tab:hover,.technical-rail .icon-button:hover,
+  .studio :is(.inspector-tab:hover,.technical-rail .icon-button:hover,
               .axis-actions>.icon-button:hover):not(:disabled,.locked){
-    color:var(--accent);--plate:rgb(24 24 24/.73)
+    color:var(--accent);--plate:rgb(15 31 48/.79)
   }
-  .studio :is(.axis-tab:has(.delta-icon:hover,.axis-name:hover),.inspector-tab:hover,.technical-rail .icon-button:hover,
+  .studio :is(.inspector-tab:hover,.technical-rail .icon-button:hover,
               .axis-actions>.icon-button:hover):not(:disabled,.locked)::before{
     background:var(--reflection),linear-gradient(147deg,var(--sheen),transparent 74%),var(--plate)
   }
-  .studio :is(.axis-tab:has(.delta-icon:hover,.axis-name:hover),.inspector-tab:hover,.technical-rail .icon-button:hover,
+  .studio :is(.inspector-tab:hover,.technical-rail .icon-button:hover,
               .axis-actions>.icon-button:hover):not(:disabled,.locked)::after{
     background:radial-gradient(ellipse 72px 57px at var(--light-x,50%) var(--light-y,0%),var(--accent),transparent),var(--rim)
   }
@@ -85,12 +84,12 @@
 .generate-skin{position:absolute;inset:0;pointer-events:none;clip-path:var(--cut)}
 .generate-face{
   position:absolute;inset:0;display:grid;place-items:center;
-  color:var(--accent);background:linear-gradient(110deg,var(--aura),var(--warm)),rgb(17 17 17/.84);
+  color:var(--accent);background:linear-gradient(110deg,var(--aura),var(--tint)),rgb(8 19 31/.86);
   pointer-events:none;transition:filter .2s
 }
 .generate-face.filled{
-  color:#1b1815;
-  background:linear-gradient(114deg,rgb(255 255 255/.22),transparent 64%),var(--accent);
+  color:#081c30;
+  background:linear-gradient(114deg,var(--ice),var(--accent));
   clip-path:inset(0 calc(100% - var(--level)) 0 0);
   transition:clip-path .18s var(--ease),filter .2s
 }

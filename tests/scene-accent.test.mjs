@@ -1,13 +1,24 @@
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
-import {sceneAccent} from '../src/sceneAccent.js';
-import {STAGES} from '../src/stageCatalog.js';
-test('every scene has a readable accent including black, dim and fully saturated colours',()=>{
-  for(const hex of [...STAGES.map(s=>s.theme.ringColor),'#000000','#010114','#ffffff','#00ff00','#ff0000','#0000ff',null]){
-    const color=sceneAccent(hex);
-    assert.match(color,/^#[0-9a-f]{6}$/);
-    const [r,g,b]=color.slice(1).match(/../g).map(c=>parseInt(c,16));
-    assert.ok(Math.max(r,g,b)>220&&Math.min(r,g,b)>150,hex);
+import {readFileSync} from 'node:fs';
+import {AXES} from '../src/axisState.js';
+import {TAB_LABELS} from '../src/state.js';
+const source=name=>readFileSync(new URL('../src/'+name,import.meta.url),'utf8');
+
+test('controls keep the five cool blues independently of stage and user lighting',()=>{
+  const style=source('styles.css'), app=source('App.jsx');
+  const palette={ice:'#a4c8ff',accent:'#80beff',steel:'#4b7eba',deep:'#1f4c7a',navy:'#0f2f4d'};
+  const sheets=['styles.css','controls.css','quick-controls.css','dock.css'].map(source).join('\n');
+  for(const [key,hex] of Object.entries(palette)){
+    assert.ok(style.includes('--'+key+':'+hex),key);
+    assert.ok(sheets.includes('var(--'+key+')'),key);
   }
-  assert.notEqual(sceneAccent('#ffb860'),sceneAccent('#71c9ff'));
+  assert.doesNotMatch(app,/sceneAccent|['"]--accent['"]/);
+  assert.doesNotMatch(sheets,/#ffd29e|#ffcca0|var\(--warm\)/i);
+  assert.match(sheets,/\.delta-level\{fill:currentColor\}/);
+});
+test('public axis codes and stable project identifiers are independent',()=>{
+  assert.deepEqual(AXES.map(a=>a.id),['mat','env','light','cam','fx']);
+  assert.deepEqual(AXES.map(a=>TAB_LABELS[a.tab]),['MAT','ENV','LIGHT','CAM','VFX']);
+  assert.ok(AXES.every(a=>a.label===TAB_LABELS[a.tab]));
 });

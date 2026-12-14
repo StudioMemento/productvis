@@ -95,7 +95,7 @@
 }
 :is(.choices,.workspace-sizes,.uv-channels)>button:is(:hover,:focus-visible):not(:disabled){background:var(--hover)}
 :is(.choices,.workspace-sizes,.uv-channels)>button:is(.active,.selected,[aria-pressed=true]),.axis-toggle.selected{
-  color:var(--accent);background:var(--warm);font-weight:540
+  color:var(--accent);background:var(--tint);font-weight:540
 }
 .choices>button:focus:not(:focus-visible){outline:none}
 .uv-channels{align-items:center;padding-left:9px}
@@ -116,7 +116,7 @@
 .toggle>svg{color:var(--muted);width:18px;height:18px}
 .toggle[aria-checked=true]>svg{color:var(--accent)}
 .focus-actions .icon-button{width:auto;gap:7px;padding:0 10px;background:var(--fill);font-size:12px}
-.focus-actions .icon-button[aria-pressed=true]{color:var(--accent);background:var(--warm)}
+.focus-actions .icon-button[aria-pressed=true]{color:var(--accent);background:var(--tint)}
 :where(.choice-field,.toggle,.knob-grid,.variant-grid)+.knob-grid{margin-top:4px}
 .variant-grid,.post-presets,.color-trio,.color-matrix,.model-space-actions,.inspection-modes{
   display:grid;grid-template-columns:repeat(var(--items,4),minmax(0,1fr));gap:5px
@@ -133,9 +133,9 @@
 .model-import-actions button,.project-actions button,.playblast-link,.playblast-export{
   clip-path:var(--cut);border-radius:0
 }
-.variant.active,.clip-options .active,.surface-options .active{color:var(--accent);background:var(--warm)}
+.variant.active,.clip-options .active,.surface-options .active{color:var(--accent);background:var(--tint)}
 .variant.active .variant-symbol,.variant:hover .variant-symbol{filter:drop-shadow(0 0 6px var(--aura))}
-.variant.active{background:linear-gradient(0deg,var(--warm),transparent 90%)}
+.variant.active{background:linear-gradient(0deg,var(--tint),transparent 90%)}
 .variant:not(:disabled):hover .variant-symbol{transform:translateY(-1px)}
 .variant .variant-symbol{transition:filter .21s,transform .21s var(--ease)}
 .variant:not(:disabled):hover,.surface-options button:not(:disabled):hover{background-color:var(--hover)}
@@ -192,7 +192,7 @@
 .model-import-actions .load-model,.project-actions button{flex:1}
 .model-import-actions button:last-child{padding-inline:18px}
 .model-space-actions button{flex-direction:column;font-size:var(--caption);padding:8px 0}
-.playblast-export,.load-model,.project-actions button:first-child,.playblast-link{background:var(--warm);color:var(--accent)}
+.playblast-export,.load-model,.project-actions button:first-child,.playblast-link{background:var(--tint);color:var(--accent)}
 .playblast-link{justify-content:space-between;padding-inline:12px}
 .transform-section{
   display:grid;grid-template-columns:clamp(65px,19%,100px) minmax(0,1fr);

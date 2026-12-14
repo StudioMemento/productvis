@@ -2,7 +2,6 @@
   font-family:Michroma;font-style:normal;font-display:swap;font-weight:400;
   src:url('./fonts/michroma-latin.woff2') format('woff2')
 }
-@property --accent { syntax:'<color>';inherits:true;initial-value:#ffd29e }
 @font-face {
   font-family:'Inter Variable';font-style:normal;font-display:swap;font-weight:100 900;
   src:url('@fontsource-variable/inter/files/inter-latin-wght-normal.woff2') format('woff2')
@@ -13,7 +12,9 @@
   font-synthesis:none;-webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility;
   color-scheme:dark;--ink:#f5f5f5;--muted:#bcbcbc;--soft:#a3a3a3;
   --display:Michroma,'Inter Variable',sans-serif;
-  --accent:#ffd29e;--coal:#08090b;
+  /* ProductVis UI is independent of the lights, HDR and stage swatches. */
+  --ice:#a4c8ff;--accent:#80beff;--steel:#4b7eba;--deep:#1f4c7a;--navy:#0f2f4d;
+  --coal:#08090b;
   --cut:polygon(var(--notch) 0,100% 0,100% calc(100% - var(--notch)),calc(100% - var(--notch)) 100%,0 100%,0 var(--notch));
   --notch:7px;--sample-cut:polygon(20% 0,100% 0,100% 80%,80% 100%,0 100%,0 20%);
   --fill:rgb(255 255 255 / .05);--hover:rgb(255 255 255 / .09);
@@ -27,10 +28,9 @@
 *{box-sizing:border-box}
 html,body,#root,.studio{margin:0;width:100%;height:100%;overflow:hidden;overscroll-behavior:none}
 .studio{
-  --warm:color-mix(in srgb,var(--accent) 12%,transparent);
+  --tint:color-mix(in srgb,var(--accent) 12%,transparent);
   --aura:color-mix(in srgb,var(--accent) 22%,transparent);
   --glow:color-mix(in srgb,var(--accent) 40%,transparent);
-  transition:--accent .42s var(--ease);
   height:100dvh;position:relative;isolation:isolate;user-select:none;-webkit-user-select:none;touch-action:manipulation}
 button,input,select{margin:0;color:inherit;background:transparent;border:0;padding:0;min-width:0;font:inherit;letter-spacing:inherit;accent-color:var(--accent)}
 button,select,a,input[type=color]{cursor:pointer;-webkit-tap-highlight-color:transparent;touch-action:manipulation}
@@ -38,7 +38,7 @@ button{border-radius:var(--sm);transition:color .16s,background-color .16s,box-s
 button:active:not(:disabled){filter:brightness(.85)}
 input{font-variant-numeric:tabular-nums;user-select:text;-webkit-user-select:text}
 input:not([type=range],[type=color]){cursor:text;caret-color:var(--accent)}
-::selection{background:var(--accent);color:#161312}
+::selection{background:var(--ice);color:var(--navy)}
 :where(button,select,input,a,[tabindex]):focus{outline:none}
 /* Keyboard focus follows the glyph, never the rectangle of its hit area. */
 :where(button,select,a):focus-visible{color:var(--accent);text-decoration:underline;text-underline-offset:.35em}
@@ -155,7 +155,7 @@ svg[data-phosphor]{fill:currentColor;stroke:none}
 .project-dialog p,.project-dialog small{color:var(--muted);line-height:1.6}
 .dialog-actions{display:flex;align-items:center;justify-content:flex-end;flex-wrap:wrap;gap:8px}
 .dialog-actions button{background:var(--fill);min-height:40px;padding:0 12px;clip-path:var(--cut);border-radius:0;font-size:12px}
-.dialog-actions .primary{background:var(--warm);color:var(--accent)}
+.dialog-actions .primary{background:var(--tint);color:var(--accent)}
 .export-frame-guide{position:absolute;z-index:3;pointer-events:none;border:1px solid #e7edf49c;box-shadow:0 0 0 1px #0002}
 .export-frame-guide span{font-size:11px;position:absolute;bottom:8px;left:8px;text-shadow:0 1px 4px #000}
 .is-recording :is(.studio-header,.control-column,.progressive-blur,.mesh-hover,.focus-hint,.export-frame-guide,.toast,.gpu-note,.performance-hud){visibility:hidden;pointer-events:none}

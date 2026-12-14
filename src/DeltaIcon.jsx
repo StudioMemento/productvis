@@ -3,6 +3,16 @@ import {AxisMark} from './MementoMarks.jsx';
 
 const shifts={ArrowUp:1,ArrowDown:-1,ArrowRight:1,ArrowLeft:-1,PageUp:10,PageDown:-10};
 
+// A fast drag can start a browser fling and swallow the next tap on a
+// neighbouring control. Own touch movement only on the delta surfaces.
+// React delegates touchmove passively, so use a local non-passive listener.
+function bindDeltaTouch(button){
+  if(!button)return;
+  const preventSwipe=event=>{if(event.cancelable)event.preventDefault();};
+  button.addEventListener('touchmove',preventSwipe,{passive:false});
+  return ()=>button.removeEventListener('touchmove',preventSwipe);
+}
+
 // Reserve enough travel to reach zero even close to the bottom of a phone.
 export function deltaFromDrag(start,distance,fine=false,travel=100/.75) {
   const scale=100/travel*(fine ? .2 : 1);
@@ -95,7 +105,7 @@ export function DeltaIcon({kind,label,targetName,value,compact=false,onChange,on
       onChange(event.key==='Home'?0:event.key==='End'?100:Math.max(0,Math.min(100,value+shifts[event.key]*(event.shiftKey?10:1))));
     }
   };
-  if(compact)return <button type="button" className={'vary-local'+(dragging?' adjusting':'')+(flashing?' applied':'')}
+  if(compact)return <button ref={bindDeltaTouch} type="button" className={'vary-local'+(dragging?' adjusting':'')+(flashing?' applied':'')}
     data-axis={kind} aria-label={`Genera ${label}`} aria-disabled={blocked} disabled={disabled}
     data-drag={dragging||undefined}
     aria-description={`Delta ${value} su 100. Trascina per regolarlo o usa le frecce. Invio genera.`}
@@ -107,7 +117,7 @@ export function DeltaIcon({kind,label,targetName,value,compact=false,onChange,on
     <span className="generate-skin"><GenerateFace value={value}/><GenerateFace value={value} filled/></span>
     {feedback&&<span className="vary-reason" role="status">{feedback}</span>}
   </button>;
-  return <button type="button" className={`delta-icon ${dragging?'is-dragging':''} ${flashing?'is-flashing':''} ${locked?'is-locked':''} ${blocked?'generation-blocked':''}`}
+  return <button ref={bindDeltaTouch} type="button" className={`delta-icon ${dragging?'is-dragging':''} ${flashing?'is-flashing':''} ${locked?'is-locked':''} ${blocked?'generation-blocked':''}`}
     role="slider" aria-label={`Genera ${label} · Delta`} aria-valuemin="0" aria-valuemax="100" aria-valuenow={value}
     aria-valuetext={`${value}% · ${locked?'bloccato':'Invio genera · frecce regolano il delta'}`} aria-orientation="vertical"
     disabled={disabled} data-axis={kind} onPointerDown={begin} onPointerMove={move}

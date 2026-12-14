@@ -1,8 +1,8 @@
-# ProductVis · V010
+# ProductVis · V011
 
 ProductVis si apre in modalità semplice. Puoi provare la scena demo o caricare un modello con **Carica GLB**. Su telefono il comando è l’icona di caricamento in alto a sinistra. Puoi anche trascinare un file GLB o un progetto `.pvis` sulla scena.
 
-Tocca **Sparkle** sopra **Luci** per variare insieme tutti gli elementi sbloccati. Tocca una delle cinque icone per cambiare solo quell’elemento. Trascina l’icona verso l’alto per aumentare l’intensità della variazione e verso il basso per ridurla.
+Tocca **Sparkle** sopra **LIGHT** per variare insieme tutti gli elementi sbloccati. Tocca una delle cinque icone per cambiare solo quell’elemento. Trascina l’icona verso l’alto per aumentare l’intensità della variazione e verso il basso per ridurla.
 
 Il chevron in alto a destra apre e chiude i controlli avanzati. Tornando alla vista semplice conservi la scheda, la scena e le regolazioni. Il progetto include le funzioni delle revisioni precedenti, documentate nelle rispettive note storiche.
 
@@ -16,6 +16,8 @@ npm run dev -- --host 0.0.0.0
 ```
 
 Aprire l'indirizzo indicato da Vite in un browser con WebGL 2 disponibile. I file del prodotto vengono elaborati localmente dal browser; il prototipo non richiede account o backend.
+
+Per generare l’anteprima da aprire con un doppio clic, esegui `npm run build:offline`. Il file `dist/ProductVis-V011.html` incorpora il modello demo, i font, le immagini e i decodificatori. Per visualizzare la scena interattiva serve un browser con WebGL 2 e supporto a DecompressionStream.
 
 La cartella `dist/client` contiene anche la build statica. Va servita via HTTP: l'apertura diretta di `index.html` come file locale non carica correttamente moduli e modello.
 
@@ -33,11 +35,13 @@ Le immagini di riserva WebP si caricano solo quando WebGL non è disponibile. Vi
 
 ## Assi, delta e controlli tattili
 
-Nella vista semplice trovi **Materiali**, **Ambiente**, **Luci**, **Camera** ed **Effetti**. Il riempimento di ogni icona indica il delta da 0 a 100%. La percentuale esatta compare durante il trascinamento. Il nome Materiali e la freccia sopra l’icona aprono la scelta del materiale. Le altre etichette selezionano la scheda da usare nel pannello avanzato. Sotto ogni riquadro trovi il lucchetto e il ripristino.
+I cinque assi sono **MAT** (materiali), **ENV** (ambiente), **LIGHT** (luci), **CAM** (camera) e **VFX** (effetti). I bordi esterni di MAT e VFX coincidono con gli estremi del logo Memento. LIGHT resta al centro sotto Sparkle.
+
+Trascina un riquadro in verticale per regolare il delta da 0 a 100%. Il colore sale dal basso e il simbolo scuro resta visibile. Durante il gesto appare la percentuale. Tocca **MAT** o la freccia sopra l’icona per scegliere il materiale. Le altre sigle selezionano la scheda da usare in Avanzate. Sotto ogni sigla trovi il lucchetto e il ripristino.
 
 ## Scegliere una superficie
 
-Tocca una parte del modello o apri l’elenco dalla freccia sopra **Materiali**. La spunta identifica la superficie attiva. Le frecce della tastiera spostano il focus, Invio conferma ed Esc chiude l’elenco. Tocca l’icona con i tre strati per generare una variante del materiale scelto. L’orbita e il gesto di zoom con due dita lasciano invariata la selezione.
+Tocca una parte del modello o apri l’elenco dalla freccia sopra **MAT**. La spunta identifica la superficie attiva. Le frecce della tastiera spostano il focus, Invio conferma ed Esc chiude l’elenco. Tocca l’icona con i tre strati per generare una variante del materiale scelto. L’orbita e il gesto di zoom con due dita lasciano invariata la selezione.
 
 Le superfici indicate con **Solo avanzate** si selezionano in entrambi i modi. Per modificarle apri Avanzate. La variazione automatica protegge i vetri, le superfici luminose, quelle trasparenti e i materiali senza illuminazione.
 
@@ -49,8 +53,8 @@ I cinque assi restano in basso mentre scorri i parametri. Seleziona un asse e pr
 
 Ogni intestazione riepiloga i valori correnti. Tocca il titolo per aprire o chiudere il gruppo oppure usa **Apri tutto** e **Chiudi tutto** per la scheda intera. Il pannello ricorda i gruppi e la posizione di scorrimento durante la sessione.
 
-- In **Materiali** puoi scegliere la parte del modello senza uscire dalla scheda. Il collegamento Superfici apre anche l’elenco completo in Modello.
-- In **Camera** trovi la profondità di campo in Fuoco, condivisa con Effetti. La sezione Movimento include Ritmo, Percorso e il collegamento al Playblast.
+- In **MAT** puoi scegliere la parte del modello senza uscire dalla scheda. Il collegamento Superfici apre anche l’elenco completo in Modello.
+- In **CAM** trovi la profondità di campo in Fuoco, condivisa con Effetti. La sezione Movimento include Ritmo, Percorso e il collegamento al Playblast.
 - Sotto i cinque assi, **Modello**, **Progetto** ed **Esporta** aprono tre menu dedicati. Solo la scheda visibile è evidenziata. Usa la X, premi Esc fuori dai campi di testo o seleziona di nuovo il menu attivo per tornare all’asse precedente. Puoi anche scegliere direttamente uno dei cinque assi.
 - In modalità avanzata, il comando **Schermo intero** è in alto a sinistra.
 - Per ridimensionare il pannello usa la maniglia, a sinistra su desktop e in alto su telefono, oppure scegli Progetto → Workspace.
@@ -63,17 +67,17 @@ La vista 3D semplice tiene conto dello spazio occupato dalla barra superiore e d
 
 Il delta locale parte da 100, il globale da 35. Sparkle usa `delta effettivo = delta globale × delta asse / 100` sui soli assi sbloccati. Il tap locale usa esclusivamente il delta dell’asse. Zero, tutti gli assi bloccati o nessuna superficie idonea producono un vero no-op. I lucchetti proteggono dalle generazioni; i controlli manuali rimangono disponibili. Delta e lock sono salvati nel `.pvis`, ma restano fuori dalla history.
 
-A delta effettivo basso (<40) si rifinisce il setup corrente; da 40 si reinterpretano finiture, rig e FX nello stesso stage; da 70 ENV e CAM possono esplorare un nuovo stage e una nuova inquadratura. La generazione combina palette, rapporti key/fill/rim, ottiche e movimenti contenuti. L’esposizione appartiene a CAM; FX preserva il DOF. Cambiare ENV non reinquadra CAM né riavvia movimento o scie.
+A delta effettivo basso (<40) si rifinisce il setup corrente; da 40 si reinterpretano finiture, rig e VFX nello stesso stage; da 70 ENV e CAM possono esplorare un nuovo stage e una nuova inquadratura. La generazione combina palette, rapporti key/fill/rim, ottiche e movimenti contenuti. L’esposizione appartiene a CAM; VFX preserva il DOF. Cambiare ENV non reinquadra CAM né riavvia movimento o scie.
 
-- **MAT:** superficie selezionata, colori, finiture, PBR, ottica ed emissione. Il random modifica solo una superficie opaca idonea, conservando alpha, UV e gli altri materiali.
-- **ENV:** Amber Halo, Water, Cloud, Aurora, Dust, Void, Cube, Studio, Rain, Ring, Velocity Lines. Stage modulari, atmosfera, palette, composizione e flusso ambientale. I progetti legacy migrano gli stage ritirati conservando gli altri assi.
-- **LIGHT:** 13 rig studio, incluso Halo Studio; key/fill/rim, direzione, altezza, morbidezza, temperatura, colori, ambiente e riflessi.
-- **CAM:** inquadratura, ottica, esposizione, fuoco, bokeh e movimento di presentazione.
-- **FX:** effetti di superficie, particelle e scie; mix, trasporto, parametri avanzati e post-produzione.
+- **MAT** controlla colore, finitura, parametri PBR, ottica ed emissione della superficie selezionata. Il random modifica solo una superficie opaca idonea, conservando alpha, UV e gli altri materiali.
+- **ENV** include Amber Halo, Water, Cloud, Aurora, Dust, Void, Cube, Studio, Rain, Ring, Velocity Lines. Stage modulari, atmosfera, palette, composizione e flusso ambientale. I progetti legacy migrano gli stage ritirati conservando gli altri assi.
+- **LIGHT** offre 13 configurazioni di luci, tra cui Halo Studio. Puoi regolare direzione, altezza, morbidezza, temperatura, colori, ambiente e riflessi.
+- **CAM** gestisce inquadratura, ottica, esposizione, fuoco, bokeh e movimento di presentazione.
+- **VFX** comprende effetti di superficie, particelle, scie, parametri di riproduzione e post-produzione.
 
 **Modello** raccoglie importazione e trasformazioni, superfici, facce, alpha, UV, ispezione e clip GLB. **Progetto** raccoglie salvataggio e apertura dei file `.pvis`, rendering, qualità, MSAA, FPS, risoluzione e preferenze del pannello. In **Esporta** trovi il frame PNG, lo sfondo alpha e il playblast. Le impostazioni rimangono in memoria quando cambi scheda.
 
-Ogni generazione e reset è una sola modifica annullabile. Reset cambia solo l’asse scelto, anche se bloccato, conservando delta e lucchetto. MAT ripristina il look originale della superficie; CAM ripristina ripresa e movimento; FX conserva il master Post e il DOF. Un reset senza cambiamenti non aggiunge history. Il random preserva trasformazioni, clip native, qualità, sezioni e alpha. Il movimento ridotto si applica solo agli assi generati.
+Ogni generazione e reset è una sola modifica annullabile. Reset cambia solo l’asse scelto, anche se bloccato, conservando delta e lucchetto. MAT ripristina il look originale della superficie; CAM ripristina ripresa e movimento; VFX conserva il master Post e il DOF. Un reset senza cambiamenti non aggiunge history. Il random preserva trasformazioni, clip native, qualità, sezioni e alpha. Il movimento ridotto si applica solo agli assi generati.
 
 Trascina in verticale le manopole. Per regolazioni più fini tieni premuto Shift mentre trascini. Tocca il numero al centro per scriverlo oppure usa frecce, Home ed End. Nelle barre di scelta, incluse Facce e Alpha, puoi passare da un’opzione all’altra con le frecce orizzontali.
 
@@ -144,20 +148,20 @@ Le dimensioni e la logica di cattura/ripristino sono testate; codec effettivo, q
 
 ## Linguaggio visivo Memento
 
-I due menu usano gli stessi cinque simboli e le stesse etichette per esteso. Il riempimento di ogni icona nella vista semplice indica il delta. In Avanzate il colore individua la scheda aperta. Sotto il logo e nel pannello avanzato la sfocatura progressiva si combina con un gradiente scuro traslucido. Una grana fissa attenua le bande di colore e resta fuori da immagini e video esportati.
+I due menu condividono gli stessi cinque tracciati SVG e le stesse sigle. Nella vista semplice il simbolo è ritagliato nel riquadro che mostra il delta. In Avanzate il colore individua la scheda aperta. Sotto il logo e nel pannello avanzato la sfocatura progressiva si combina con un gradiente scuro traslucido. Una grana fissa attenua le bande di colore e resta fuori da immagini e video esportati.
 
-L’accento dell’interfaccia deriva dal colore dell’anello dello stage. La luminosità minima mantiene leggibili le selezioni anche con colori scuri. L’accento viene applicato ai soli controlli. Michroma identifica i titoli. Le etichette, i valori e i comandi usano Inter.
+La palette dei comandi comprende `#A4C8FF`, `#80BEFF`, `#4B7EBA`, `#1F4C7A` e `#0F2F4D`. Quando modifichi l’accento di ENV, il colore cambia nella scena. La UI conserva la palette blu. Michroma identifica i titoli. Le etichette, i valori e i comandi usano Inter.
 
 ## Struttura
 
-- `src/MementoMarks.jsx` definisce le icone degli assi, Sparkle e i chevron. `src/sceneAccent.js` calcola il colore per la UI.
+- `src/MementoMarks.jsx` definisce le icone degli assi, Sparkle e i chevron.
 
 - `src/styles.css` definisce i colori, la tipografia, gli stati di interazione e la barra superiore. `src/history.js` gestisce Annulla e Ripristina.
 - `src/surfaceInput.js` distingue selezione, orbita e zoom. `src/QuickMaterials.jsx` gestisce l’elenco in vista semplice.
 - `src/StudioCursor.jsx`, `src/cursor.js` e `src/cursor.css` gestiscono un unico cursore vettoriale. Il suo centro coincide con il punto di clic anche durante la trasformazione. Il touch lo nasconde e la modalità a contrasto forzato usa il puntatore di sistema.
 - `node scripts/grain.mjs` rigenera la grana a dimensione nativa delle sfumature.
 - `src/dock.css` definisce i contorni, le righe del pannello avanzato e il riempimento di Genera.
-- `src/quick-controls.css` e `src/DeltaIcon.jsx` gestiscono i comandi rapidi e il riempimento delle icone.
+- `src/quick-controls.css` e `src/DeltaIcon.jsx` gestiscono i comandi rapidi e il riempimento dei riquadri.
 - `src/cameraFraming.js` calcola l’area visibile nella modalità semplice.
 
 - `src/App.jsx`: interfaccia, storia delle modifiche, file e controlli.

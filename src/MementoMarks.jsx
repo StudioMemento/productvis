@@ -1,8 +1,25 @@
 import {useId} from 'react';
 
-// One path per mark keeps the same negative spaces in the delta mask,
-// the small monochrome tabs and the primary action.
-const disc=(x,y,r)=>`M${x-r} ${y}a${r} ${r} 0 1 0 ${2*r} 0a${r} ${r} 0 1 0 ${-2*r} 0Z`;
+// Each axis is a single compound path. Its silhouette is identical in the
+// inspector and in the cut-out of the quick control (including interior holes).
+const plate='M7 0H36V29L29 36H0V7Z';
+const marks={
+  mat: 'M4 11 16 5H20L32 11 20 17H16Z '+
+       'M4 15 16 21H20L32 15V20L20 26H16L4 20Z '+
+       'M4 23 16 29H20L32 23V27L20 33H16L4 27Z',
+  env: 'M3 28 15 7 27 28Z M10 21 15 12.5 19.5 20.5 14.8 18Z '+
+       'M22 15.5 24 12 33 28H29Z M23 4H27L29 6V9L27 11H23L21 9V6Z',
+  light: 'M15 11H21L25 15V21L21 25H15L11 21V15Z '+
+         'M16.5 3H19.5V9H16.5Z M16.5 27H19.5V33H16.5Z '+
+         'M3 16.5H9V19.5H3Z M27 16.5H33V19.5H27Z '+
+         'M6 8.5 8.5 6 13 10.5 10.5 13Z M23 25.5 25.5 23 30 27.5 27.5 30Z '+
+         'M23 10.5 27.5 6 30 8.5 25.5 13Z M6 27.5 10.5 23 13 25.5 8.5 30Z',
+  cam: 'M4 13 7 10H11L14 6H22L25 10H32V26L29 29H4Z '+
+       'M15 12H21L25 16V22L21 26H15L11 22V16Z '+
+       'M16 15H20L22 17V21L20 23H16L14 21V17Z M26 12H30V14H26Z',
+  fx: 'M3 29 14 7H18.5L7.5 29Z M10 29 21 7H25.5L14.5 29Z '+
+      'M17 29 21 21 23.5 25 21.5 29Z M27.5 10 29.5 15 34 17 29.5 19 27.5 24 25.5 19 22 17 25.5 15Z'
+};
 const glint=(x,y,r)=>{
   const k=.195*r;
   return `M${x} ${y-r} Q${x+k} ${y-k} ${x+r} ${y} Q${x+k} ${y+k} ${x} ${y+r} Q${x-k} ${y+k} ${x-r} ${y} Q${x-k} ${y-k} ${x} ${y-r}Z`;
@@ -10,21 +27,17 @@ const glint=(x,y,r)=>{
 // Separate the satellite from the amount so it stays optically stable.
 const star='M15 4C16.9 13.7 20.5 18.1 30 20C20.5 21.9 16.9 26.3 15 36C13.1 26.3 9.5 21.9 0 20C9.5 18.1 13.1 13.7 15 4Z';
 const satellite=glint(30,6,5.75);
-const glyphs={
-  mat:'M18 1L36 10 18 19 0 10Z M0 18L5.1 15.45 18 21.9 30.9 15.45 36 18 18 27Z M0 26L5.1 23.45 18 29.9 30.9 23.45 36 26 18 35Z',
-  env:disc(24.8,8,4.6)+'M0 31L13.5 8 27 31Z M8.1 23.5L13.5 14.3 18.5 22.9 13.4 20.4Z M22 18L24.8 13.8 36 31H29.6Z',
-  light:disc(18,18,8.5)+'M16.4 0H19.6V6.4H16.4Z M16.4 29.6H19.6V36H16.4Z M0 16.4H6.4V19.6H0Z M29.6 16.4H36V19.6H29.6Z '+
-    'M4.2 6.5 6.5 4.2 11 8.7 8.7 11Z M25 27.3 27.3 25 31.8 29.5 29.5 31.8Z M25 8.7 29.5 4.2 31.8 6.5 27.3 11Z M4.2 29.5 8.7 25 11 27.3 6.5 31.8Z',
-  cam:'M0 13L4 9H9.4L13.4 4.5H22.6L26.6 9H36V27L32 31H0Z'+disc(18,19.5,8.4)+disc(18,19.5,5.1)+'M28 12H32V14H28Z',
-  fx:'M0 30 13 7H17L4 30Z M8 30 21 7H26L13 30Z M17 30 23 19.5 26.4 25.4 23.8 30Z'+glint(29.5,16.3,6.5),
-  global:star+satellite
-};
-
 export function AxisMark({kind,value}){
   const id='delta-'+useId();
-  const shape=glyphs[kind],level=value===undefined?null:Math.max(0,Math.min(100,value));
-  const top=36*(100-level)/100;
-  if(kind==='global'&&level!==null){
+  const shape=kind==='global'?star+satellite:marks[kind];
+  if(value===undefined){
+    return <svg className="axis-mark" data-mark={kind} aria-hidden="true" focusable="false"
+      viewBox={kind==='global'?'-2 -2 40 40':'2 2 32 32'} fill="currentColor">
+      <path d={shape} fillRule="evenodd"/>
+    </svg>;
+  }
+  const level=Math.max(0,Math.min(100,value));
+  if(kind==='global'){
     const fillTop=4+32*(100-level)/100;
     return <svg className="axis-mark" data-mark="global" aria-hidden="true" focusable="false" viewBox="-2 -2 40 40">
       <defs>
@@ -42,14 +55,15 @@ export function AxisMark({kind,value}){
       <path className="spark-satellite" d={satellite}/>
     </svg>;
   }
-  return <svg className="axis-mark" data-mark={kind} aria-hidden="true" focusable="false" viewBox="-2 -2 40 40" fill="currentColor">
-    {level===null?<path d={shape} fillRule="evenodd"/>:<>
-      <defs><clipPath id={id}><path clipRule="evenodd" d={shape}/></clipPath></defs>
-      <path className="delta-base" d={shape} fillRule="evenodd"/>
-      <g clipPath={`url(#${id})`}>
-        <rect className="delta-level" x={0} width={36} y={top} height={36*level/100}/>
-      </g>
-    </>}
+  // The ink behind the aperture is opaque. Pale stages and bright reflections
+  // cannot wash out the pictogram or affect the apparent level.
+  return <svg className="axis-mark" data-mark={kind} aria-hidden="true" focusable="false" viewBox="0 0 36 36">
+    <defs><clipPath id={id}><path clipRule="evenodd" d={plate+' '+shape}/></clipPath></defs>
+    <path className="delta-ink" d={plate}/>
+    <g clipPath={`url(#${id})`}>
+      <rect className="delta-base" width={36} height={36}/>
+      <rect className="delta-level" width={36} y={36*(100-level)/100} height={36*level/100}/>
+    </g>
   </svg>;
 }
 

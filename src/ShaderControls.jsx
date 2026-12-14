@@ -17,7 +17,7 @@ export function ShaderControls({state,change,field,knob,disabled,cursor=0,onRest
   return <div className="shader-controls"><div className="shader-scope"><span>Intero prodotto</span><button className="text-action" disabled={disabled} onClick={reference}>Point sculpture ↗</button></div><PropertyPair><div className="property-bank visual-bank">
     {Object.entries(EFFECT_GROUPS).map(([group,items])=><ControlBlock key={group} title={TYPES[group]} wide><VariantGrid label={`Shader ${TYPES[group].toLowerCase()}`} items={[{id:'none',name:'Nessuno'},...items.map(([id,name])=>({id,name}))]} selected={fx[group]} onChoose={id=>choose(group,id)} disabled={disabled} renderSymbol={item=><EffectSymbol id={item.id}/>}/></ControlBlock>)}
     </div><div className="property-bank parameter-bank"><ControlBlock title="Mix" wide><KnobGrid>{knob('effects','intensity','Intensità',{disabled:blocked})}{knob('effects','speed','Velocità',{min:0,max:2,step:.05,unit:'×',format:v=>`${v.toFixed(2)}×`,disabled:blocked})}{knob('effects','solid','Solido',{disabled:blocked})}</KnobGrid>
-      <div className="animation-transport"><Tool label={fx.playing?'Pausa shader':'Riproduci shader'} disabled={blocked} onClick={()=>field('effects','playing',!fx.playing)}>{fx.playing?<IconPlayerPause size={20}/>:<IconPlayerPlay size={20}/>}</Tool><Tool label="Riavvia shader e scie" disabled={blocked} onClick={onRestart}><IconRefresh size={18}/></Tool><ColorControl label="Colore FX" value={fx.color} disabled={blocked} onChange={v=>field('effects','color',v)}/></div>
+      <div className="animation-transport"><Tool label={fx.playing?'Pausa shader':'Riproduci shader'} disabled={blocked} onClick={()=>field('effects','playing',!fx.playing)}>{fx.playing?<IconPlayerPause size={20}/>:<IconPlayerPlay size={20}/>}</Tool><Tool label="Riavvia shader e scie" disabled={blocked} onClick={onRestart}><IconRefresh size={18}/></Tool><ColorControl label="Colore VFX" value={fx.color} disabled={blocked} onChange={v=>field('effects','color',v)}/></div>
     </ControlBlock>
     <ControlBlock title="Particelle · forma" wide><KnobGrid>
       {knob('effects','density','Densità',{min:.05,disabled:disabled||!particle})}
@@ -32,6 +32,6 @@ export function ShaderControls({state,change,field,knob,disabled,cursor=0,onRest
     </ControlBlock>
     <ControlBlock title="Post · colore · bloom" wide><PostControls state={state} change={change} disabled={disabled} onStart={onStart}/></ControlBlock>
     <div className="block-wide effect-reset"><button className="text-action" disabled={blocked} onClick={()=>change(s=>({...s,effects:{...DEFAULT_EFFECTS,randomize:s.effects.randomize}}))}>Disattiva VFX</button></div>
-    {state.inspection.view!=='pbr'&&<p className="knowledge-note block-wide">FX sospesi in Ispeziona. <button className="text-action" onClick={()=>change(s=>({...s,inspection:{...s.inspection,view:'pbr'}}))}>Mostra PBR</button></p>}
+    {state.inspection.view!=='pbr'&&<p className="knowledge-note block-wide">VFX sospesi in Ispeziona. <button className="text-action" onClick={()=>change(s=>({...s,inspection:{...s.inspection,view:'pbr'}}))}>Mostra PBR</button></p>}
   </div></PropertyPair></div>;
 }

@@ -17,11 +17,11 @@ export function InspectorNav({active,opened,onChange,axes,disabled}){
       const selected=opened&&active===a.tab,locked=axes[a.id].locked;
       return <button key={a.id} type="button" className="inspector-tab" disabled={disabled}
         data-category={a.tab} id={`category-tab-${a.tab}`} aria-expanded={selected}
-        aria-controls={selected?`controls-${a.tab}`:undefined} aria-label={a.name}
+        aria-controls={selected?`controls-${a.tab}`:undefined} aria-label={a.label} aria-description={a.name}
         title={a.name+' · '+(i+1)+(locked?' · Bloccato':'')} onClick={()=>onChange(a.tab)}>
         <span className="tab-glyph"><AxisMark kind={a.id}/></span>
         {locked&&<IconLock className="tab-lock" size={12} weight="fill" aria-label="Bloccato"/>}
-        <span>{a.name}</span>
+        <span>{a.label}</span>
       </button>;
     })}
   </nav>;
