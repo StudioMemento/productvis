@@ -9,3 +9,4 @@ import "./dock.css";
 import "./cursor.css";
 
 createRoot(document.getElementById("root")).render(<App/>);
+import "./cinema.css";

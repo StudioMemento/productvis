@@ -114,7 +114,7 @@ function camera(state,scene,amount,random,reducedMotion) {
   next.exposure=mix(current.exposure,pick([-.25,-.1,0,.1],random),amount*.6);
   let motion={...state.motion};
   if(amount>=.7){
-    const close=['macro','detail'].includes(id),preset=pick(close?['still','idle','dolly']:['still','idle','turntable','orbit','dolly'],random);
+    const close=['macro','detail','optic','wheel','signature'].includes(id),preset=pick(close?['still','idle','dolly']:['still','idle','turntable','orbit','dolly','arc'],random);
     motion={...motion,preset,playing:preset!=='still'&&!reducedMotion,loop:true,axis:'y',direction:pick([-1,1],random),duration:pick([10,12,16],random),easing:'smooth',cursor:0,
       speed:mix(.35,.8,amount),amplitude:preset==='idle'?mix(2,7,amount):preset==='turntable'?mix(30,100,amount):mix(15,45,amount),travel:close?.08:mix(.08,.2,amount)};
   }else if(motion.preset!=='still')motion.speed=mix(motion.speed,pick([.4,.6,.8],random),amount*.5);

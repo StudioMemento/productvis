@@ -8,3 +8,10 @@ export function exportFrame(width,height,insets,settings){
   const frameWidth=Math.min(availableWidth,availableHeight*aspect),frameHeight=frameWidth/aspect;
   return {x:(areaWidth-frameWidth)/2,y:75+(availableHeight-frameHeight)/2,width:frameWidth,height:frameHeight};
 }
+
+export function stillSize(definition,aspect) {
+  const size=videoSettings({aspect,size:1080});
+  const k=definition==='ultra'?2:1;
+  return {width:k*size.width,height:k*size.height};
+}
+

@@ -11,6 +11,7 @@ import { BokehPass } from 'three/addons/postprocessing/BokehPass.js';
 import { UnrealBloomPass } from 'three/addons/postprocessing/UnrealBloomPass.js';
 import { OutputPass } from 'three/addons/postprocessing/OutputPass.js';
 import { ShaderPass } from 'three/addons/postprocessing/ShaderPass.js';
+import {filmResolve} from './filmResolve.js';
 import { GradeShader } from './GradeShader.js';
 import { effectiveSamples, postPolicy, bloomStrength } from './lookdev.js';
 import { ContactShadow, supportHeight } from './contactShadow.js';
@@ -34,6 +35,8 @@ import { StageEnvironment } from './stageEnvironment.js';
 import { configureFloorReflection, updateHaloReflection } from './haloReflection.js';
 import { addHorizonToMaterial, createHorizon } from './stages/horizon.js';
 
+import {renderStill} from './still.js';
+import { CINEMA, CLOSEUPS } from './cinemaCatalog.js';
 const D = THREE.MathUtils.degToRad;
 const V = (x, y, z) => new THREE.Vector3(x, y, z);
 const seeded = seed => { let a = seed | 0; return () => { a |= 0; a = a + 0x6D2B79F5 | 0; let t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; };
@@ -131,9 +134,18 @@ export class StudioEngine {
     this.composer = new EffectComposer(this.renderer);
     this.renderPass = new RenderPass(this.scene, this.camera);
     this.bokeh = new BokehPass(this.scene, this.camera, { focus: 8, aperture: .00007, maxblur: .005 });
+    const renderDepth=this.bokeh.render.bind(this.bokeh);
+    this.bokeh.render=(...args)=>{
+      const stage=this.customStage;
+      if(!stage?.isCinema)return renderDepth(...args);
+      const visible=stage.atmosphere.visible;
+      stage.backdrop.visible=false;stage.atmosphere.visible=false;
+      try{return renderDepth(...args);}
+      finally{stage.backdrop.visible=true;stage.atmosphere.visible=visible;}
+    };
     this.bloom = new UnrealBloomPass(new THREE.Vector2(800, 600), .06, .3, 1.6);
     this.grade = new ShaderPass(GradeShader);
-    this.outputPass = new OutputPass();
+    this.outputPass = filmResolve(new OutputPass());
     this.composer.addPass(this.renderPass); this.composer.addPass(this.bokeh); this.composer.addPass(this.bloom); this.composer.addPass(this.grade); this.composer.addPass(this.outputPass);
     this.events.onStatus?.('loading');
   }
@@ -156,7 +168,7 @@ export class StudioEngine {
     this.floor = new THREE.Mesh(new THREE.PlaneGeometry(160, 160), this.floorMaterial);
     this.floor.rotation.x = -Math.PI / 2; this.floor.position.y = -.012; this.floor.receiveShadow = true; this.scene.add(this.floor);
     if (this.renderer) {
-      this.reflector = new Reflector(new THREE.PlaneGeometry(90, 90), { textureWidth: 512, textureHeight: 512, color: 0x363a40, clipBias: .003 });
+      this.reflector = new Reflector(new THREE.PlaneGeometry(90, 90), { textureWidth: 512, textureHeight: 512, color: 0x363a40, multisample: 0, clipBias: .003 });
       this.reflector.rotation.x = -Math.PI / 2; this.reflector.position.y = -.008;
       configureFloorReflection(this.reflector, this);
       this.scene.add(this.reflector);
@@ -283,7 +295,17 @@ export class StudioEngine {
     const materials = [...this.materials.values()].map(({ material, baseColor, ...data }) => data);
     const selected = isDemo ? materials.find(m => /PaintTNR/i.test(m.rawName))?.id : materials[0]?.id;
     const initial = Object.fromEntries(materials.map(m => [m.id, { ...m.original }]));
-    if (isDemo && selected) initial[selected] = { ...initial[selected], color: '#4c515b', overlay: 1, roughness: .24, metalness: .75, clearcoat: .8, finish: 'satin' };
+    if (isDemo && selected) initial[selected] = { ...initial[selected], color: '#898e99', overlay: 1, roughness: .225, metalness: .81, clearcoat: .62, finish: 'satin' };
+    if (isDemo) {
+      // Reversible studio finishes. The source GLB and Original remain intact.
+      const studio=(i,patch)=>{const id='mat-'+i;if(initial[id])Object.assign(initial[id],patch);};
+      studio(22,{opacity:.78,color:'#080b10',overlay:1,roughness:.093,metalness:.31,clearcoat:1,ior:1.66});
+      studio(6,{color:'#857769',overlay:1,roughness:.235,metalness:.85});
+      studio(5,{color:'#41434b',overlay:1,roughness:.26,metalness:.77});
+      studio(18,{color:'#1e1e21',overlay:1,roughness:.68});
+      studio(23,{opacity:.58,roughness:.12,clearcoat:1});
+      studio(24,{emissive:'#ff1209',emissiveIntensity:1.2,opacity:.61,roughness:.14,clearcoat:.76});
+    }
     this.events.onLoading?.(100);
     this.events.onStatus?.(this.renderer ? 'ready' : 'fallback');
     return { materials, selected, initial, buffer, animations:this.animations.metadata, triangles: this.meshes.reduce((sum, m) => sum + (m.geometry.index?.count || m.geometry.attributes.position.count) / 3, 0), title: manifest.asset?.extras?.title || '' };
@@ -304,10 +326,11 @@ export class StudioEngine {
       applyModelTransform(this.placement, config.transform);
       this.contactShadow?.invalidate();
     }
-    const sceneKey = ['amber-halo','water','cloud','aurora','dust','rain'].includes(config.scene.preset) ? config.scene.preset : JSON.stringify([config.scene.preset, config.scene.composition, config.scene.scale, config.scene.seed,config.scene.density,config.scene.height,config.scene.spread]);
+    const sceneKey = CINEMA[config.scene.preset] || ['amber-halo','water','cloud','aurora','dust','rain'].includes(config.scene.preset) ? config.scene.preset : JSON.stringify([config.scene.preset, config.scene.composition, config.scene.scale, config.scene.seed,config.scene.density,config.scene.height,config.scene.spread]);
     if (sceneKey !== this.sceneKey) { this.buildStage(config.scene); this.sceneKey = sceneKey; }
     this.stageEnvironment?.setStage(this.customStage, config.scene);
     this.haloReflectionDirty = true;
+    this.scene.environmentRotation.y=this.customStage?.isCinema?D(config.lighting.rotation):0;
     if (force || previous.lighting !== config.lighting) this.applyLights(config.lighting);
     const bg = config.scene.preset === 'cubes' ? '#101722' : config.scene.preset === 'void' ? '#07090c' : config.scene.preset === 'studio' ? '#303741' : '#131820';
     this.backgroundColor.set(config.scene.background||bg); this.sceneFog.color.copy(this.backgroundColor);
@@ -315,8 +338,8 @@ export class StudioEngine {
     this.scene.fog = config.render.alpha ? null : this.sceneFog;
     this.renderer?.setClearColor(0x000000, config.render.alpha ? 0 : 1);
     this.stage.visible = !config.render.alpha;
-    if(this.horizon){this.horizon.update(config.scene);this.horizon.sky.visible=!config.render.alpha&&!['void','cubes'].includes(config.scene.preset);}
-    this.sceneFog.density = this.customStage?.isAmberHalo ? .007 + config.scene.fog * .015 : config.scene.preset === 'void' ? .002 + config.scene.fog * .04 : .012 + config.scene.fog * .075;
+    if(this.horizon){this.horizon.update(config.scene);this.horizon.sky.visible=!this.customStage?.isCinema&&!config.render.alpha&&!['void','cubes'].includes(config.scene.preset);}
+    this.sceneFog.density = this.customStage?.isCinema ? .0008+config.scene.fog*.017 : this.customStage?.isAmberHalo ? .007 + config.scene.fog * .015 : config.scene.preset === 'void' ? .002 + config.scene.fog * .04 : .012 + config.scene.fog * .075;
     this.floorMaterial.roughness = config.scene.floorRoughness;
     this.floorMaterial.color.set(config.scene.groundColor||'#1b1f25');
     this.floor.visible = !config.render.alpha && this.customStage?.floorVisible!==false && !['void', 'cubes','road'].includes(config.scene.preset);
@@ -363,8 +386,8 @@ export class StudioEngine {
     if (this.renderer) this.renderer.toneMappingExposure = Math.pow(2, config.camera.exposure) * 1.05;
     if (this.bokeh) {
       const blur = clamp((16 - config.camera.aperture) / 14.6, 0, 1);
-      this.bokeh.uniforms.aperture.value = blur * .00018 * (config.camera.bokeh??.5);
-      this.bokeh.uniforms.maxblur.value = blur * .014 * (config.camera.bokeh??.5);
+      this.bokeh.uniforms.aperture.value = blur * (CLOSEUPS.includes(config.camera.preset)?.013:.0014) * (config.camera.bokeh??.5);
+      this.bokeh.uniforms.maxblur.value = blur * (CLOSEUPS.includes(config.camera.preset)?.034:.014) * (config.camera.bokeh??.5);
       this.bokeh.enabled = postPolicy(config).dof;
     }
     this.applyPost();
@@ -392,8 +415,8 @@ export class StudioEngine {
       this.motionBaseAngle = this.product.rotation[config.motion.axis] - sample.angle;
       this.motionTarget = (this.controls?.target || this.target).clone();
       const offset = this.camera.position.clone().sub(this.motionTarget);
-      if (['orbit','idle'].includes(config.motion.preset)) offset.applyAxisAngle(V(0, 1, 0), -sample.angle);
-      if (['dolly','idle'].includes(config.motion.preset)) offset.divideScalar(sample.dolly);
+      if (['orbit','idle','arc'].includes(config.motion.preset)) offset.applyAxisAngle(V(0, 1, 0), -sample.angle);
+      if (['dolly','idle','arc'].includes(config.motion.preset)) offset.divideScalar(sample.dolly);
       this.motionPosition = this.motionTarget.clone().add(offset);
     }
     if(config.motion.cursor!==previous.motion.cursor){this.motionTime=config.motion.cursor*(config.motion.duration||12);this.scrubPending=true;}
@@ -419,6 +442,9 @@ export class StudioEngine {
   applyPost() {
     if (!this.renderer) return;
     const post = this.config.post, policy = postPolicy(this.config);
+    const autoResolve=this.customStage?.isCinema && this.config.render.msaa==='auto' && !this.config.render.alpha &&
+      this.config.quality!=='fluid' && this.config.inspection.view==='pbr';
+    this.outputPass.uniforms.pvSmooth.value=autoResolve?(this.coarse?1:.76):0;
     this.bloom.enabled = policy.bloom; this.bloom.strength = bloomStrength(post); this.bloom.radius = post.radius; this.bloom.threshold = post.threshold;
     this.bokeh.enabled = policy.dof;
     this.grade.enabled = policy.grade && (post.contrast !== 1 || post.saturation !== 1 || post.vignette !== 0);
@@ -532,6 +558,11 @@ export class StudioEngine {
     if(frame)this.camera.setViewOffset(frame.width,frame.height,-frame.x,-frame.y,w,h);
     else this.camera.setViewOffset(w, h, right / 2, quick?.offsetY ?? bottom / 2, w, h);
     this.camera.updateProjectionMatrix();
+    if(this.grade){
+      const gate=this.grade.uniforms.gate.value;
+      if(frame)gate.set(w/frame.width,h/frame.height,-frame.x/frame.width,1+(frame.y-h)/frame.height);
+      else gate.set(1,1,0,0);
+    }
     const bounds = this.model ? worldBounds(this.model) : null;
     const size = bounds ? bounds.getSize(V()) : this.modelSize;
     const center = bounds ? bounds.getCenter(V()) : V(0, size.y*.5+.025, 0);
@@ -539,7 +570,16 @@ export class StudioEngine {
     // Framing belongs to CAM. ENV must not change it, including on reload,
     // resize or capture; the same product bounds define every stage's frame.
     const target = center.clone(); target.y += .015;
+    if(s.preset==='campaign'||s.preset==='runner'){
+      const width=Math.max(size.x,size.z),drift=Math.sin(2*D(s.azimuth));
+      target.addScaledVector(V(Math.cos(D(s.azimuth)),0,-Math.sin(D(s.azimuth))),-.033*width*drift);
+      target.y-=Math.min(size.y*.115,width*.038);
+    }
     if (['macro','detail'].includes(s.preset)) target.copy(center).add(V(size.x * .22, -size.y * .08, size.z * .36));
+    if(CLOSEUPS.includes(s.preset)){
+      const [x,y,z]={signature:[-.29,.06,-.405],optic:[.295,-.055,.416],wheel:[.42,-.22,.303]}[s.preset];
+      target.copy(center).add(V(size.x*x,size.y*y,size.z*z));
+    }
     if(s.targetPoint)target.fromArray(s.targetPoint);
     const direction = V(Math.sin(D(s.azimuth))*Math.cos(D(s.elevation)),Math.sin(D(s.elevation)),Math.cos(D(s.azimuth))*Math.cos(D(s.elevation)));
     const framingBounds = bounds?.clone() || new THREE.Box3().setFromCenterAndSize(center,size);
@@ -548,7 +588,9 @@ export class StudioEngine {
       // Preserve room for the length revealed by rotation after the initial shot.
       fit = Math.max(fit,Math.max(size.x,size.z)/(2*Math.tan(fov/2)*this.camera.aspect*.8*(w-right)/w));
     }
-    const distance = s.orbitRadius || fit * s.distance;
+    const portraitShot=['runner','campaign'].includes(s.preset)&&this.camera.aspect<1;
+    const portraitTrim=portraitShot?THREE.MathUtils.lerp(.815,1,clamp((this.camera.aspect-.62)/.38,0,1)):1;
+    const distance = s.orbitRadius || (CLOSEUPS.includes(s.preset) ? Math.max(...size.toArray())*s.distance*s.focal/35*1.12/Math.min(1,this.camera.aspect) : fit * s.distance*portraitTrim);
     this.desiredTarget.copy(target);
     this.desiredPosition.copy(direction).multiplyScalar(distance).add(target);
     this.controls && (this.controls.maxDistance = Math.max(30, fit * 2.5));
@@ -570,7 +612,7 @@ export class StudioEngine {
     this.settling=false;this.clearOrbitInertia();
     const offset=this.camera.position.clone().sub(this.controls.target),length=offset.length();
     if(!length)return;
-    const camera={...this.config.camera,azimuth:THREE.MathUtils.radToDeg(Math.atan2(offset.x,offset.z)),
+    const camera={...this.config.camera,targetPoint:this.controls.target.toArray(),azimuth:THREE.MathUtils.radToDeg(Math.atan2(offset.x,offset.z)),
       elevation:THREE.MathUtils.radToDeg(Math.asin(clamp(offset.y/length,-1,1))),orbitRadius:length};
     this.desiredPosition.copy(this.camera.position);this.desiredTarget.copy(this.controls.target);
     this.cameraKey=this.cameraSignature(camera);
@@ -669,11 +711,17 @@ export class StudioEngine {
     this.dirty = false; this.rendering = true;
     const delta = Math.min((time - this.lastFrame) / 1000, .05); this.lastFrame = time;
     if (this.transition) {
-      const alpha = 1 - Math.exp(-delta * 9);
-      this.camera.position.lerp(this.desiredPosition, alpha); this.controls.target.lerp(this.desiredTarget, alpha);this.camera.lookAt(this.controls.target);
+      const alpha = this.motionPreference?.matches?1:1-Math.exp(-delta*8.6);
+      const from=new THREE.Spherical().setFromVector3(this.camera.position.clone().sub(this.controls.target));
+      const to=new THREE.Spherical().setFromVector3(this.desiredPosition.clone().sub(this.desiredTarget));
+      const arc=to.theta-from.theta;
+      from.theta+=Math.atan2(Math.sin(arc),Math.cos(arc))*alpha;
+      from.phi+=(to.phi-from.phi)*alpha;from.radius+=(to.radius-from.radius)*alpha;
+      this.controls.target.lerp(this.desiredTarget,alpha);
+      this.camera.position.setFromSpherical(from).add(this.controls.target);this.camera.lookAt(this.controls.target);
       if (this.camera.position.distanceTo(this.desiredPosition) < .003 && this.controls.target.distanceTo(this.desiredTarget) < .003) {
         this.transition = false;
-        if (this.motionFramePending && ['orbit','dolly','idle'].includes(this.config.motion.preset)) {
+        if (this.motionFramePending && ['orbit','dolly','idle','arc'].includes(this.config.motion.preset)) {
           this.motionTime = (this.config.motion.cursor||0)*(this.config.motion.duration||12); this.motionPosition = this.camera.position.clone(); this.motionTarget = this.controls.target.clone();
         }
         this.motionFramePending = false;
@@ -693,10 +741,10 @@ export class StudioEngine {
           keepModelHeight(this.product, this.model, this.motionGroundY ?? .025);
         }
       }
-      if (['orbit','idle'].includes(motion.preset)) {
+      if (['orbit','idle','arc'].includes(motion.preset)) {
         const offset = (this.motionPosition || this.desiredPosition).clone().sub(this.motionTarget || this.desiredTarget);
         offset.applyAxisAngle(V(0, 1, 0), sample.angle);
-        if (motion.preset === 'idle') offset.multiplyScalar(sample.dolly);
+        if (motion.preset !== 'orbit') offset.multiplyScalar(sample.dolly);
         this.camera.position.copy(this.motionTarget || this.desiredTarget).add(offset); this.camera.lookAt(this.controls.target);
       }
       if (motion.preset === 'dolly') {
@@ -739,7 +787,7 @@ export class StudioEngine {
 
   rewindMotion() {
     this.motionTime=0;this.motionBaseAngle=0;this.product.rotation.set(0,0,0);this.product.position.set(0,0,0);
-    if(['orbit','dolly','idle'].includes(this.config.motion.preset)&&this.motionPosition){
+    if(['orbit','dolly','idle','arc'].includes(this.config.motion.preset)&&this.motionPosition){
       this.camera.position.copy(this.motionPosition);this.controls.target.copy(this.motionTarget);this.camera.lookAt(this.controls.target);
     }
     this.scrubPending=true;this.transition=false;this.clearOrbitInertia();this.contactShadow?.invalidate();this.invalidate();
@@ -748,11 +796,12 @@ export class StudioEngine {
   async captureVideo(options) {
     if(!this.renderer||!this.ready||this.contextUnavailable||this.recording)throw new Error('Il render 3D non è pronto.');
     if(this.config.render.alpha)throw new Error('Disattiva Alpha per il video; PNG conserva la trasparenza.');
+    await this.customStage?.ready;
     const {width,height,fps}=videoSettings(options);
     const saved={config:this.config,camera:this.camera.clone(),target:this.controls.target.clone(),size:{...this.size},dpr:this.renderer.getPixelRatio(),presentation:this.presentation,
       position:this.product.position.clone(),quaternion:this.product.quaternion.clone(),desiredPosition:this.desiredPosition.clone(),desiredTarget:this.desiredTarget.clone(),
       motionPosition:this.motionPosition?.clone(),motionTarget:this.motionTarget?.clone(),motionTime:this.motionTime,motionBaseAngle:this.motionBaseAngle,animationTime:this.animations?.time,
-      transition:this.transition,motionFramePending:this.motionFramePending,helpers:this.sectionHelpers.visible,environmentTime:this.environmentTime,stagePhase:this.customStage?.phase,enabled:this.controls.enabled,particleRotation:this.particles?.rotation.y,effects:this.effects?.snapshot()};
+      transition:this.transition,motionFramePending:this.motionFramePending,helpers:this.sectionHelpers.visible,environmentTime:this.environmentTime,stagePhase:this.customStage?.phase,gate:this.grade?.uniforms.gate.value.clone(),enabled:this.controls.enabled,particleRotation:this.particles?.rotation.y,effects:this.effects?.snapshot()};
     this.recording=true;this.loop.setPaused(true);this.controls.enabled=false;
     try{
       this.clearOrbitInertia();this.manual=false;this.settling=false;this.presentation=true;this.sectionHelpers.visible=false;
@@ -778,7 +827,7 @@ export class StudioEngine {
       this.config=saved.config;this.presentation=saved.presentation;this.size=saved.size;
       this.product.position.copy(saved.position);this.product.quaternion.copy(saved.quaternion);this.camera.copy(saved.camera);this.controls.target.copy(saved.target);
       this.desiredPosition.copy(saved.desiredPosition);this.desiredTarget.copy(saved.desiredTarget);this.motionPosition=saved.motionPosition;this.motionTarget=saved.motionTarget;this.motionTime=saved.motionTime;this.motionBaseAngle=saved.motionBaseAngle;
-      this.transition=saved.transition;this.motionFramePending=saved.motionFramePending;this.environmentTime=saved.environmentTime;this.sectionHelpers.visible=saved.helpers;this.controls.enabled=saved.enabled;this.scrubPending=false;if(this.particles)this.particles.rotation.y=saved.particleRotation;
+      this.transition=saved.transition;this.motionFramePending=saved.motionFramePending;this.environmentTime=saved.environmentTime;if(saved.gate)this.grade.uniforms.gate.value.copy(saved.gate);this.sectionHelpers.visible=saved.helpers;this.controls.enabled=saved.enabled;this.scrubPending=false;if(this.particles)this.particles.rotation.y=saved.particleRotation;
       this.animations?.seek(saved.animationTime||0);
       if(Number.isFinite(saved.stagePhase))this.customStage?.restorePhase?.(saved.stagePhase,saved.environmentTime);
       this.haloReflectionDirty=true;this.haloReflectionTime=-Infinity;
@@ -791,8 +840,13 @@ export class StudioEngine {
     }
   }
 
-  async capture() {
+  async capture(output) {
     if (!this.renderer || !this.ready || this.contextUnavailable) throw new Error('L’esportazione richiede il render 3D attivo.');
+    await this.customStage?.ready;
+    if(output?.width&&output?.height){
+      if(this.recording||this.disposed)throw Error('È già in corso una registrazione.');
+      return renderStill(this,output);
+    }
     // Render and request the snapshot in the same task; no retained drawing buffer.
     const helpers = this.sectionHelpers.visible; this.sectionHelpers.visible = false;
     try {

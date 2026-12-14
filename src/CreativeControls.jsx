@@ -9,13 +9,23 @@ import { StageLibrary } from './StageLibrary.jsx';
 export function ColorControl({label,value,onChange,disabled}) {
   return <label className="color-control"><span className="color-diamond custom-color"><i style={{'--swatch':value}}/><input type="color" value={value} aria-label={label} disabled={disabled} onChange={e=>onChange(e.target.value)}/></span><span className="control-label">{label}</span></label>;
 }
-export function SceneControls({state,field,knob,disabled,onChooseStage}) {
+export function SceneControls({state,field,knob,disabled,onChooseStage,onDirection}) {
+  const cinematic=STAGE_BY_ID[state.scene.preset]?.factory==='cinema';
   const s=state.scene,modular=['rain','velocity-lines'].includes(s.preset),floor=s.preset!=='void',halo=s.preset==='amber-halo';
   return <PropertyPair>
-    <div className="property-bank visual-bank"><ControlBlock title="Stage" action={s.preset==='cubes'||modular?<Tool label="Nuova composizione dello stage" disabled={disabled} onClick={()=>field('scene','seed',Math.floor(Math.random()*100000))}><IconDice5 size={15}/></Tool>:null}><StageLibrary selected={s.preset} onChoose={onChooseStage} disabled={disabled}/></ControlBlock>
+    <div className="property-bank visual-bank"><ControlBlock title="Stage" action={s.preset==='cubes'||modular?<Tool label="Nuova composizione dello stage" disabled={disabled} onClick={()=>field('scene','seed',Math.floor(Math.random()*100000))}><IconDice5 size={15}/></Tool>:null}><button type="button" className="direction" disabled={disabled||state.axes.light.locked&&state.axes.cam.locked} onClick={onDirection}><IconFocus2 size={16}/>{state.axes.light.locked?(state.axes.cam.locked?'Luce e camera bloccate':'Applica camera suggerita'):state.axes.cam.locked?'Applica luce suggerita':'Applica luce e camera'}</button>
+        <StageLibrary selected={s.preset} onChoose={onChooseStage} disabled={disabled}/></ControlBlock>
       <ControlBlock title="Palette"><div className="color-trio">{[['background','Fondale'],...(floor?[['groundColor','Piano']]:[]),['ringColor','Accento']].map(([key,label])=><ColorControl key={key} label={label} value={s[key]} disabled={disabled} onChange={v=>field('scene',key,v)}/>)}</div></ControlBlock>
     </div>
     <div className="property-bank parameter-bank"><ControlBlock title="Atmosfera"><KnobGrid>{knob('scene','fog','Nebbia')}{floor&&knob('scene','reflection','Riflesso',{max:.8})}{floor&&knob('scene','floorRoughness','Superficie')}</KnobGrid></ControlBlock>
+      {cinematic&&<ControlBlock title="Effetti dello stage"><KnobGrid>
+        {knob('scene','weather','Foschia')}
+        {knob('scene','particles',({rain:'Pioggia',speed:'Scie',embers:'Scintille'})[STAGE_BY_ID[s.preset].effect]||'Particelle')}
+        {knob('scene','speed','Velocità',{max:2,step:.05,unit:'×',format:v=>v.toFixed(2)+'×'})}
+        {knob('scene','height','Altezza',{min:.3,max:2,step:.05,unit:'×',format:v=>v.toFixed(2)+'×'})}
+        {knob('scene','spread','Raggio',{min:.6,max:1.8,step:.05,unit:'×',format:v=>v.toFixed(2)+'×'})}
+        {knob('scene','scale','Scala set',{min:.55,max:1.5,step:.05,unit:'×',format:v=>v.toFixed(2)+'×'})}
+      </KnobGrid></ControlBlock>}
       {halo&&<ControlBlock title="Amber Halo"><KnobGrid>
         {knob('scene','haloRadius','Raggio',{min:3,max:5,step:.05,format:v=>v.toFixed(2)})}
         {knob('scene','haloIntensity','Luce anello')}
@@ -90,7 +100,7 @@ export function MotionControls({state,field,knob,presets,disabled,onRewind,onRen
     <div className="motion-details">
     <ControlBlock title="Ritmo" wide><KnobGrid>{knob('motion','duration','Ciclo',{min:3,max:30,step:1,unit:'s',format:v=>`${v}s`,disabled:disabled||still})}{knob('motion','speed','Velocità',{min:.25,max:3,step:.05,unit:'×',format:v=>`${v.toFixed(2)}×`,disabled:disabled||still})}{knob('motion','cursor','Fase',{disabled:disabled||still})}</KnobGrid><Choices label="Curva" value={m.easing} options={[{value:'smooth',label:'Smooth',disabled:disabled||still},{value:'linear',label:'Linear',disabled:disabled||still}]} onChange={v=>field('motion','easing',v)}/></ControlBlock>
     <ControlBlock title="Percorso" wide>
-      <KnobGrid>{knob('motion','amplitude','Ampiezza',{min:m.preset==='idle'?1:15,max:m.preset==='idle'?15:360,step:1,unit:'°',format:v=>`${Math.round(v)}°`,disabled:disabled||still||m.preset==='dolly'})}{knob('motion','travel','Corsa',{min:.05,max:.6,step:.01,disabled:disabled||!['dolly','idle'].includes(m.preset)})}</KnobGrid>
+      <KnobGrid>{knob('motion','amplitude','Ampiezza',{min:m.preset==='idle'?1:15,max:m.preset==='idle'?15:m.preset==='arc'?75:360,step:1,unit:'°',format:v=>`${Math.round(v)}°`,disabled:disabled||still||m.preset==='dolly'})}{knob('motion','travel','Corsa',{min:.05,max:.6,step:.01,disabled:disabled||!['dolly','idle','arc'].includes(m.preset)})}</KnobGrid>
       <Choices label="Asse" value={m.axis} options={['x','y','z'].map(value=>({value,label:value.toUpperCase(),disabled:disabled||m.preset!=='turntable'}))} onChange={v=>field('motion','axis',v)}/>
     </ControlBlock>
     </div>

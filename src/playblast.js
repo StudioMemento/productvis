@@ -7,9 +7,15 @@ export function videoSettings(input={}) {
   const wide=Math.round(size*16/9/2)*2;
   return {width:aspect==='16:9'?wide:size,height:aspect==='9:16'?wide:size,fps,duration};
 }
-export function canRecordVideo(){return !!videoType()&&typeof globalThis.HTMLCanvasElement?.prototype.captureStream==='function';}
+export const canRenderFrames=()=>typeof globalThis.VideoEncoder==='function'&&typeof globalThis.VideoFrame==='function';
+export const canRecordLive=()=>!!videoType()&&typeof globalThis.HTMLCanvasElement?.prototype.captureStream==='function';
+export function canRecordVideo(){return canRecordLive()||canRenderFrames();}
 
 export async function recordCanvas(source,renderFrame,options) {
+  if(options.mode==='frames'&&canRenderFrames()){
+    const {encodeFrames}=await import('./frameEncoder.js');
+    return encodeFrames(source,renderFrame,videoSettings(options),options);
+  }
   const {width,height,fps,duration}=videoSettings(options),mimeType=videoType();
   if(!mimeType)throw new Error('Registrazione video non supportata da questo browser.');
   const signal=options.signal;

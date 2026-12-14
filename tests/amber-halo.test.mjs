@@ -46,7 +46,7 @@ test('fog pauses without jumping, uses absolute recording time, and respects red
 });
 
 test('Halo variations stay inside the chosen axis and preserve locked camera/light/materials', () => {
-  const state=clone(DEFAULT_STATE);
+  const state=applyPreset(clone(DEFAULT_STATE),'scene','amber-halo');
   for(const id of ['mat','light','cam','fx'])state.axes[id].locked=true;
   state.axes.env.delta=35;
   for(let i=1;i<30;i++){

@@ -76,18 +76,19 @@ test('mesh includes inspection, settings include rendering/project, capture owns
   for(const label of ['Esporta frame PNG','Sfondo alpha','Playblast','Formato','Durata','Esporta clip'])assert.ok(capture.includes(label),label);
   assert.ok(!capture.includes('MSAA'));
 });
-test('all retained stages have vector previews and only the selected one is active',()=>{
+test('all retained stages have previews and only the selected one is active',()=>{
   for(const p of PRESETS.scene){
     const s=html(StageLibrary,{selected:p.id,onChoose(){}});
     assert.equal(count(s,/<button/g),PRESETS.scene.length);assert.equal(count(s,/aria-pressed="true"/g),1);
     for(const stage of PRESETS.scene)assert.ok(s.includes(stage.name));
-    assert.ok(!/<canvas|<img|stage-carousel/.test(s));
+    assert.ok(!/<canvas|stage-carousel/.test(s));
   }
 });
-test('stage and lighting presets have a distinct vector for every choice',()=>{
+test('stage and lighting presets have a distinct preview for every choice',()=>{
   for(const category of ['scene','lighting']){
     const s=category==='scene'?html(StageLibrary):html(Presets,{category});
     const symbols=s.match(/<svg\b[\s\S]*?<\/svg>/g)||[];
+    if(category==='scene')symbols.push(...(s.match(/<img[^>]*>/g)||[]));
     assert.equal(symbols.length,PRESETS[category].length);
     assert.equal(new Set(symbols).size,PRESETS[category].length);
   }

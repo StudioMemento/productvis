@@ -9,7 +9,8 @@ import { ModelAnimation } from '../src/modelAnimation.js';
 import { INITIAL_MENU, workspaceMenu, restoreWorkspaceMenu, persistWorkspaceMenu } from '../src/workspaceMenu.js';
 
 test('curated stages preserve camera and authored materials',()=>{
-  assert.deepEqual(STAGES.map(s=>s.id),['amber-halo','water','cloud','aurora','dust','void','cubes','studio','rain','ring','velocity-lines']);
+  assert.equal(STAGES.filter(s=>s.factory==='cinema').length,24);
+  assert.deepEqual(STAGES.filter(s=>s.factory!=='cinema').map(s=>s.id),['amber-halo','water','cloud','aurora','dust','void','cubes','studio','rain','ring','velocity-lines']);
   for(const stage of STAGES){
     const state=applyPreset(clone(DEFAULT_STATE),'scene',stage.id);
     assert.equal(state.scene.preset,stage.id);assert.deepEqual(state.lighting,DEFAULT_STATE.lighting);
@@ -26,7 +27,7 @@ test('every concept stays within a small draw/triangle budget at maximum density
     stage.group.traverse(o=>{if(!o.geometry)return;draws++;if(o.isMesh)triangles+=(o.geometry.index?.count||o.geometry.attributes.position.count)/3*(o.isInstancedMesh?o.count:1);assert.ok(!o.material.map||o.material.map.isDataTexture);assert.ok(!o.isLight);});
     assert.ok(draws<=12,`${spec.id}: ${draws} draw calls`);assert.ok(triangles<6000,`${spec.id}: ${triangles} triangles`);
     assert.equal(stage.update({...state,speed:0},50),false);
-    if(spec.effect==='rain')assert.equal(stage.update({...state,speed:1,weather:0},50),false);
+    if(spec.effect==='rain')assert.equal(stage.update({...state,speed:1,weather:0,particles:0},50),false);
     if(!spec.effect)assert.equal(stage.update({...state,speed:1},50),false);
     if(stage.reflectionSpan&&!stage.usesCachedReflection)assert.ok(stage.reflectionSpan/2*Math.SQRT2<4.3,'island reflector stays inside the platform');
     if(stage.isCloud)assert.equal(stage.reflectionSpan,stage.reflectionRadius*2,'cloud reflector has a circular platform mask');

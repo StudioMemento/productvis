@@ -7,11 +7,13 @@ import { AXES, defaultAxes, validateAxes } from './axisState.js';
 import { HALO_RANGES, HALO_DEFAULTS } from './stages/amberHaloSettings.js';
 import { NATURE_RANGES } from './stages/natureSettings.js';
 export const TABS = AXES.map(axis => axis.tab);
-export const CUSTOM_SCENES=['rain','ring','velocity-lines','amber-halo','water','cloud','aurora','dust'];
+import { CINEMA_SETS, STUDIO_RIGS, FILM_ANGLES } from './cinemaCatalog.js';
+export const CUSTOM_SCENES=[...CINEMA_SETS.map(s=>s.id),'rain','ring','velocity-lines','amber-halo','water','cloud','aurora','dust'];
 export const TAB_LABELS = { ...Object.fromEntries(AXES.map(axis => [axis.tab, axis.label])), post: 'Post', inspect: 'Ispeziona', render: 'Render', project: 'Modello' };
 export const PRESETS = {
   scene: STAGES.map(({id,name})=>({id,name})),
   lighting: [
+    {id:'strip',name:'Strip Light'},{id:'chiaroscuro',name:'Low Key'},{id:'prism',name:'Prism'},
     { id: 'halo', name: 'Halo Studio' },
     { id: 'softbox', name: 'Softbox' }, { id: 'rim', name: 'Rim' }, { id: 'split', name: 'Split' },
     { id: 'top', name: 'Top' }, { id: 'warm', name: 'Warm' }, { id: 'bicolor', name: 'Bicolor' },
@@ -19,6 +21,7 @@ export const PRESETS = {
     { id: 'moon', name: 'Moon' }, { id: 'showroom', name: 'Showroom' }, { id: 'noir', name: 'Noir' },
   ],
   camera: [
+    {id:'campaign',name:'Campagna'},{id:'runner',name:'Asfalto'},{id:'crown',name:'Tre quarti alto'},{id:'signature',name:'Firma posteriore'},{id:'optic',name:'Ottica'},{id:'wheel',name:'Dettaglio lato'},
     { id: 'hero', name: 'Hero' }, { id: 'low', name: 'Bassa' }, { id: 'front', name: 'Frontale' },
     { id: 'profile', name: 'Profilo' }, { id: 'top', name: "Dall’alto" }, { id: 'macro', name: 'Macro' },
     { id: 'rear', name: 'Retro' }, { id: 'rearLow', name: 'Retro basso' }, { id: 'overhead', name: 'Zenitale' },
@@ -30,7 +33,7 @@ export const PRESETS = {
   ],
   motion: [
     { id: 'still', name: 'Fermo' }, { id: 'idle', name: 'Idle' }, { id: 'turntable', name: 'Rotazione' },
-    { id: 'orbit', name: 'Orbita' }, { id: 'dolly', name: 'Avvicina' },
+    { id: 'orbit', name: 'Orbita' }, { id: 'dolly', name: 'Avvicina' }, { id: 'arc', name:'Arco' },
   ],
 };
 export const FINISHES = {
@@ -41,6 +44,7 @@ export const FINISHES = {
   ceramic: { roughness: .2, metalness: 0, clearcoat: .85 },
 };
 export const LIGHT_RIGS = {
+  ...STUDIO_RIGS,
   halo: { key: 3.8, fill: 1.2, rim: 3.6, temperature: 6500, tint: 'warm', softness: 88, elevation: 62, ambient: .16, environment: .8, keyColor: '#dce7f7', fillColor: '#a1b5d2', rimColor: '#ffd4a4' },
   softbox: { key: 5, fill: 3, rim: 2, temperature: 6000, tint: 'neutral', softness: 85 },
   rim: { key: 3.3, fill: 1.4, rim: 7, temperature: 4500, tint: 'warm', softness: 60 },
@@ -58,6 +62,7 @@ export const LIGHT_RIGS = {
 for (const [id,rig] of Object.entries(LIGHT_RIGS)) LIGHT_RIGS[id]={elevation:id==='top'?82:52,ambient:.4,environment:.65,keyColor:'',fillColor:'#c9d7ef',rimColor:'',...rig};
 export const SCENE_THEMES = Object.fromEntries(STAGES.map(s=>[s.id,s.theme]));
 export const CAMERA_ANGLES = {
+  ...FILM_ANGLES,
   hero: { azimuth: 38, elevation: 13, distance: 1, focal: 50 },
   low: { azimuth: 32, elevation: 5, distance: 1.07, focal: 35 },
   front: { azimuth: 0, elevation: 8, distance: .94, focal: 70 },
@@ -79,9 +84,9 @@ export const SWATCHES = [
 ];
 export const DEFAULT_STATE = {
   name: 'Studio 01',
-  scene: { ...HALO_DEFAULTS, preset: 'amber-halo', composition: 1, scale: 1, seed: 12, density:.5,height:1,spread:1,weather:.5,glitch:.25,...SCENE_THEMES['amber-halo'] },
-  lighting: { preset: 'halo', intensity: 1, rotation: 0, ...LIGHT_RIGS.halo },
-  camera: { preset: 'hero', ...CAMERA_ANGLES.hero, distance:1.18,elevation:15,focal:45, aperture: 8, exposure: -.15, autoFocus: true, focus: 6, focusPoint: null, targetPoint:null, orbitRadius:null, bokeh:.25, shotDelta:25 },
+  scene: { ...HALO_DEFAULTS, preset: 'carbon-studio', composition: 1, scale: 1, seed: 12, density:.5,height:1,spread:1,weather:.5,glitch:.25,...SCENE_THEMES['carbon-studio'] },
+  lighting: { preset: 'strip', intensity: 1, rotation: 0, ...LIGHT_RIGS.strip },
+  camera: { preset: 'campaign', ...CAMERA_ANGLES.campaign, aperture: 8, exposure: -.15, autoFocus: true, focus: 6, focusPoint: null, targetPoint:null, orbitRadius:null, bokeh:.35, shotDelta:25 },
   motion: { preset: 'still', playing: false, speed: 1, direction: 1, loop: true, axis: 'y', amplitude: 360, travel: .3, duration:12, cursor:0, easing:'smooth' },
   animation: { ...DEFAULT_ANIMATION },
   effects: { ...DEFAULT_EFFECTS },
@@ -99,10 +104,10 @@ export function applyPreset(state, category, id, original = null) {
   if (category === 'scene') next.scene = { ...state.scene, ...SCENE_THEMES[id], preset: id };
   if (category === 'lighting') next.lighting = { ...state.lighting, preset: id, ...LIGHT_RIGS[id] };
   if (category === 'camera') {
-    next.camera = { ...state.camera, preset: id, ...CAMERA_ANGLES[id], focusPoint: null, targetPoint:null, orbitRadius:null, autoFocus: true };
-    if (['orbit', 'dolly', 'idle'].includes(state.motion.preset)) next.motion.playing = false;
+    next.camera = { ...state.camera, preset: id, ...CAMERA_ANGLES[id], ...(['signature','optic','wheel'].includes(id)?{aperture:3.2,bokeh:.62}:FILM_ANGLES[id]?{aperture:8,bokeh:.35}:{}), focusPoint: null, targetPoint:null, orbitRadius:null, autoFocus: true };
+    if (['orbit', 'dolly', 'idle', 'arc'].includes(state.motion.preset)) next.motion.playing = false;
   }
-  if (category === 'motion') next.motion = { ...state.motion, preset: id, playing: id !== 'still', cursor:0, amplitude: id === 'idle' ? 6 : Math.max(15,state.motion.amplitude) };
+  if (category === 'motion') next.motion = { ...state.motion, preset: id, playing: id !== 'still', cursor:0, amplitude: id === 'idle' ? 6 : Math.max(15,state.motion.amplitude), ...(id==='arc'?{amplitude:23,travel:.12,duration:8,easing:'smooth'}:{}) };
   if (category === 'product' && state.selectedMaterial) {
     const current = state.materials[state.selectedMaterial] || {};
     next.materials[state.selectedMaterial] = id === 'original'
@@ -144,7 +149,7 @@ export function validateProject(input) {
   result.motion.playing = s.motion.playing === true && s.motion.preset !== 'still';
   result.motion.loop = s.motion.loop !== false;
   result.motion.direction = s.motion.direction === -1 ? -1 : 1;
-  result.motion.amplitude = result.motion.preset==='idle' ? clamp(result.motion.amplitude,1,15) : Math.max(15,result.motion.amplitude);
+  result.motion.amplitude = result.motion.preset==='idle' ? clamp(result.motion.amplitude,1,15) : clamp(result.motion.amplitude,15,result.motion.preset==='arc'?75:360);
   if (['x', 'y', 'z'].includes(s.motion.axis)) result.motion.axis = s.motion.axis;
   if (['auto', 'fluid', 'high'].includes(s.quality)) result.quality = s.quality;
   if (Number.isFinite(s.randomDelta)) result.randomDelta = Math.round(clamp(s.randomDelta, 0, 100));
@@ -169,7 +174,7 @@ export function validateProject(input) {
     result.materials[key] = m;
   }
   if (/^mat-\d+$/.test(s.selectedMaterial)) result.selectedMaterial = s.selectedMaterial;
-  return { state: result, model: { type: input.model.type, name: String(input.model.name || 'Modello').slice(0, 120), data: input.model.data } };
+  return { state: result, model: { type: input.model.type, name: String(input.model.name || 'Modello').slice(0, 120), data: input.model.data, ...(input.model.type==='embedded'&&typeof input.model.sourceId==='string'?{sourceId:input.model.sourceId.slice(0,72)}:{}) } };
 }
 
 export function makeProject(state, model) {

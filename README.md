@@ -1,10 +1,29 @@
-# ProductVis · V011
+# ProductVis · V012
 
 ProductVis si apre in modalità semplice. Puoi provare la scena demo o caricare un modello con **Carica GLB**. Su telefono il comando è l’icona di caricamento in alto a sinistra. Puoi anche trascinare un file GLB o un progetto `.pvis` sulla scena.
 
 Tocca **Sparkle** sopra **LIGHT** per variare insieme tutti gli elementi sbloccati. Tocca una delle cinque icone per cambiare solo quell’elemento. Trascina l’icona verso l’alto per aumentare l’intensità della variazione e verso il basso per ridurla.
 
 Il chevron in alto a destra apre e chiude i controlli avanzati. Tornando alla vista semplice conservi la scheda, la scena e le regolazioni. Il progetto include le funzioni delle revisioni precedenti, documentate nelle rispettive note storiche.
+
+## Prima scena in V012
+
+Nella cartella **examples** trovi cinque progetti .pvis pronti da trascinare nella scena. Le prove Carbon, Rosso, Duotone, Ignition ed Eclipse usano la NSX inclusa e il movimento Arco. Puoi cambiare il modello mantenendo il set.
+
+1. Apri **Avanzate → ENV** e scegli **Eclipse**. Con **Applica luce e camera** richiami gli abbinamenti dello stage. Se vuoi conservare un’impostazione, blocca LIGHT o CAM prima di applicare il suggerimento.
+2. In **ENV → Atmosfera** regola nebbia, riflesso e rugosità. In **Effetti dello stage** trovi la foschia e gli elementi in movimento. Prova **Rain Veil** per la pioggia, **Ignition** per le scintille o **Flux** per le scie.
+3. Per il dettaglio posteriore passa a **Rosso** e scegli **CAM → Firma posteriore**. Per una ripresa in movimento seleziona **CAM → Movimento → Arco**. Ampiezza regola la rotazione e Corsa la variazione di distanza. Puoi cambiare il punto di fuoco con un doppio clic sulla superficie.
+4. In **Esporta → Frame PNG** scegli il rapporto e la risoluzione. Attiva le guide per controllare i margini. Ottieni 3840 × 2160 in orizzontale, 2160 × 3840 in verticale o 2160 × 2160 nel quadrato scegliendo 2160p.
+
+**Carbon**, **Polar**, **Rosso** e **Duotone** usano fondali generati dal motore. Gli altri 20 nuovi stage usano le tavole di STAGE.zip come fondali con una leggera parallasse. Il modello, le luci, il piano riflettente e gli effetti atmosferici sono calcolati in tempo reale. Con le inquadrature alte, il piano procedurale sostituisce progressivamente la foto. Per un’orbita ampia o per esportare una vista zenitale conviene partire da uno dei quattro studi.
+
+## Modelli online
+
+Apri **Libreria 3D** dal cubo vicino a **Carica GLB** o dal menu **Modello**. Cerca ad esempio “occhiali”, seleziona **Sunglasses** e premi **Usa modello**. La scena conserva ambiente e illuminazione e adatta l’inquadratura al nuovo soggetto.
+
+Le anteprime dei 23 modelli sono incluse nel pacchetto. Il browser richiede il GLB selezionato al repository [Khronos glTF Sample Assets](https://github.com/KhronosGroup/glTF-Sample-Assets) solo al momento dell’importazione. Serve una connessione a raw.githubusercontent.com. Il catalogo è una selezione fissa con revisione, dimensione e hash SHA-256 nel codice. Non servono account o chiavi API. Tutti i GLB locali vengono elaborati sul dispositivo.
+
+Con **Progetto → Salva copia** il GLB importato viene incorporato nel file .pvis insieme alle impostazioni. Riapri la copia nella versione HTML autonoma per continuare offline con tutti i fondali. Per le attribuzioni consulta la scheda del modello e [licenses/ONLINE.md](licenses/ONLINE.md). La NSX di Ddiaz Design conserva la licenza [CC BY-NC-SA 4.0](licenses/MODEL.md).
 
 ## Avvio
 
@@ -17,7 +36,7 @@ npm run dev -- --host 0.0.0.0
 
 Aprire l'indirizzo indicato da Vite in un browser con WebGL 2 disponibile. I file del prodotto vengono elaborati localmente dal browser; il prototipo non richiede account o backend.
 
-Per generare l’anteprima da aprire con un doppio clic, esegui `npm run build:offline`. Il file `dist/ProductVis-V011.html` incorpora il modello demo, i font, le immagini e i decodificatori. Per visualizzare la scena interattiva serve un browser con WebGL 2 e supporto a DecompressionStream.
+Per generare l’anteprima da aprire con un doppio clic, esegui `npm run build:offline`. Il file `dist/ProductVis-V012.html` incorpora il modello demo, i font, le immagini e i decodificatori. Per visualizzare la scena interattiva serve un browser con WebGL 2 e supporto a DecompressionStream.
 
 La cartella `dist/client` contiene anche la build statica. Va servita via HTTP: l'apertura diretta di `index.html` come file locale non carica correttamente moduli e modello.
 
@@ -70,8 +89,8 @@ Il delta locale parte da 100, il globale da 35. Sparkle usa `delta effettivo = d
 A delta effettivo basso (<40) si rifinisce il setup corrente; da 40 si reinterpretano finiture, rig e VFX nello stesso stage; da 70 ENV e CAM possono esplorare un nuovo stage e una nuova inquadratura. La generazione combina palette, rapporti key/fill/rim, ottiche e movimenti contenuti. L’esposizione appartiene a CAM; VFX preserva il DOF. Cambiare ENV non reinquadra CAM né riavvia movimento o scie.
 
 - **MAT** controlla colore, finitura, parametri PBR, ottica ed emissione della superficie selezionata. Il random modifica solo una superficie opaca idonea, conservando alpha, UV e gli altri materiali.
-- **ENV** include Amber Halo, Water, Cloud, Aurora, Dust, Void, Cube, Studio, Rain, Ring, Velocity Lines. Stage modulari, atmosfera, palette, composizione e flusso ambientale. I progetti legacy migrano gli stage ritirati conservando gli altri assi.
-- **LIGHT** offre 13 configurazioni di luci, tra cui Halo Studio. Puoi regolare direzione, altezza, morbidezza, temperatura, colori, ambiente e riflessi.
+- **ENV** comprende i 24 set cinematografici e gli 11 ambienti precedenti, tra cui Amber Halo, Water, Cloud, Aurora, Dust, Void, Cube, Studio, Rain, Ring, Velocity Lines. Stage modulari, atmosfera, palette, composizione e flusso ambientale. I progetti legacy migrano gli stage ritirati conservando gli altri assi.
+- **LIGHT** offre 16 configurazioni di luci, tra cui Strip Light, Low Key, Prism e Halo Studio. Puoi regolare direzione, altezza, morbidezza, temperatura, colori, ambiente e riflessi.
 - **CAM** gestisce inquadratura, ottica, esposizione, fuoco, bokeh e movimento di presentazione.
 - **VFX** comprende effetti di superficie, particelle, scie, parametri di riproduzione e post-produzione.
 
@@ -126,15 +145,16 @@ Telefoni e tablet verticali usano un dock inferiore: default max(400 px, 46% del
 
 ## Animazioni e playblast
 
-In CAM → Movimento, Ciclo stabilisce la durata nominale, Velocità la moltiplica, Fase permette di scrubbiare la posa in pausa. Curva Smooth o Lineare, verso e loop completano il controllo; Riavvolgi torna all’inizio. Il sistema controlla i movimenti di presentazione del prodotto e della camera, non le animazioni scheletriche incorporate nei GLB.
+In **CAM → Movimento** scegli un percorso. Con **Ciclo** regoli la durata, con **Velocità** il ritmo e con **Fase** la posa in pausa. **Arco** combina la rotazione della camera e la variazione della distanza. Puoi invertire il verso, attivare il loop e scegliere una curva morbida o lineare. Le animazioni del modello hanno comandi indipendenti in Modello.
 
-Esporta → Playblast esporta **solo il canvas**, senza UI, guide o evidenza del materiale. Formati 16:9, 9:16 e 1:1; lato corto 720 o 1080 px; richiesta 24, 30 o 60 FPS; durata da 2 a 20 secondi. La clip parte dalla fase iniziale e usa il movimento configurato, anche se l’anteprima è in pausa. Per un ciclo completo imposta la durata della clip a Ciclo / Velocità, entro il limite di 20 secondi.
+**Esporta → Playblast** genera una clip senza interfaccia nei formati 16:9, 9:16 o 1:1, con lato corto di 720 o 1080 pixel. Sono disponibili 24, 30 o 60 fps e durate da 2 a 20 secondi. Il video riparte dalla fase iniziale anche se l’anteprima è in pausa. Per ottenere un ciclo intero dividi il valore di Ciclo per Velocità.
 
-Il riepilogo mostra pixel effettivi, durata, FPS richiesti e codec disponibile. **Guide formato nel player** applica il rapporto del video alla camera e mostra il rettangolo di uscita; la guida DOM non entra nel file. Il PNG cattura l’intero viewport alla risoluzione indicata e riporta lo stato alpha.
+- **Tempo reale** usa MediaRecorder. Il numero di fotogrammi effettivi dipende dalle prestazioni del dispositivo.
+- **Per frame** è disponibile nei browser che espongono WebCodecs. Il motore elabora ogni fotogramma alla posizione temporale esatta. Ad esempio, a 24 fps un video di 6 secondi richiede 144 render. L’operazione può durare più della clip. L’encoder tenta prima H.264 in MP4 e poi VP9 o VP8 in WebM secondo il supporto del browser.
 
-MP4 o WebM vengono scelti tra i codec supportati dal browser. La cattura è **in tempo reale**: i frame dipendono da GPU e encoder; non è una render queue offline e non garantisce gli FPS richiesti. Mantieni visibile la scheda. Annulla o Esc interrompono la registrazione; camera, dimensioni e stato vengono ripristinati anche in caso di errore. Le modifiche e il caricamento di altri modelli sono bloccati durante la cattura. Per la trasparenza usa PNG: il video richiede sfondo alpha disattivato.
+Per entrambe le modalità tieni visibile la scheda e disattiva lo sfondo alpha. Puoi interrompere l’esportazione con Esc o **Annulla**. La codifica avviene sul dispositivo. La modalità per frame utilizza [Mediabunny](licenses/MEDIABUNNY.txt).
 
-Le dimensioni e la logica di cattura/ripristino sono testate; codec effettivo, qualità e riproduzione del file richiedono ancora una prova con WebGL su browser reale.
+**Guide formato nel player** mostra l’inquadratura scelta. Il PNG condivide il rapporto del playblast e ha un selettore di risoluzione indipendente. Durante il rendering le porzioni del fotogramma condividono la stessa proiezione dello specchio.
 
 ## Limiti dichiarati
 
@@ -144,7 +164,7 @@ Le dimensioni e la logica di cattura/ripristino sono testate; codec effettivo, q
 - Importazione GLB con risorse incorporate fino a 120 MB; progetto fino a 180 MB. Clip, skin e morph GLB sono supportati; KTX2/Basis e asset che dipendono da file esterni non sono il target di questa versione.
 - Salvataggio e apertura del formato sono coperti dai test di roundtrip; avvio del download verificato nella UI. Il test eseguito in Chromium copre anche il salvataggio e la riapertura di una copia con GLB incorporato.
 - Undo riguarda lo stato del setup, non la sostituzione del modello. Non sono presenti autosalvataggio cloud, collaborazione o backend.
-- Le nuove scene sono composizioni procedurali stilizzate; non sono ambienti fotorealistici o asset esterni.
+- I fondali fotografici hanno prospettiva fissa e parallasse limitata. Il dettaglio è quello della sorgente, circa 1672 × 941 px. Il soggetto 3D viene calcolato alla risoluzione di uscita.
 
 ## Linguaggio visivo Memento
 
@@ -168,6 +188,9 @@ La palette dei comandi comprende `#A4C8FF`, `#80BEFF`, `#4B7EBA`, `#1F4C7A` e `#
 - `src/state.js`: preset, formato progetto e validazione.
 - `src/axisState.js`, `src/axisGeneration.js`, `src/axisReset.js`: proprietà degli assi, validazione, delta, generazione e reset indipendenti. `src/presentation.js` conserva le ricette condivise e il precedente helper per compatibilità dei test.
 - `src/engine.js`: renderer, modello, materiali, scene, luci e camera.
+- `src/cinemaCatalog.js`, `src/stages/cinema*.js` e `src/haloReflection.js` gestiscono gli stage, i riflessi e i banchi luce.
+- `src/onlineModels.js`, `src/models.json` e `src/ModelLibrary.jsx` collegano le schede ai GLB e ai crediti.
+- `src/still.js` e `src/exportFrame.js` gestiscono l’esportazione dei fotogrammi.
 - `src/environmentStage.js`, `src/CreativeControls.jsx`: set procedurali e controlli creativi.
 - `src/ControlBlocks.jsx`, `src/WorkspaceContext.jsx`, `src/InspectorNav.jsx` e `src/inspector.css` gestiscono i gruppi, i menu e la barra degli assi. Le regole comuni per i controlli sono in `src/controls.css`.
 - `src/VariantGrid.jsx`, `src/EffectSymbol.jsx`: cataloghi aperti con simboli vettoriali per i 15 VFX.
@@ -198,6 +221,6 @@ Modello: **2015 Rocket Bunny Racing Honda NSX**, **Ddiaz Design**.
 - Fonte: https://sketchfab.com/3d-models/2015-rocket-bunny-racing-honda-nsx-e30ef65ebbcc4526bc727edcce93c9b3
 - Licenza dichiarata dal GLB: **CC BY-NC-SA 4.0** — https://creativecommons.org/licenses/by-nc-sa/4.0/
 
-Modello recuperato dalla demo ProductVis fornita dall'utente; geometria e texture originali sono conservate. Il colore grafite iniziale è un overlay in fase di rendering, ripristinabile con “Originale”.
+Modello recuperato dalla demo ProductVis fornita dall'utente; geometria e texture originali sono conservate. La finitura argento iniziale e gli altri ritocchi alla demo sono applicati nel renderer. Puoi ripristinare il materiale con “Originale”.
 
 I simboli di navigazione sono disegnati per ProductVis. Le icone funzionali sono di Phosphor Icons (`@phosphor-icons/react` 2.1.10, MIT). Il logotipo e il monogramma Memento sono i vettori originali. I font Inter e Michroma sono inclusi con le licenze in `licenses/INTER.txt` e `licenses/MICHROMA.txt`. Immagini statiche di riserva generate per questa esplorazione; non attestano la resa del renderer Three.js.

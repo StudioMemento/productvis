@@ -1,6 +1,10 @@
 // One optical weight for the stage sketches. Each is legible in silhouette
 // without the scene colour, including the two different ring environments.
 const stagePaths={
+  'carbon-studio':<path d="M1 7h22M4 10h16M8 13h8M3 19q9-4 18 0"/>,
+  'rosso-studio':<><circle cx="12" cy="12" r="9"/><path d="M3 12h18M5 16h14M8 19h8"/></>,
+  'duo-studio':<><path d="M3 5v14l8-4V9ZM21 5v14l-8-4V9Z"/><path d="M6 10v4m12-4v4"/></>,
+  'polar-studio':<path d="M4 4v7q0 8 8 8h8M9 4v7q0 3 3 3h8M16 4v6m-3-3h6"/>,
   'amber-halo':<><ellipse cx="12" cy="16.5" rx="10" ry="3.3"/><path d="M5.5 13a6.6 6.6 0 0 1 13 0M12 2.2V4M3.3 6l1.5 1.5M20.7 6l-1.5 1.5"/></>,
   water:<path d="M1.8 7.3Q4.35 4.7 6.9 7.3T12 7.3T17.1 7.3T22.2 7.3M1.8 12Q4.35 9.4 6.9 12T12 12T17.1 12T22.2 12M1.8 16.7Q4.35 14.1 6.9 16.7T12 16.7T17.1 16.7T22.2 16.7"/>,
   cloud:<path d="M9.1 7.7a6.25 6.25 0 1 1 5.4 9.4H6.1a4.25 4.25 0 1 1 3.8-6.2M6.7 20.1h8.1"/>,

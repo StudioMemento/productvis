@@ -39,7 +39,7 @@ js=js.replaceAll(/(["'])\/models\/demo\.glb\1/g,'__pvModelURL');
 if(!js.includes('__pvModelURL') || /\/(assets|models)\/[\w-]+\./.test(js+css)){
   throw Error('Local paths remain in the offline build.');
 }
-const credits=await Promise.all(['licenses/MODEL.md','licenses/PHOSPHOR.txt','licenses/INTER.txt',
+const credits=await Promise.all(['licenses/MODEL.md','licenses/ONLINE.md','licenses/MEDIABUNNY.txt','licenses/PHOSPHOR.txt','licenses/INTER.txt',
   'licenses/MICHROMA.txt','licenses/THREE.txt','node_modules/react/LICENSE','node_modules/react-dom/LICENSE'].map(read));
 const model=gzipSync(await readFile('public/models/demo.glb'),{level:9}).toString('base64');
 const escapeScript=s=>s.replace(/<\/script/gi,'<\\/script');

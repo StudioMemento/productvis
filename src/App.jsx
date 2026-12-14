@@ -6,7 +6,11 @@ import { ShaderControls } from './ShaderControls.jsx';
 import { SurfacePolicyControls } from './SurfacePolicyControls.jsx';
 import { TechnicalPanel } from './TechnicalPanel.jsx';
 import { PlayblastControls } from './PlayblastControls.jsx';
-import { Tool, Knob, Presets, Category, Toggle, ControlGestureContext } from './Controls.jsx';
+import {stillSize} from './exportFrame.js';
+import { Choices, Tool, Knob, Presets, Category, Toggle, ControlGestureContext } from './Controls.jsx';
+import { ModelLibrary,OnlineCredits } from './ModelLibrary.jsx';
+import {findModel} from './onlineModels.js';
+import {STAGE_BY_ID} from './stageCatalog.js';
 import {Modal} from './Modal.jsx';
 import {WorkspaceContext,AxisActions,WorkspaceSizeControls} from './WorkspaceContext.jsx';
 import {projectFingerprint,editLabel} from './projectSession.js';
@@ -55,6 +59,7 @@ export function App() {
   useEffect(()=>persistWorkspaceMenu(menu),[menu]);
   const [animationClips,setAnimationClips]=useState([]),[animationCursor,setAnimationCursor]=useState(0);
   const [effectsCursor,setEffectsCursor]=useState(0);
+  const [definition,setDefinition]=useState('hd'),[savingImage,setSavingImage]=useState(false);
   const [exportSettings,setExportSettings]=useState({duration:6,fps:30,size:720,aspect:'16:9'});
   const [showFrame,setShowFrame]=useState(false);
   const [fullscreen,setFullscreen]=useState(false);
@@ -75,6 +80,7 @@ export function App() {
   const [materials, setMaterials] = useState([]), [modelName, setModelName] = useState('Honda NSX · Demo');
   const [toast,setToast]=useState(null);
   const [focusPick, setFocusPick] = useState(false), [error, setError] = useState('');
+  const [catalog,setCatalog]=useState(false);
   const [showCredits, setShowCredits] = useState(false), [draggingFile, setDraggingFile] = useState(false);
   const canvas = useRef(null), engine = useRef(null), stateRef = useRef(state);
   const manualBefore=useRef(null);
@@ -241,7 +247,7 @@ export function App() {
     const snapshot=clone(stateRef.current),descriptor=modelRef.current;
     const output={...snapshot,animation:{...snapshot.animation,cursor:engine.current?.animations?.cursor??snapshot.animation.cursor},effects:{...snapshot.effects,phase:engine.current?.effects?.cursor??snapshot.effects.phase}};
     try {
-      const model=descriptor.type==='demo'?descriptor:{type:'embedded',name:descriptor.name,data:await fileBase64(new Blob([descriptor.buffer],{type:'model/gltf-binary'}))};
+      const model=descriptor.type==='demo'?descriptor:{type:'embedded',name:descriptor.name,sourceId:descriptor.sourceId,data:await fileBase64(new Blob([descriptor.buffer],{type:'model/gltf-binary'}))};
       download(new Blob([JSON.stringify(makeProject(output,model))],{type:'application/json'}),`${snapshot.name.replace(/[^\p{L}\p{N}_-]+/gu,'-')||'ProductVis'}.pvis`);
       setSavedFingerprint(projectFingerprint(snapshot));setCopyCreated(true);notify('Copia .pvis creata · download avviato');return true;
     }catch{notify('Non è stato possibile creare la copia.',true);return false;}finally{setSavingCopy(false);}
@@ -253,7 +259,7 @@ export function App() {
       const parsed = validateProject(JSON.parse(await file.text())); if(recordingRef.current)return;setLoadingModel(true); setProgress(0); let buffer;
       if (parsed.model.type === 'embedded') { const str = atob(parsed.model.data.split(',')[1]), bytes = new Uint8Array(str.length); for (let i = 0; i < str.length; i++) bytes[i] = str.charCodeAt(i); buffer = bytes.buffer; }
       const instance = await enginePromise.current; if (!instance || instance.disposed) return;
-      const meta = await instance.loadModel(buffer || '/models/demo.glb', !buffer); if (!meta) return; acceptModel(meta, buffer ? { type: 'embedded', name: parsed.model.name, buffer } : { type: 'demo', name: 'Honda NSX' }, parsed.state,true); notify('Progetto aperto');
+      const meta = await instance.loadModel(buffer || '/models/demo.glb', !buffer); if (!meta) return; acceptModel(meta, buffer ? { type: 'embedded', name: parsed.model.name, sourceId:findModel(parsed.model.sourceId)?.id, buffer } : { type: 'demo', name: 'Honda NSX' }, parsed.state,true); notify('Progetto aperto');
     } catch (e) { if (e.name === 'AbortError') return; setLoadingModel(false); notify(e instanceof SyntaxError ? 'Questo file non è un progetto ProductVis.' : e.message, true); }
     if (projectInput.current) projectInput.current.value = '';
   };
@@ -264,14 +270,34 @@ export function App() {
     projectBusy.current=true;
     try{await run();}finally{projectBusy.current=false;}
   };
+  const useOnline=async(item,buffer)=>{
+    if(projectBusy.current||recordingRef.current||loadingModel)throw Error('Attendi la fine del caricamento.');
+    await runProjectAction(async()=>{
+      const instance=await enginePromise.current;
+      if(!instance||instance.disposed)throw Error('Renderer non disponibile.');
+      const meta=await instance.loadModel(buffer,false);
+      if(!meta)throw Error('Importazione interrotta.');
+      acceptModel(meta,{type:'embedded',name:item.name,sourceId:item.id,buffer});
+      notify(item.name+' · Modello caricato');
+    });
+  };
   const loadDemo=()=>runProjectAction(loadDemoNow);
   const importModel=file=>{
     if(fileInput.current)fileInput.current.value='';
     if(file)return runProjectAction(()=>importModelNow(file));
   };
   const openProject=file=>{if(file)guard('Aprire un progetto',()=>runProjectAction(()=>openProjectNow(file)));if(projectInput.current)projectInput.current.value='';};
-  const exportImage = async () => { try { const blob = await engine.current.capture(); download(blob, `${state.name || 'ProductVis'}.png`); notify('PNG prodotto · download avviato'); } catch (e) { notify(e.message, true); } };
+  const exportImage = async () => { if(savingImage||recordingRef.current)return;setSavingImage(true);try { const blob = await engine.current.capture(pngSize); download(blob, `${state.name || 'ProductVis'}.png`); notify('PNG prodotto · download avviato'); } catch (e) { notify(e.message, true); }finally{setSavingImage(false);} };
   const choosePreset = (category, id) => { const original = materials.find(m => m.id === stateRef.current.selectedMaterial)?.original; change(s => applyPreset(s, category, id, original),null,true,({product:'Finitura',scene:'Stage',lighting:'Rig luce',camera:'Inquadratura',motion:'Movimento'}[category]||'Preset')); };
+  const applyDirection=()=>change(s=>{
+    const spec=STAGE_BY_ID[s.scene.preset];
+    if(!spec)return s;
+    let next=s;
+    if(!s.axes.light.locked)next=applyPreset(next,'lighting',spec.lighting);
+    if(!s.axes.cam.locked)next=applyPreset(next,'camera',spec.camera);
+    return next;
+  },null,true,'Luce e camera');
+  const currentAsset=findModel(modelRef.current.sourceId);
   const selectedMaterial = materials.find(m => m.id === state.selectedMaterial);
   const mat = state.materials[state.selectedMaterial] || { color: '#424752', overlay: 0, roughness: .32, metalness: .65, clearcoat: .2, opacity: 1, normalScale: 1, finish: 'original' };
   const gpu = status === 'ready', canUse = materials.length > 0 && !loadingModel && recording===null;
@@ -345,7 +371,7 @@ export function App() {
   contextRef.current.select=selectSurface;
   contextRef.current.empty=()=>{setHoverTarget(null);setChoosingMaterial(false);};
   contextRef.current.hover=target=>{
-    if(!canUse||choosingMaterial||pendingAction||showCredits)return;
+    if(!canUse||choosingMaterial||pendingAction||showCredits||catalog)return;
     setHoverTarget(prev=>!target?null:prev?.id===target.id?prev:target);
   };
   const contextMaterial = materials.find(m=>m.id===hoverTarget?.id);
@@ -379,12 +405,12 @@ export function App() {
   };
   const page=technical||activeCategory;
   const showSurfaces=()=>showGroup('model','Superfici');
-  const pngSize=gpu?{width:canvas.current?.width||stats?.width,height:canvas.current?.height||stats?.height}:null;
+  const pngSize=gpu?stillSize(definition,exportSettings.aspect):null;
   const frame=exportFrame(layout.width,layout.height,layout.insets,exportSettings);
 
   return <ControlGestureContext.Provider value={gestures}><main ref={studioRoot} className={`studio ${layout.bottom?'bottom-console':'side-console'} ${!presentation&&!layout.bottom&&layout.width-layout.insets.right<480?'compact-player':''} ${layout.resizing?'is-resizing':''} ${presentation ? 'is-presenting' : ''} ${status === 'fallback' ? 'is-fallback' : ''} ${state.render.alpha && gpu ? 'is-alpha' : ''} ${recording!==null?'is-recording':''}`}
     style={{'--panel-gutter':`${WORKSPACE_TOKENS.gutter}px`,'--axis-target':`${WORKSPACE_TOKENS.axisTarget}px`,'--secondary-target':`${WORKSPACE_TOKENS.secondaryTarget}px`,'--workspace-min':`${WORKSPACE_TOKENS.sideMin}px`,'--workspace-width':layout.bottom?'100%':`${layout.insets.right}px`,'--console-size':`${layout.insets.bottom}px`,'--player-width':presentation||layout.bottom?'100%':`calc(100% - ${layout.insets.right}px)`,'--player-height':presentation||!layout.bottom?'100%':`calc(100% - ${layout.insets.bottom}px)`}}
-    onDragOver={e => { if (e.dataTransfer.types.includes('Files')) { e.preventDefault(); if(!recordingRef.current)setDraggingFile(true); } }} onDragLeave={e => { if (!e.currentTarget.contains(e.relatedTarget)) setDraggingFile(false); }} onDrop={e => { e.preventDefault(); setDraggingFile(false); if(recordingRef.current)return;const file = e.dataTransfer.files[0]; if (/\.(pvis|json)$/i.test(file?.name || '')) openProject(file); else importModel(file); }}>
+    onDragOver={e => { if (e.dataTransfer.types.includes('Files')) { e.preventDefault(); if(!recordingRef.current)setDraggingFile(true); } }} onDragLeave={e => { if (!e.currentTarget.contains(e.relatedTarget)) setDraggingFile(false); }} onDrop={e => { e.preventDefault(); setDraggingFile(false); if(recordingRef.current||catalog||loadingModel)return;const file = e.dataTransfer.files[0]; if (/\.(pvis|json)$/i.test(file?.name || '')) openProject(file); else importModel(file); }}>
     <div className="viewport">{status === 'fallback' && <picture className="fallback-render"><source media="(max-width: 899px)" srcSet="/assets/studio-fallback-mobile.webp" /><img src="/assets/studio-fallback.webp" decoding="async" alt="Riferimento statico del prodotto; non rappresenta la scena 3D corrente" /></picture>}<canvas ref={canvas} aria-label="Prodotto 3D. Trascina per orbitare, pizzica per avvicinare, tocca una superficie per selezionarla." /></div>
     <ProgressiveBlur className="ui-scrim"/>
     <ProgressiveBlur className="header-haze"/>
@@ -394,6 +420,7 @@ export function App() {
       {presentation && recording===null && <button className="quick-import" type="button" aria-label="Carica modello GLB" title="Carica modello GLB" onClick={()=>fileInput.current.click()} disabled={loadingModel}>
         <IconUpload size={19}/><span>Carica GLB</span>
       </button>}
+      {presentation&&recording===null&&<button type="button" className="quick-import library-open" aria-label="Libreria 3D" title="Libreria 3D" disabled={loadingModel} onClick={()=>setCatalog(true)}><IconCube size={19}/><span>Libreria 3D</span></button>}
       {!presentation && <ViewTools fullscreen={fullscreen} onFullscreen={toggleFullscreen} disabled={recording!==null}/>}
     </div>
     <button ref={visibilityButton} type="button" className="property-toggle"
@@ -404,7 +431,7 @@ export function App() {
     </button>
     </header>
     {status === 'fallback' && <div className="gpu-note" role="status"><IconInfoCircle size={17} /><span><strong>Anteprima statica</strong><small>WebGL non disponibile. Il setup cambia, l’immagine no.</small></span><Tool label="Riprova il 3D" onClick={()=>guard('Ricaricare il 3D',()=>{allowUnload.current=true;window.location.reload();})}><IconRefresh size={17} /></Tool></div>}
-    {exportPreview&&<div className="export-frame-guide" style={{left:frame.x,top:frame.y,width:frame.width,height:frame.height}} aria-hidden="true"><span>{exportSettings.aspect} · guida video</span></div>}
+    {exportPreview&&<div className="export-frame-guide" style={{left:frame.x,top:frame.y,width:frame.width,height:frame.height}} aria-hidden="true"><span>{exportSettings.aspect} · guida formato</span></div>}
     {focusPick && <div className="focus-hint"><IconFocus2 size={17} />Tocca il punto di fuoco<Tool label="Annulla fuoco" onClick={() => { setFocusPick(false); engine.current?.setFocusMode(false); }}><IconX size={17} /></Tool></div>}
     {loadingModel && <div className="loading-state" role="status" data-boot={!materials.length}>
       <div className="load-monogram" style={{'--loaded':progress+'%'}}><img src="/assets/memento-icon.svg" alt=""/></div>
@@ -430,7 +457,7 @@ export function App() {
           </ControlBlock>
           <MeshEditor material={mat} metadata={selectedMaterial} onChange={patch=>patchMaterial(state.selectedMaterial,patch)} onPreset={id=>choosePreset('product',id)} onStart={startGesture} disabled={!canUse}/>
         </Category>
-        <Category id="scene" title="Scena" icon={IconMountain}><SceneControls state={state} field={field} knob={knob} presets={presets} disabled={!canUse} onChooseStage={id=>choosePreset('scene',id)}/></Category>
+        <Category id="scene" title="Scena" icon={IconMountain}><SceneControls state={state} field={field} knob={knob} presets={presets} disabled={!canUse} onChooseStage={id=>choosePreset('scene',id)} onDirection={applyDirection}/></Category>
         <Category id="lighting" title="Luci" icon={IconSun}><LightingControls state={state} field={field} knob={knob} presets={presets} disabled={!canUse}/></Category>
         <Category id="camera" title="Camera" icon={IconCamera}>
           <CameraWorkspace state={state} field={field} knob={knob} presets={presets} disabled={!canUse} focusPick={focusPick} onFocus={()=>{setFocusPick(v=>!v);engine.current?.setFocusMode(!focusPick);}} onRewind={()=>{field('motion','cursor',0);engine.current?.rewindMotion();}} onRender={()=>showGroup('export','Playblast')}/>
@@ -443,7 +470,7 @@ export function App() {
       </div>}
       {technical&&<TechnicalPanel key={technical} id={technical} title={{model:'Modello',project:'Progetto',export:'Esporta'}[technical]} scrollPositions={workspaceScroll.current}>
         {technical==='model'&&<ControlDeck>
-          <ControlBlock title="File e trasformazioni" className="model-primary" wide><ModelControls name={modelName} transform={state.transform} disabled={!canUse} loading={loadingModel} onImport={()=>fileInput.current.click()} onDemo={loadDemo} onChange={transformModel} onAction={modelAction} onStart={startGesture}/></ControlBlock>
+          <ControlBlock title="File e trasformazioni" className="model-primary" wide><ModelControls name={modelName} transform={state.transform} disabled={!canUse} loading={loadingModel} onImport={()=>fileInput.current.click()} onDemo={loadDemo} onCatalog={()=>setCatalog(true)} onChange={transformModel} onAction={modelAction} onStart={startGesture}/></ControlBlock>
           <ControlBlock title="Superfici" wide><MaterialPicker materials={materials} selectedId={state.selectedMaterial} disabled={!canUse} onSelect={id=>change(s=>({...s,selectedMaterial:id}),null,false)}/></ControlBlock>
           <ControlBlock title="Facce · trasparenza" wide><SurfacePolicyControls material={mat} metadata={selectedMaterial} onChange={patch=>patchMaterial(state.selectedMaterial,patch)} onStart={startGesture} disabled={!canUse}/></ControlBlock>
           <ControlBlock title="Coordinate UV" wide><UVControls material={mat} metadata={selectedMaterial} onChange={patch=>patchMaterial(state.selectedMaterial,patch)} disabled={!canUse}/></ControlBlock>
@@ -451,13 +478,17 @@ export function App() {
           <ControlBlock title="Animazioni GLB" wide><AnimationControls clips={animationClips} animation={state.animation} cursor={animationCursor} disabled={!canUse} onChange={updateAnimation} onSeek={seekAnimation} knob={knob}/></ControlBlock>
         </ControlDeck>}
         {technical==='export'&&<ControlDeck>
-          <ControlBlock title="Frame PNG" wide><Toggle label="Sfondo alpha" icon={IconCircleHalf2} checked={state.render.alpha} onChange={value=>field('render','alpha',value)} disabled={!gpu||!canUse}/><output className="export-summary">{pngSize?`${pngSize.width} × ${pngSize.height} px · ${state.render.alpha?'Trasparente':'Sfondo incluso'}`:'PNG disponibile con WebGL'}</output><div className="project-actions"><button onClick={exportImage} disabled={!gpu||!canUse}><IconPhotoDown size={19}/>Esporta frame PNG</button></div>{!gpu&&<span className="availability-note">Il riferimento statico non è esportabile.</span>}</ControlBlock>
+          <ControlBlock title="Frame PNG" wide>
+          <Choices label="Formato" value={exportSettings.aspect} options={['16:9','9:16','1:1'].map(value=>({value,label:value,disabled:savingImage}))} onChange={aspect=>setExportSettings(s=>({...s,aspect}))}/>
+          <Choices label="Risoluzione" value={definition} options={['hd','ultra'].map(value=>({value,label:value==='hd'?'1080p':'2160p',disabled:savingImage}))} onChange={setDefinition}/>
+          <Toggle label="Guide formato nel player" checked={showFrame} onChange={setShowFrame} disabled={!gpu||!canUse}/>
+          <Toggle label="Sfondo alpha" icon={IconCircleHalf2} checked={state.render.alpha} onChange={value=>field('render','alpha',value)} disabled={!gpu||!canUse}/><output className="export-summary">{pngSize?`${pngSize.width} × ${pngSize.height} px · ${state.render.alpha?'Trasparente':'Sfondo incluso'}`:'PNG disponibile con WebGL'}</output><div className="project-actions"><button onClick={exportImage} disabled={!gpu||!canUse||savingImage}><IconPhotoDown size={19}/>{savingImage?'Sviluppo frame…':'Esporta frame PNG'}</button></div>{!gpu&&<span className="availability-note">Il riferimento statico non è esportabile.</span>}</ControlBlock>
           <ControlBlock title="Playblast" wide><Toggle label="Guide formato nel player" checked={showFrame} onChange={setShowFrame} disabled={!gpu||!canUse}/><PlayblastControls settings={exportSettings} setSettings={setExportSettings} disabled={!gpu||!canUse||state.render.alpha} supported={capabilities.recording} reason={!gpu?'Il video richiede WebGL':state.render.alpha?'Disattiva Alpha per registrare un video':!canUse?'Attendi il modello':null} onExport={exportClip}/>{state.render.alpha&&<button className="text-action" onClick={()=>field('render','alpha',false)}>Disattiva Alpha</button>}</ControlBlock>
         </ControlDeck>}
         {technical==='project'&&<ControlDeck>
           <ControlBlock title="File di progetto" wide><div className="project-files"><input className="project-name" aria-label="Nome progetto" value={state.name} maxLength={80} onChange={e=>change(s=>({...s,name:e.target.value}),'name')}/><span className={`project-state ${dirty?'modified':''}`} role="status">{dirty?'Modifiche da conservare':copyCreated?'Nessuna modifica dalla copia':'Nessuna modifica'}</span><div className="project-actions"><button onClick={saveProject} disabled={!canUse||savingCopy}><IconDeviceFloppy size={19}/>{savingCopy?'Preparo…':'Salva copia'}</button><button onClick={()=>projectInput.current.click()} disabled={loadingModel}><IconFolderOpen size={19}/>Apri .pvis</button></div><span className="interaction-hint">Copia .pvis con modello e setup · controlla i download.</span></div></ControlBlock>
           <ControlBlock title="Rendering" wide><RenderControls state={state} change={change} capabilities={capabilities} stats={stats} onStart={startGesture}/></ControlBlock>
-          <ControlBlock title="Workspace" wide><WorkspaceSizeControls layout={layout} disabled={recording!==null}/><Knob label="Delta globale" min={0} max={100} step={1} format={v=>String(v)} value={state.randomDelta} onChange={value=>change(s=>({...s,randomDelta:value}),null,false)}/><Toggle label="Monitor rendering" icon={IconActivity} checked={state.render.stats} onChange={value=>field('render','stats',value)}/><button className="credits-link" onClick={()=>setShowCredits(true)}><IconInfoCircle size={14}/>Crediti demo</button></ControlBlock>
+          <ControlBlock title="Workspace" wide><WorkspaceSizeControls layout={layout} disabled={recording!==null}/><Knob label="Delta globale" min={0} max={100} step={1} format={v=>String(v)} value={state.randomDelta} onChange={value=>change(s=>({...s,randomDelta:value}),null,false)}/><Toggle label="Monitor rendering" icon={IconActivity} checked={state.render.stats} onChange={value=>field('render','stats',value)}/><button className="credits-link" onClick={()=>setShowCredits(true)}><IconInfoCircle size={14}/>{currentAsset?'Crediti modello':'Crediti demo'}</button></ControlBlock>
         </ControlDeck>}
       </TechnicalPanel>}
       </PanelGroups>}
@@ -494,7 +525,8 @@ export function App() {
     {state.render.stats && !presentation && gpu && <output className="performance-hud" aria-label="Monitor rendering"><b>{stats?.idle?'Idle':stats?.fps?`${stats.fps} fps`:'— fps'}</b><span>{stats?.frameMs?`${stats.frameMs.toFixed(1)} ms · `:''}{stats?.width} × {stats?.height}</span><span>MSAA {stats?.samples?`${stats.samples}×`:'Off'} · {stats?.triangles?`${Math.round(stats.triangles/1000)}k tris`:''}</span></output>}
     {toast && <div className={`toast ${toast.bad ? 'bad' : ''}`} role="status">{toast.bad ? <IconAlertCircle size={18}/> : <IconCheck size={18}/>}<span>{toast.message}</span>{toast.recover&&<button onClick={undo}>Annulla</button>}</div>}
     {draggingFile && <div className="file-drop"><IconUpload size={36}/><span>Rilascia GLB o progetto</span></div>}
-    {showCredits && <Modal label="Crediti modello" onClose={()=>setShowCredits(false)}><Tool label="Chiudi crediti" onClick={()=>setShowCredits(false)}><IconX size={20}/></Tool><h2>Honda NSX · Demo</h2><p>2015 Rocket Bunny Racing Honda NSX</p><a href="https://sketchfab.com/ddiaz-design" target="_blank" rel="noreferrer">Ddiaz Design</a><a href="https://creativecommons.org/licenses/by-nc-sa/4.0/" target="_blank" rel="noreferrer">CC BY-NC-SA 4.0</a><small>{modelName} · {materials.length} superfici</small></Modal>}
+    {catalog&&<ModelLibrary current={currentAsset} onUse={useOnline} onClose={()=>setCatalog(false)}/>}
+    {showCredits && <Modal label="Crediti modello" onClose={()=>setShowCredits(false)}><Tool label="Chiudi crediti" onClick={()=>setShowCredits(false)}><IconX size={20}/></Tool>{currentAsset?<><h2>Modello online</h2><OnlineCredits item={currentAsset}/><p>Modello originale di Khronos glTF Sample Assets. La scena e le finiture sono modificabili in ProductVis.</p></>:<><h2>Honda NSX · Demo</h2><p>2015 Rocket Bunny Racing Honda NSX</p><a href="https://sketchfab.com/ddiaz-design" target="_blank" rel="noreferrer">Ddiaz Design</a><a href="https://creativecommons.org/licenses/by-nc-sa/4.0/" target="_blank" rel="noreferrer">CC BY-NC-SA 4.0</a></>}<small>{modelName} · {materials.length} superfici</small></Modal>}
     {pendingAction&&<Modal label="Conserva le modifiche" onClose={()=>{if(!savingCopy)setPendingAction(null);}}><h2>Conserva il tuo setup</h2><p>{pendingAction.label} sostituirà il lavoro corrente. Puoi prima scaricare una copia .pvis.</p><div className="dialog-actions"><button data-initial-focus disabled={savingCopy} onClick={()=>setPendingAction(null)}>Annulla</button><button disabled={savingCopy} onClick={()=>{const action=pendingAction;setPendingAction(null);action.run();}}>Continua senza copia</button><button className="primary" disabled={savingCopy} onClick={async()=>{const action=pendingAction;if(await saveProject()){setPendingAction(null);action.run();}}}>{savingCopy?'Preparo la copia…':'Salva copia e continua'}</button></div></Modal>}
     <input ref={fileInput} type="file" accept=".glb,model/gltf-binary" hidden onChange={e=>importModel(e.target.files[0])}/><input ref={projectInput} type="file" accept=".pvis,.json,application/json" hidden onChange={e=>openProject(e.target.files[0])}/>
     <StudioCursor root={studioRoot}/>

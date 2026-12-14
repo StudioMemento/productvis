@@ -3,7 +3,9 @@ import { HALO_DEFAULTS } from './stages/amberHaloSettings.js';
 import { NATURE_DEFAULTS } from './stages/natureSettings.js';
 const common={...HALO_DEFAULTS,...NATURE_DEFAULTS,fog:.12,reflection:.22,floorRoughness:.36,density:.45,height:1,spread:1,scale:1,weather:.55,speed:.6,particles:0};
 const stage=(id,name,lighting,camera,theme,extra={})=>({id,name,lighting,camera,theme:{...common,...theme},...extra});
+import { CINEMA_SETS } from './cinemaCatalog.js';
 export const STAGES=[
+  ...CINEMA_SETS.map(s=>({...s,theme:{...common,...s.theme}})),
   stage('amber-halo','Amber Halo','halo','wide',{background:'#070a0f',groundColor:'#363b43',ringColor:'#ffb860',fog:.32,reflection:.32,floorRoughness:.56,speed:.35},{factory:'amber-halo',effect:'mist'}),
   stage('water','Water','halo','wide',{background:'#0a111c',groundColor:'#364657',ringColor:'#ffd2a0',fog:.18,reflection:.65,floorRoughness:.25,speed:.45},{factory:'water',effect:'water'}),
   stage('cloud','Cloud','overcast','wide',{background:'#1c2332',groundColor:'#626d80',ringColor:'#e3d6c7',fog:.25,reflection:.17,floorRoughness:.48,speed:.35},{factory:'cloud',effect:'cloud'}),

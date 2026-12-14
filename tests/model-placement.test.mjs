@@ -52,7 +52,7 @@ test('animated rotations retain the chosen world-space support height under a ti
 });
 
 test('framing includes the placed model and scales the camera distance with its real bounds',()=>{
-  const f=fixture(),state=clone(DEFAULT_STATE);state.scene.preset='studio';
+  const f=fixture(),state=clone(DEFAULT_STATE);state.scene.preset='studio';state.camera.preset='hero';
   const engine=Object.assign(Object.create(StudioEngine.prototype),{config:state,model:f.model,modelSize:v(2,1,4),size:{width:1200,height:800},camera:new THREE.PerspectiveCamera(35,1,.05,200),desiredPosition:v(),desiredTarget:v()});
   engine.frameCamera(state.camera);const distance=engine.desiredPosition.distanceTo(engine.desiredTarget);
   applyModelTransform(f.placement,{...DEFAULT_TRANSFORM,x:2,y:1,z:-3,scale:2});engine.frameCamera(state.camera);

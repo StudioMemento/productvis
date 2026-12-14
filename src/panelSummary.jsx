@@ -20,6 +20,7 @@ export function panelSummary(page,state,mat,material,model,clips,settings,layout
     };
     case 'scene':return {
       Stage:preset('scene'),Palette:<Paint colors={[s.background,s.preset!=='void'&&s.groundColor,s.ringColor]}/>,
+      'Effetti dello stage':'Foschia '+percent(s.weather)+' · Particelle '+percent(s.particles),
       Atmosfera:'Nebbia '+percent(s.fog),'Amber Halo':'Raggio '+fixed(s.haloRadius,2),Acqua:'Onde '+percent(s.waterWaves),
       Cloud:'Densità '+percent(s.cloudDensity),Aurora:percent(s.weather),Pulviscolo:percent(s.weather),Particelle:percent(s.particles),
       Pioggia:percent(s.weather),'Distribuzione pioggia':'Densità '+percent(s.density),Flusso:fixed(s.speed,2)+'×',
@@ -35,7 +36,7 @@ export function panelSummary(page,state,mat,material,model,clips,settings,layout
       Ottica:Math.round(c.focal)+' mm · ƒ/'+fixed(c.aperture),
       Fuoco:(c.autoFocus?'Auto':fixed(c.focus))+' · '+(post.enabled&&post.dof?'Bokeh '+percent(c.bokeh):'Bokeh off'),
       Movimento:preset('motion')+(m.preset==='still'?'':' · '+m.duration+' s'),
-      Ritmo:m.duration+' s · '+fixed(m.speed,2)+'×',Percorso:m.preset==='still'?'Fermo':m.preset==='dolly'?'Corsa '+percent(m.travel):Math.round(m.amplitude)+'°'
+      Ritmo:m.duration+' s · '+fixed(m.speed,2)+'×',Percorso:m.preset==='still'?'Fermo':m.preset==='dolly'?'Corsa '+percent(m.travel):Math.round(m.amplitude)+'°'+(m.preset==='arc'?' · '+percent(m.travel):'')
     };
     case 'motion':return {
       Superficie:effect('surface'),Particelle:effect('particles'),Scie:effect('trail'),

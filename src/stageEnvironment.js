@@ -22,7 +22,7 @@ export class StageEnvironment {
     this.generator ??= this.createGenerator();
     const probe = this.stage.createProbe(this.settings);
     let target;
-    try { target = this.generator.fromScene(probe, .025, .1, 90, { size: this.coarse ? 128 : 256, position: new THREE.Vector3(0, 1, 0) }); }
+    try { target = this.generator.fromScene(probe, this.stage.isCinema?.008:.025, .1, 90, { size: this.coarse ? 128 : 256, position: new THREE.Vector3(0, 1, 0) }); }
     finally {
       const geometry = new Set(), materials = new Set();
       probe.traverse(node => { if (node.geometry) geometry.add(node.geometry); if (node.material) materials.add(node.material); });

@@ -1,0 +1,232 @@
+[
+  {
+    "id": "CarConcept",
+    "name": "GT Concept",
+    "category": "Auto",
+    "author": "Eric Chadwick · DGG, 2024",
+    "license": "CC BY 4.0",
+    "tags": "auto car concept sport",
+    "bytes": 11778688,
+    "sha256": "c272098089d78c5cd9fd9f24ff50ee8acf8d932c55f2d55fc10adb6c8998966b"
+  },
+  {
+    "id": "ChronographWatch",
+    "name": "Chronograph",
+    "category": "Accessori",
+    "author": "Eric Chadwick · DGG, 2025",
+    "license": "CC BY 4.0",
+    "tags": "orologio watch",
+    "bytes": 7446368,
+    "sha256": "8e875fcd83efb433afed9ef1c18b2c2b2e075e2bf48371cadfd2a3cf529f1aef"
+  },
+  {
+    "id": "MaterialsVariantsShoe",
+    "name": "Sneaker",
+    "category": "Accessori",
+    "author": "Shopify, 2021",
+    "license": "CC BY 4.0",
+    "tags": "scarpa shoe",
+    "bytes": 7833592,
+    "sha256": "e1d7cb190382111e5a5b37b51e9a7f007f7eb2ab1b6185e0188e8d0a0d1265a7"
+  },
+  {
+    "id": "AntiqueCamera",
+    "name": "Camera 1890",
+    "category": "Oggetti",
+    "author": "Maximillan Kamps · UX3D, 2018",
+    "license": "CC0",
+    "tags": "macchina fotografica antique vintage",
+    "bytes": 17540348,
+    "sha256": "ae89695479ad997f09ebea8060a5ad01312ad8fe7ffb92f73b4e895109feecd2"
+  },
+  {
+    "id": "SunglassesKhronos",
+    "name": "Sunglasses",
+    "category": "Accessori",
+    "author": "Eric Chadwick · DGG, 2024",
+    "license": "CC BY 4.0",
+    "tags": "occhiali sole",
+    "bytes": 371188,
+    "sha256": "25d72dd0869c99f94a3c0d6dfe0707714eca056e531f6ff77e7545719c86ab8c"
+  },
+  {
+    "id": "BoomBox",
+    "name": "Boombox",
+    "category": "Oggetti",
+    "author": "Microsoft, 2017",
+    "license": "CC0",
+    "tags": "radio stereo audio",
+    "bytes": 10614184,
+    "sha256": "f8b918445ebdd006768232205a62f5182d2208ca57f84c6ccc084943c0bc8f15"
+  },
+  {
+    "id": "ToyCar",
+    "name": "Roadster",
+    "category": "Auto",
+    "author": "Guido Odendahl, Eric Chadwick, 2020",
+    "license": "CC0",
+    "tags": "auto toy car giocattolo",
+    "bytes": 5422412,
+    "sha256": "01a60862de55cd4b9f3acfab0b0def86451800f9c42467fcd61052c16cb9838c"
+  },
+  {
+    "id": "WaterBottle",
+    "name": "Borraccia",
+    "category": "Oggetti",
+    "author": "Microsoft, 2017",
+    "license": "CC0",
+    "tags": "bottiglia water bottle",
+    "bytes": 8966700,
+    "sha256": "b337e526fd6a162013c2984aeec163f5fbb4f717252724dfc3f3458bd51df94b"
+  },
+  {
+    "id": "Lantern",
+    "name": "Lanterna",
+    "category": "Luci",
+    "author": "sbtron · Microsoft, 2017 / Frank Galligan, 2018",
+    "license": "CC0",
+    "tags": "lantern",
+    "bytes": 9564264,
+    "sha256": "a79458c4b02d695187a952f23a63b8bf278e7bc3d316a3c2a314f2d6974181f1"
+  },
+  {
+    "id": "IridescenceLamp",
+    "name": "Iridescence",
+    "category": "Luci",
+    "author": "Eric Chadwick · Wayfair, 2022",
+    "license": "CC BY 4.0",
+    "tags": "lampada",
+    "bytes": 4083912,
+    "sha256": "17cfdc79ec9e38fadb28db159734c5f9592ca423977b546e5057e350ba29ff13"
+  },
+  {
+    "id": "AnisotropyBarnLamp",
+    "name": "Barn Light",
+    "category": "Luci",
+    "author": "Eric Chadwick · Wayfair, 2023",
+    "license": "CC BY 4.0",
+    "tags": "lampada",
+    "bytes": 7833440,
+    "sha256": "0e728826c30bd6f3a18a0911db9f5f9ddc2dafa8e20bf9c3312c9625d1e32a24"
+  },
+  {
+    "id": "GlassHurricaneCandleHolder",
+    "name": "Hurricane",
+    "category": "Luci",
+    "author": "Eric Chadwick · Wayfair, 2021",
+    "license": "CC BY 4.0",
+    "tags": "candela vetro bicchiere glass",
+    "bytes": 2705400,
+    "sha256": "add23791ee6f5f550b94a21232a323720c92c20d280f4f7d19cf954234f0b7b8"
+  },
+  {
+    "id": "ChairDamaskPurplegold",
+    "name": "Damask",
+    "category": "Arredo",
+    "author": "Eric Chadwick · Wayfair, 2021",
+    "license": "CC BY 4.0",
+    "tags": "poltrona chair sedia",
+    "bytes": 2028924,
+    "sha256": "9862ff753f25ca6738bf5924afbfde01b794fae73db3f94bcd8cdc7cc570d9bb"
+  },
+  {
+    "id": "GlamVelvetSofa",
+    "name": "Velvet",
+    "category": "Arredo",
+    "author": "Eric Chadwick · Wayfair, 2021",
+    "license": "CC BY 4.0",
+    "tags": "sofà sofa divano",
+    "bytes": 3149844,
+    "sha256": "67202c74a1a33377771f162dc7fad612a6c9bd51ee15124c488e9851d9ac5266"
+  },
+  {
+    "id": "SheenChair",
+    "name": "Sheen",
+    "category": "Arredo",
+    "author": "Eric Chadwick · Wayfair, 2020",
+    "license": "CC0",
+    "tags": "poltrona chair sedia",
+    "bytes": 4125648,
+    "sha256": "f0af2a2b102d28d540236306ae19f8fb36842df76bd38cf76f063f9bd2853399"
+  },
+  {
+    "id": "SheenWoodLeatherSofa",
+    "name": "Wood & Leather",
+    "category": "Arredo",
+    "author": "Eric Chadwick · DGG, 2024 / Fran Calvente, 2021 (CC0)",
+    "license": "CC BY 4.0",
+    "tags": "pelle legno sofa divano",
+    "bytes": 10107912,
+    "sha256": "5349e042ad41e695e89f1110230c4ee0c75b2bc62ef830c7016be6ecf665bfb6"
+  },
+  {
+    "id": "SpecularSilkPouf",
+    "name": "Silk",
+    "category": "Arredo",
+    "author": "Eric Chadwick · Wayfair, 2023",
+    "license": "CC BY 4.0",
+    "tags": "pouf",
+    "bytes": 4632512,
+    "sha256": "a028bc6a7ac8981044fba414c1de633ac775b53602ad386f8ece74aec81d1006"
+  },
+  {
+    "id": "ClearcoatWicker",
+    "name": "Wicker",
+    "category": "Arredo",
+    "author": "Eric Chadwick, 2023",
+    "license": "CC0",
+    "tags": "cesto vimini",
+    "bytes": 1299752,
+    "sha256": "f162b0cd7f8e6b7cef211eec57762165a78039676b8592ce1f965e2ddb34e843"
+  },
+  {
+    "id": "GlassVaseFlowers",
+    "name": "Fiori",
+    "category": "Oggetti",
+    "author": "Eric Chadwick, Rico Cilliers, 2023",
+    "license": "CC0",
+    "tags": "flowers vaso vetro",
+    "bytes": 1819824,
+    "sha256": "faa2e19329961652b585cc62132ef50b1d95dca8a6a2fd63409158e680563761"
+  },
+  {
+    "id": "DiffuseTransmissionTeacup",
+    "name": "Teacup",
+    "category": "Oggetti",
+    "author": "Poly Haven, Eric Chadwick, 2023",
+    "license": "CC0",
+    "tags": "ceramica tazza tè",
+    "bytes": 4795028,
+    "sha256": "d4f567186fea262819aac6664cb9d7cef7f4600406038046771a69e10363935b"
+  },
+  {
+    "id": "IridescenceAbalone",
+    "name": "Abalone",
+    "category": "Oggetti",
+    "author": "Abby Crawford, 2015 / Eric Chadwick, 2023",
+    "license": "CC BY 4.0",
+    "tags": "conchiglia",
+    "bytes": 9300744,
+    "sha256": "d15ab000d3b04f177e101b2a36aacbf1c99490fc9bfe3868d481d75736946bab"
+  },
+  {
+    "id": "Avocado",
+    "name": "Avocado",
+    "category": "Oggetti",
+    "author": "Microsoft, 2017",
+    "license": "CC0",
+    "tags": "frutta food",
+    "bytes": 8110040,
+    "sha256": "ccc9c3ce56423720b09399c2351537207cd5a65f859f9e6e2f30922762f3abd4"
+  },
+  {
+    "id": "IridescentDishWithOlives",
+    "name": "Olive",
+    "category": "Oggetti",
+    "author": "Eric Chadwick · Wayfair, 2020",
+    "license": "CC BY 4.0",
+    "tags": "piatto food",
+    "bytes": 5742828,
+    "sha256": "1540b4a36b790a907f4824cfe848ba481b3da3cc8070172b7b3ba178f78a7ed1"
+  }
+]
